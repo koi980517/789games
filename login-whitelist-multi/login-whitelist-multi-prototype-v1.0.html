@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录送彩金活动（白名单）多任务并行 原型 v1.0</title>
+<style>
+/*
+还原 789games QA 后台「活动中心 › 登录送彩金活动（白名单）」截图（2026-12-01），
+在现网页面上叠加多任务并行改动；改动处用橙色「新」标出。示例数据，非线上配置。
+*/
+:root{color-scheme:light;--top:#1f5c6e;--bar:#1b5263;--side:#f3f5f5;--act:#2f8079;--btn:#2f7f75;--line:#e6eaea;--th:#f7f9f9;--txt:#333;--red:#ef2f2f;--grn:#27b44b;--new:#f08c1a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:13px/1.5 -apple-system,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:var(--txt);background:#fff;min-width:1500px}
+.top{height:44px;background:var(--top);color:#fff;display:flex;align-items:center;padding:0 18px;font-size:15px;font-weight:600}
+.top .t{color:#f2c25b}
+.qa{margin-left:16px;background:#f5a524;color:#fff;font-size:12px;padding:2px 10px;border-radius:3px}
+.ver{margin-left:12px;background:var(--new);color:#fff;font-size:12px;padding:2px 10px;border-radius:3px;cursor:pointer}
+.top .r{margin-left:auto;display:flex;gap:26px;align-items:center}
+.top svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:1.6;vertical-align:-2px;margin-right:5px}
+.alarm{height:46px;background:var(--bar);color:#fff;display:flex;align-items:center;padding:0 18px;font-size:16px;font-weight:600;gap:22px;border-top:1px solid rgba(255,255,255,.12)}
+.alarm .o{color:#f5a524}.alarm .y{color:#f2c25b}
+.bd{display:inline-block;min-width:34px;height:24px;line-height:24px;text-align:center;border-radius:3px;font-size:15px;margin-left:6px}
+.bd.r{background:var(--red)}.bd.g{background:var(--grn)}
+.main{display:flex}
+.side{width:196px;background:var(--side);min-height:800px;flex:none}
+.side .hd{height:54px;background:#286a76;color:#fff;display:flex;align-items:center;padding:0 18px;font-weight:700;font-size:14px;gap:10px}
+.mi{height:57px;display:flex;align-items:center;padding:0 16px;gap:10px;font-weight:700;color:#222;border-bottom:1px solid #e3e7e7;background:#fff}
+.mi .ic{width:14px;height:14px;border:1.5px solid #2f6f7c;border-radius:2px}
+.mi .n{background:var(--red);color:#fff;font-size:11px;padding:0 5px;border-radius:2px;margin-left:auto}
+.mi .ar{margin-left:auto;width:7px;height:7px;border-right:1.3px solid #aaa;border-bottom:1.3px solid #aaa;transform:rotate(45deg);margin-top:-4px}
+.mi .n+.ar{margin-left:12px}
+.mi.op .ar{transform:rotate(-135deg);margin-top:4px}
+.sub{min-height:45px;display:flex;align-items:center;padding:6px 10px 6px 24px;gap:10px;color:#333;font-size:14px;background:var(--side)}
+.sub::before{content:"";flex:none;border-left:6px solid #777;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.sub.on{background:var(--act);color:#fff;font-weight:700;position:relative}
+.sub.on::before{border-left-color:#fff}
+.sub.on::after{content:"";position:absolute;right:0;top:50%;margin-top:-7px;border-right:7px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.cnt{flex:1;padding:0 12px 40px 10px;min-width:0}
+.crumb{height:40px;display:flex;align-items:center;gap:10px;font-size:14px;border-bottom:1px solid var(--line);padding-left:6px}
+.crumb i{color:#bbb;font-style:normal}
+.crumb .sp{margin-left:auto;width:250px;height:32px;border:1px solid #e3e3e3;border-radius:3px;padding:6px 14px;color:#bbb}
+.tabs{height:44px;display:flex;align-items:center;gap:10px}
+.tab{height:29px;border:1px solid #dcdfe6;padding:0 10px;display:flex;align-items:center;gap:8px;color:#555;font-size:12.5px;white-space:nowrap}
+.tab b{font-weight:400;color:#aaa}
+.tab.on{border-color:#3f8f86;color:#2f7a72}
+.panel{border:1px solid var(--line);border-radius:3px;margin-top:6px}
+.ptabs{display:flex;border-bottom:1px solid var(--line);background:#fafbfb}
+.ptab{padding:12px 20px;font-size:14px;color:#666;cursor:pointer;border-right:1px solid var(--line)}
+.ptab.on{background:#fff;color:#2f7a72;font-weight:600;margin-bottom:-1px}
+.pbody{padding:16px}
+.btn{height:32px;padding:0 16px;background:var(--btn);color:#fff;border:0;border-radius:3px;font:600 12.5px inherit;font-family:inherit;cursor:pointer}
+.btn.ghost{background:#fff;color:#2f7a72;border:1px solid #2f7a72}
+.btn.gray{background:#fff;color:#555;border:1px solid #dcdfe6}
+.btn.sm{height:26px;padding:0 10px;font-size:12px}
+.tool{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.hint{display:flex;align-items:center;gap:8px;background:#fff7ec;border:1px solid #f6d3a6;color:#8a5a12;padding:6px 12px;border-radius:3px;font-size:13px}
+.hint b{color:#d46b08}
+.newtag{display:inline-block;background:var(--new);color:#fff;font-size:10px;line-height:14px;padding:0 4px;border-radius:2px;margin-left:4px;vertical-align:1px;font-weight:600}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);text-align:center;vertical-align:middle;font-size:12.5px;padding:8px 6px}
+th{background:var(--th);color:#555;font-weight:600;height:46px}
+td{height:62px;color:#444}
+tr:nth-child(even) td{background:#f8fafa}
+th.nw{background:#fff4e6}
+.lk{color:#2f7a72;font-weight:700;cursor:pointer;margin:0 4px}
+.st{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px}
+.st.run{background:#e7f6ec;color:#1f8a3c}.st.wait{background:#e9f1fb;color:#2a62b0}.st.end{background:#f0f0f0;color:#888}.st.off{background:#fdeeee;color:#c33}
+.sw{width:40px;height:20px;border-radius:10px;background:#dcdfe6;position:relative;cursor:pointer;display:inline-block;vertical-align:middle}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
+.sw.on{background:var(--btn)}.sw.on::after{left:22px}
+.swt{font-size:12px;margin-left:6px;color:#666;white-space:nowrap}
+td .lk{white-space:nowrap}
+.sortin{width:56px;height:28px;border:1px solid #dcdfe6;border-radius:3px;text-align:center;font:inherit}
+.pager{display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-top:12px;color:#666}
+.pager span.p{min-width:28px;height:28px;line-height:28px;text-align:center;border-radius:3px;background:#f4f4f5}
+.pager span.p.on{background:var(--btn);color:#fff}
+/* 表单 */
+.form{max-width:880px}
+.fr{display:flex;align-items:flex-start;margin-bottom:16px}
+.fr>label{width:170px;text-align:right;padding:6px 14px 0 0;color:#555;flex:none}
+.fr>label i{color:var(--red);font-style:normal;margin-right:3px}
+.fr .ctl{flex:1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:32px}
+.inp{height:32px;border:1px solid #dcdfe6;border-radius:3px;padding:0 10px;font:inherit;width:320px}
+.inp.wide{width:520px}
+.rd{display:flex;align-items:center;gap:5px;cursor:pointer}
+.rd input{accent-color:#2f7f75}
+.note{color:#999;font-size:12px}
+.err{color:var(--red);font-size:12px;width:100%}
+.up{display:flex;gap:10px;align-items:center}
+.sec{font-weight:700;color:#2f7a72;border-left:3px solid #2f7a72;padding-left:8px;margin:6px 0 16px}
+/* 统计 */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;border:1px solid #dcdfe6;border-radius:3px;padding:3px 8px;min-height:32px;background:#fff4e6}
+.chip{border:1px solid #d9dcdf;background:#fff;border-radius:3px;padding:1px 8px;cursor:pointer;font-size:12px}
+.chip.on{background:#2f7f75;color:#fff;border-color:#2f7f75}
+.kpis{display:flex;gap:12px;margin-bottom:14px}
+.kpi{flex:1;border:1px solid var(--line);border-radius:4px;padding:10px 14px}
+.kpi .v{font-size:20px;font-weight:700;color:#2f7a72}
+.kpi .k{color:#888;font-size:12px}
+.kpi.nw{border-color:#f6d3a6;background:#fffaf2}
+h4{margin:18px 0 10px;font-size:14px}
+tfoot td{font-weight:700;background:#f3f6f6!important;height:40px}
+/* 弹窗 */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50}
+.mask.show{display:flex}
+.dlg{background:#fff;border-radius:4px;width:560px;max-height:86vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.dlg .dh{padding:14px 18px;font-size:16px;font-weight:600;border-bottom:1px solid var(--line);display:flex}
+.dlg .dh span{margin-left:auto;cursor:pointer;color:#999}
+.dlg .db{padding:16px 18px;line-height:1.8}
+.dlg .df{padding:10px 18px 16px;display:flex;justify-content:flex-end;gap:10px}
+.dlg table td{height:36px}
+.warn{color:#d46b08}
+.toast{position:fixed;top:120px;left:50%;transform:translateX(-50%);background:#f0f9eb;border:1px solid #c2e7b0;color:#529b2e;padding:9px 18px;border-radius:4px;z-index:80;display:none}
+/* 前台预览 */
+.phone{width:375px;height:740px;border-radius:36px;border:10px solid #1d1d1f;background:#eaf7f3;position:relative;overflow:hidden}
+.ph-top{height:56px;background:linear-gradient(90deg,#14a39a,#1d4f86);color:#fff;display:flex;align-items:center;padding:0 14px;font-weight:800;font-size:18px}
+.ph-top small{margin-left:auto;font-size:12px;font-weight:500}
+.ph-body{padding:12px}
+.ph-card{background:#fff;border-radius:10px;height:110px;margin-bottom:10px}
+.ph-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph-grid div{background:#fff;border-radius:8px;height:90px}
+.pmask{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center}
+.pmask.show{display:flex}
+.pop{width:300px;background:linear-gradient(180deg,#fffbe9,#fff);border-radius:16px;padding:22px 18px 18px;text-align:center;position:relative}
+.pop .x{position:absolute;right:12px;top:8px;font-size:18px;color:#999;cursor:pointer}
+.pop .amt{font-size:34px;font-weight:800;color:#e07b00;margin:8px 0}
+.pop .msg{font-size:13px;color:#444;line-height:1.5}
+.pop .cta{margin-top:16px;height:42px;border-radius:21px;border:0;width:100%;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(90deg,#2ec27e,#139a6b);cursor:pointer}
+.pop .tag{display:inline-block;font-size:11px;background:#eef6ff;color:#2a62b0;border-radius:8px;padding:1px 8px}
+.ptoast{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:8px 14px;border-radius:6px;font-size:13px;display:none;white-space:nowrap;z-index:5}
+.sim{display:flex;gap:24px}
+.simside{width:330px;font-size:13px}
+.simside .q{border:1px solid var(--line);border-radius:4px;padding:10px;margin-top:8px}
+.simside .q div{padding:4px 0;border-bottom:1px dashed #eee}
+.simside .q div:last-child{border:0}
+.done{color:#1f8a3c}.skip{color:#999}
+.cur{color:#d46b08;font-weight:700}
+.chg li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="top">当前时间:&nbsp;<span class="t" id="clk">2026/12/01 14:28:14 +08:00</span><span class="qa">QA环境</span><span class="ver" id="verBtn">原型 v1.0 · 改动说明</span>
+  <div class="r">
+    <span><svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></span>
+    <span><svg viewBox="0 0 16 16"><circle cx="8" cy="6" r="4"/><path d="M3 14c1-2 3-3 5-3s4 1 5 3"/></svg>简体中文</span>
+    <span><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"/><path d="M2 15c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5"/></svg>cs_koi ▾</span>
+  </div>
+</div>
+<div class="alarm">
+  <span>在线人数: <span class="o">24</span></span><span>当日注册: <span class="y">11</span></span><span>实名认证-待处理: <span class="y">2</span></span><span>当日充值成功: <span class="y">8</span></span>
+  <span>充值:<span class="bd r">0</span></span><span>提款:<span class="bd g">0</span></span><span>提款超时(&gt;10分):<span class="bd r">1</span></span><span>风控审核:<span class="bd g">0</span></span><span>风控超时(&gt;30分):<span class="bd r">0</span></span><span>预算告警:<span class="bd r">0</span></span>
+</div>
+<div class="main">
+  <aside class="side">
+    <div class="hd">菜单 ☰</div>
+    <div class="mi"><span class="ic"></span>日志管理<span class="ar"></span></div>
+    <div class="mi"><span class="ic"></span>活动配置<span class="n">0</span><span class="ar"></span></div>
+    <div class="mi"><span class="ic"></span>代理结算<span class="n">0</span><span class="ar"></span></div>
+    <div class="mi"><span class="ic"></span>系统管理<span class="n">0</span><span class="ar"></span></div>
+    <div class="mi"><span class="ic"></span>三级代理报表<span class="ar"></span></div>
+    <div class="mi op"><span class="ic"></span>活动中心<span class="ar"></span></div>
+    <div class="sub">老用户充值转盘</div>
+    <div class="sub">绑定手机号码活动</div>
+    <div class="sub">KYC认证送彩金活动</div>
+    <div class="sub">登录送彩金活动</div>
+    <div class="sub on">登录送彩金活动（白名单）</div>
+    <div class="sub">充值活动</div>
+    <div class="sub">返水活动</div>
+    <div class="sub">输返活动</div>
+  </aside>
+  <section class="cnt">
+    <div class="crumb">位置 <i>›</i> 活动中心 <i>›</i> 登录送彩金活动（白名单） <div class="sp">搜索页面...</div></div>
+    <div class="tabs">
+      <div class="tab">✣ 活动目的管理 <b>✕</b></div><div class="tab">✣ 活动类别管理 <b>✕</b></div><div class="tab">✣ 活动列表 <b>✕</b></div><div class="tab">✣ 提现出款设置 <b>✕</b></div><div class="tab">✣ 提现风控审核 <b>✕</b></div><div class="tab">✣ 提款记录 <b>✕</b></div><div class="tab">✣ 登录送彩金活动（白… <b>✕</b></div><div class="tab on">✣ 登录送彩金活动（白… <b>✕</b></div>
+    </div>
+    <div class="panel">
+      <div class="ptabs"><div class="ptab on" data-v="cfg">活动配置</div><div class="ptab" data-v="stat">活动统计</div></div>
+      <div class="pbody" id="view"></div>
+    </div>
+  </section>
+</div>
+
+<div class="mask" id="mask"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- 示例数据（1242–1201 取自 QA 截图 2026-12-01；1243/1244 为演示多任务新增） ----------
+const NOW = new Date('2026-12-01T14:28:14+08:00');
+let acts = [
+ {id:1244,name:'回流A档-12月',start:'2026-12-01 00:00:00',end:'2026-12-31 23:59:59',budget:50000,used:0,list:500,claimed:0,sort:3,by:'cs_koi',ct:'2026-12-01 10:12:40',on:false,claim:'auto',amt:20,kyc:'否',dep:'否',pos:'H5',all:'是',flow:1,bet:0,msg:'Welcome Back Bonus Has Been Credited! You have successfully received ₱ {amount} Reward.'},
+ {id:1243,name:'VIP回流B档-12月',start:'2026-12-01 00:00:00',end:'2026-12-31 23:59:59',budget:100000,used:1500,list:800,claimed:30,sort:2,by:'cs_koi',ct:'2026-12-01 10:05:21',on:true,claim:'manual',amt:50,kyc:'否',dep:'否',pos:'H5',all:'是',flow:1,bet:0,msg:'VIP Welcome Back! Claim your ₱ {amount} Reward now.'},
+ {id:1242,name:'11111',start:'2026-11-01 00:00:00',end:'2026-12-31 23:59:59',budget:11111,used:8.88,list:1200,claimed:1,sort:1,by:'xzhenny888',ct:'2026-11-09 15:28:16',on:true,claim:'manual',amt:8.88,kyc:'否',dep:'否',pos:'H5',all:'是',flow:0,bet:0,msg:'Welcome Back Bonus! Claim your ₱ {amount} Reward now.'},
+ {id:1241,name:'CACACCA',start:'2026-11-01 00:00:00',end:'2026-11-30 00:00:00',budget:55555,used:0,list:300,claimed:0,sort:0,by:'xzhenny888',ct:'2026-11-09 15:27:14',on:false,claim:'manual',amt:5,kyc:'否',dep:'否',pos:'H5',all:'否',flow:0,bet:0,msg:''},
+ {id:1240,name:'CCCCC',start:'2026-11-01 00:00:00',end:'2026-11-30 00:00:00',budget:555555,used:0,list:260,claimed:0,sort:0,by:'xzhenny888',ct:'2026-11-09 15:26:52',on:false,claim:'manual',amt:5,kyc:'否',dep:'否',pos:'H5',all:'否',flow:0,bet:0,msg:''},
+ {id:1219,name:'9-21全端领取',start:'2026-09-01 00:00:00',end:'2026-09-30 00:00:00',budget:888888888,used:26.67,list:12,claimed:3,sort:0,by:'fast123',ct:'2026-09-21 06:29:00',on:false,claim:'manual',amt:8.89,kyc:'否',dep:'否',pos:'H5',all:'是',flow:0,bet:0,msg:''},
+ {id:1213,name:'8888',start:'2026-09-01 00:00:00',end:'2026-09-30 00:00:00',budget:88888888,used:44.4,list:10,claimed:5,sort:0,by:'admin789fast',ct:'2026-09-19 00:01:15',on:false,claim:'manual',amt:8.88,kyc:'否',dep:'否',pos:'H5',all:'否',flow:0,bet:0,msg:''},
+ {id:1210,name:'43fdrgfhg',start:'2026-09-01 00:00:00',end:'2026-10-31 00:00:00',budget:100000,used:100,list:5,claimed:1,sort:0,by:'cheyanne123',ct:'2026-09-15 23:53:34',on:false,claim:'auto',amt:100,kyc:'否',dep:'否',pos:'H5',all:'是',flow:0,bet:0,msg:''},
+ {id:1202,name:'CCCCCC',start:'2026-07-01 00:00:00',end:'2026-07-31 00:00:00',budget:111111111,used:11,list:3,claimed:1,sort:0,by:'henny888',ct:'2026-07-27 07:03:32',on:false,claim:'manual',amt:11,kyc:'否',dep:'否',pos:'H5',all:'否',flow:0,bet:0,msg:''},
+ {id:1201,name:'111',start:'2026-07-01 00:00:00',end:'2026-07-31 00:00:00',budget:100000,used:500,list:2,claimed:1,sort:0,by:'fast123',ct:'2026-07-10 01:57:07',on:false,claim:'auto',amt:500,kyc:'否',dep:'否',pos:'H5',all:'否',flow:0,bet:0,msg:''}
+];
+// 名单重叠人数（按手机号去重，示例）
+const OV = {'1242-1243':320,'1242-1244':150,'1243-1244':60,'1241-1242':40,'1240-1242':25,'1240-1241':18,'1219-1242':2};
+const ov = (a,b)=>OV[[a,b].sort().join('-')]||0;
+let logs = [
+ {t:'2026-12-01 10:06:02',u:'cs_koi',id:1243,c:'活动状态：关闭 → 开启（同时进行中 2 个，与 1242 重叠 320 人）'},
+ {t:'2026-12-01 10:05:21',u:'cs_koi',id:1243,c:'新建活动'},
+];
+const fmt = n => Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const T = s => new Date(s.replace(' ','T')+'+08:00');
+function status(a){ if(!a.on) return ['off','已关闭']; if(NOW<T(a.start)) return ['wait','未开始']; if(NOW>T(a.end)) return ['end','已结束']; if(a.budget-a.used<a.amt) return ['end','预算用完']; return ['run','进行中']; }
+const running = ()=>acts.filter(a=>status(a)[0]==='run');
+const $ = s=>document.querySelector(s);
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2200)}
+function dlg(html){$('#dlg').innerHTML=html;$('#mask').classList.add('show')}
+function closeDlg(){$("#mask").classList.remove("show");$("#dlg").style.width=""}
+$('#mask').addEventListener('click',e=>{if(e.target.id==="mask")closeDlg()});
+function log(id,c){const d=new Date();logs.unshift({t:'2026-12-01 '+d.toTimeString().slice(0,8),u:'cs_koi',id,c})}
+
+// ---------- 活动配置列表 ----------
+let view='cfg';
+function renderCfg(){
+  const r=running();
+  $('#view').innerHTML=`
+  <div class="tool"><button class="btn" onclick="openForm()">创建活动</button>
+   <div class="hint">当前进行中 <b>${r.length}</b> 个活动${r.length?'：'+r.map(a=>a.id).join('、'):''}；多个活动可同时开启，名单重叠的会员登录时按「排序」依次弹出、分别领取<span class="newtag">新</span></div>
+   <span style="margin-left:auto"></span>
+   <button class="btn ghost" onclick="openLogs()">操作日志<span class="newtag">新</span></button>
+   <button class="btn ghost" onclick="openSim()">前台预览（模拟登录）<span class="newtag">新</span></button></div>
+  <table><thead><tr>
+   <th>活动编号</th><th>活动名称</th><th>活动开始时间</th><th>活动结束时间</th><th>活动总预算</th><th>活动已领金额</th>
+   <th class="nw">名单人数<span class="newtag">新</span></th><th class="nw">已领人数<span class="newtag">新</span></th><th class="nw">弹出顺序<span class="newtag">新</span></th>
+   <th>创建人</th><th>创建时间</th><th class="nw">活动状态<span class="newtag">新</span></th><th>状态</th><th>操作</th></tr></thead>
+  <tbody>${acts.map(a=>{const[s,st]=status(a);return `<tr>
+   <td>${a.id}</td><td>${a.name}</td><td>${a.start}</td><td>${a.end}</td><td>${fmt(a.budget)}</td><td>${fmt(a.used)}</td>
+   <td>${a.list.toLocaleString()}</td><td>${a.claimed}</td>
+   <td><input class="sortin" value="${a.sort}" onchange="setSort(${a.id},this.value)"></td>
+   <td>${a.by}</td><td>${a.ct.replace(' ','<br>')}</td>
+   <td><span class="st ${s}">${st}</span></td>
+   <td><span class="sw ${a.on?'on':''}" onclick="toggle(${a.id})"></span><span class="swt">${a.on?'开启':'关闭'}</span></td>
+   <td><span class="lk" onclick="openForm(${a.id})">编辑</span></td></tr>`}).join('')}</tbody></table>
+  <div class="pager">Total ${acts.length} <span class="p on">1</span> <span>10/page</span></div>
+  <p class="note">弹出顺序：数字小的先弹，相同按活动开始时间先后。列表「状态」开关即时生效，开启前二次确认。示例数据，非线上配置。</p>`;
+}
+function setSort(id,v){const a=acts.find(x=>x.id===id);const o=a.sort;a.sort=+v||0;log(id,`弹出顺序：${o} → ${a.sort}`);toast('弹出顺序已保存');}
+function overlapRows(a){
+  const others=running().filter(x=>x.id!==a.id);
+  return {others,html:others.length?`<table><thead><tr><th>进行中活动</th><th>领取方式</th><th>名单重叠人数</th></tr></thead><tbody>${others.map(o=>`<tr><td>${o.id} ${o.name}</td><td>${o.claim==='auto'?'自动发放':'手动领取'}</td><td class="warn">${ov(a.id,o.id).toLocaleString()} 人</td></tr>`).join('')}</tbody></table>`:'<p>当前没有其他进行中的活动。</p>'};
+}
+function toggle(id){
+  const a=acts.find(x=>x.id===id);
+  if(a.on){dlg(`<div class="dh">关闭活动<span onclick="closeDlg()">✕</span></div><div class="db">确定关闭活动 <b>${a.id} ${a.name}</b>？<br>关闭后前台不再弹出该活动弹窗；已弹出未领取的，点击 Claim 提示 <i>This event has ended.</i>，不发奖。<br><span class="note">不影响其他进行中的活动。</span></div><div class="df"><button class="btn gray" onclick="closeDlg()">取消</button><button class="btn" onclick="doToggle(${id},false)">确定关闭</button></div>`);return;}
+  const {others,html}=overlapRows(a); const st=T(a.end)<NOW?'<p class="warn">注意：活动时间已结束，开启后前台也不会弹出。</p>':'';
+  dlg(`<div class="dh">开启活动<span onclick="closeDlg()">✕</span></div><div class="db">即将开启 <b>${a.id} ${a.name}</b>（名单 ${a.list.toLocaleString()} 人，${a.claim==='auto'?'自动发放':'手动领取'} ₱${fmt(a.amt)}）。<br>开启后同时进行中 <b>${others.length+1}</b> 个活动：${html}<p>重叠会员登录时将<b>依次收到每个活动的弹窗，并可分别领取</b>（获得几个奖励弹几个）。</p>${st}</div><div class="df"><button class="btn gray" onclick="closeDlg()">取消</button><button class="btn" onclick="doToggle(${id},true)">确定开启</button></div>`);
+}
+function doToggle(id,on){const a=acts.find(x=>x.id===id);a.on=on;
+  if(on){const o=running().filter(x=>x.id!==id);log(id,`活动状态：关闭 → 开启（同时进行中 ${o.length+1} 个${o.length?'，'+o.map(x=>'与 '+x.id+' 重叠 '+ov(id,x.id)+' 人').join('，'):''}）`)}else log(id,'活动状态：开启 → 关闭');
+  closeDlg();render();toast(on?'已开启，即时生效':'已关闭，即时生效');}
+function openLogs(){dlg(`<div class="dh">操作日志<span onclick="closeDlg()">✕</span></div><div class="db"><table><thead><tr><th style="width:150px">时间</th><th>操作人</th><th>活动</th><th>变更内容</th></tr></thead><tbody>${logs.map(l=>`<tr><td>${l.t}</td><td>${l.u}</td><td>${l.id}</td><td style="text-align:left">${l.c}</td></tr>`).join('')}</tbody></table><p class="note">记录开关、弹出顺序、新建、编辑；旧值 → 新值。</p></div>`);$('#dlg').style.width='820px'}
+
+// ---------- 创建 / 编辑 ----------
+function openForm(id){
+  const a=id?acts.find(x=>x.id===id):{name:'',start:'',end:'',budget:'',claim:'manual',kyc:'是',dep:'',pos:'',all:'否',flow:'',bet:'',msg:'',amt:'',on:false,sort:0};
+  const R=(n,v,opts)=>opts.map(([k,t])=>`<label class="rd"><input type="radio" name="${n}" value="${k}" ${v===k?'checked':''}>${t}</label>`).join('');
+  $('#view').innerHTML=`<div class="tool"><button class="btn gray" onclick="render()">返回</button><b style="font-size:15px">${id?'编辑活动 '+id:'创建活动'}</b></div>
+  <div class="form">
+   <div class="fr"><label><i>*</i>活动名称</label><div class="ctl"><input class="inp" id="f_name" value="${a.name}"><span class="err" id="e_name"></span></div></div>
+   <div class="fr"><label>活动状态</label><div class="ctl"><span class="sw ${a.on?'on':''}" id="f_on" onclick="this.classList.toggle('on')"></span><span class="note">保存时如为开启，会提示与进行中活动的名单重叠人数<span class="newtag">新</span></span></div></div>
+   <div class="fr"><label>活动开始时间</label><div class="ctl"><input class="inp" style="width:200px" id="f_start" value="${a.start}" placeholder="开始 yyyy-MM-dd HH:mm:ss"> ~ <input class="inp" style="width:200px" id="f_end" value="${a.end}" placeholder="结束"><span class="note">GMT+8；可与其他活动时间重叠<span class="newtag">新</span></span></div></div>
+   <div class="fr"><label>弹出顺序<span class="newtag">新</span></label><div class="ctl"><input class="inp" style="width:120px" id="f_sort" value="${a.sort}"><span class="note">同一会员命中多个活动时，数字小的先弹</span></div></div>
+   <div class="fr"><label>领取方式</label><div class="ctl">${R('claim',a.claim,[['manual','手动领取'],['auto','自动发放']])}</div></div>
+   <div class="fr"><label>是否需要KYC</label><div class="ctl">${R('kyc',a.kyc,[['是','是'],['否','否']])}</div></div>
+   <div class="fr"><label>是否需要有过充值记录</label><div class="ctl">${R('dep',a.dep,[['是','是'],['否','否']])}</div></div>
+   <div class="fr"><label>领取位置</label><div class="ctl">${R('pos',a.pos,[['PWA','PWA'],['H5','H5']])}</div></div>
+   <div class="fr"><label>全端领取</label><div class="ctl">${R('all',a.all,[['是','是'],['否','否']])}</div></div>
+   <div class="fr"><label>活动总预算</label><div class="ctl"><input class="inp" id="f_budget" value="${a.budget}"></div></div>
+   <div class="fr"><label>奖金提现所需流水</label><div class="ctl"><input class="inp" value="${a.flow}"></div></div>
+   <div class="fr"><label>有效投注要求</label><div class="ctl"><input class="inp" value="${a.bet}"></div></div>
+   <div class="fr"><label>弹窗文案</label><div class="ctl"><input class="inp wide" id="f_msg" value="${a.msg}"><span class="note">支持 {amount}；每个活动各用各的文案</span></div></div>
+   <div class="fr"><label>白名单登录送彩金</label><div class="ctl"><input class="inp" id="f_amt" value="${a.amt}"></div></div>
+   <div class="fr"><label>${id?'白名单校验':'白名单导入'}</label><div class="ctl up"><button class="btn gray sm">导入文件</button><span class="lk">模板下载</span>${id?`<span class="lk">已导入文件下载</span><span class="note">当前名单 ${a.list} 人</span>`:''}</div></div>
+   <div class="fr"><label></label><div class="ctl"><button class="btn" onclick="saveForm(${id||0})">保存</button></div></div>
+  </div>`;
+}
+function saveForm(id){
+  const name=$('#f_name').value.trim(); if(!name){$('#e_name').textContent='请输入活动名称';return}
+  const g=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value;
+  const data={name,start:$('#f_start').value||'2026-12-01 00:00:00',end:$('#f_end').value||'2026-12-31 23:59:59',budget:+$('#f_budget').value||0,sort:+$('#f_sort').value||0,claim:g('claim')||'manual',kyc:g('kyc'),dep:g('dep'),pos:g('pos'),all:g('all'),msg:$('#f_msg').value,amt:+$('#f_amt').value||0};
+  const on=$('#f_on').classList.contains('on');
+  let a=id?acts.find(x=>x.id===id):null;
+  const commit=()=>{ if(a){Object.assign(a,data,{on});log(id,'编辑活动')} else {a=Object.assign({id:Math.max(...acts.map(x=>x.id))+1,used:0,list:400,claimed:0,by:'cs_koi',ct:'2026-12-01 14:30:00',flow:0,bet:0,on},data);acts.unshift(a);log(a.id,'新建活动')} closeDlg();render();toast('保存成功'); };
+  const was=a?a.on:false;
+  if(on&&!was){ const tmp=a||{id:9999,list:400}; const {others,html}=overlapRows(tmp);
+    window._commit=commit;
+    dlg(`<div class="dh">保存并开启<span onclick="closeDlg()">✕</span></div><div class="db">保存后同时进行中 <b>${others.length+1}</b> 个活动：${html}<p>重叠会员登录时将依次收到每个活动的弹窗，并可分别领取。</p></div><div class="df"><button class="btn gray" onclick="closeDlg()">取消</button><button class="btn" onclick="_commit()">确定保存</button></div>`);
+  } else commit();
+}
+
+// ---------- 活动统计 ----------
+let sel=new Set([1242,1243,1244]);
+const rec=[
+ ['2026-12-01 10:31:12','t1112act01','0900****719',1242,'手动领取',8.88],
+ ['2026-12-01 10:31:20','t1112act01','0900****719',1243,'手动领取',50],
+ ['2026-12-01 11:02:45','vip_ramos','0917****212',1243,'手动领取',50],
+ ['2026-12-01 11:40:03','juan88','0918****530',1243,'手动领取',50],
+ ['2026-12-01 12:15:37','juan88','0918****530',1242,'手动领取',8.88],
+];
+function renderStat(){
+  const pick=acts.filter(a=>sel.has(a.id));
+  const rows=rec.filter(r=>sel.has(r[3]));
+  const users=new Map();rows.forEach(r=>users.set(r[1],(users.get(r[1])||new Set()).add(r[3])));
+  const multi=[...users.values()].filter(s=>s.size>=2).length;
+  const show={1242:16,1243:41,1244:0};
+  const claimN=id=>acts.find(a=>a.id===id).claimed;
+  $('#view').innerHTML=`<div class="filters">
+   <div class="chips"><span style="color:#8a5a12">活动<span class="newtag">新</span></span>${acts.map(a=>`<span class="chip ${sel.has(a.id)?'on':''}" onclick="tg(${a.id})">${a.id} ${a.name}</span>`).join('')}</div>
+   <input class="inp" style="width:340px" value="2026-12-01 00:00:00 ~ 2026-12-01 23:59:59"><input class="inp" style="width:160px" placeholder="会员账号"><button class="btn">搜索</button><button class="btn gray">导出</button></div>
+  <div class="kpis"><div class="kpi"><div class="v">${pick.length}</div><div class="k">已选活动</div></div>
+   <div class="kpi"><div class="v">${users.size}</div><div class="k">领取人数（去重）</div></div>
+   <div class="kpi"><div class="v">₱${fmt(rows.reduce((s,r)=>s+r[5],0))}</div><div class="k">领取金额</div></div>
+   <div class="kpi nw"><div class="v">${multi}</div><div class="k">多活动领取人数（领 ≥2 个活动）<span class="newtag">新</span></div></div></div>
+  <h4>按活动汇总<span class="newtag">新</span></h4>
+  <table><thead><tr><th>活动编号</th><th>活动名称</th><th>领取方式</th><th>名单人数</th><th>弹窗展示人数</th><th>领取人数</th><th>领取金额</th><th>剩余预算</th></tr></thead>
+   <tbody>${pick.map(a=>`<tr><td>${a.id}</td><td>${a.name}</td><td>${a.claim==='auto'?'自动发放':'手动领取'}</td><td>${a.list.toLocaleString()}</td><td>${show[a.id]??'-'}</td><td>${claimN(a.id)}</td><td>${fmt(a.used)}</td><td>${fmt(a.budget-a.used)}</td></tr>`).join('')||'<tr><td colspan="8">暂无数据</td></tr>'}</tbody>
+   <tfoot><tr><td colspan="5">合计（领取人数按会员去重）</td><td>${users.size}</td><td>${fmt(pick.reduce((s,a)=>s+a.used,0))}</td><td>-</td></tr></tfoot></table>
+  <h4>领取明细</h4>
+  <table><thead><tr><th>领取时间</th><th>会员账号</th><th>手机号</th><th class="nw">活动编号<span class="newtag">新</span></th><th class="nw">活动名称<span class="newtag">新</span></th><th>领取方式</th><th>金额</th><th>状态</th></tr></thead>
+   <tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${acts.find(a=>a.id===r[3]).name}</td><td>${r[4]}</td><td>${fmt(r[5])}</td><td>已入账</td></tr>`).join('')||'<tr><td colspan="8">暂无数据</td></tr>'}</tbody></table>
+  <p class="note">示例数据。t1112act01、juan88 同时领了 1242 和 1243，计入「多活动领取人数」。</p>`;
+}
+function tg(id){sel.has(id)?sel.delete(id):sel.add(id);renderStat()}
+
+// ---------- 前台预览：模拟登录 ----------
+const USER={acc:'t1112act01',phone:'09001528719',in:[1242,1243,1244]};
+let q=[],qi=0,claimed=new Set();
+function openSim(){
+  q=running().filter(a=>USER.in.includes(a.id)&&!claimed.has(a.id)).sort((a,b)=>a.sort-b.sort||T(a.start)-T(b.start));qi=0;
+  dlg(`<div class="dh">前台预览 · 模拟登录（H5）<span onclick="closeDlg()">✕</span></div><div class="db"><div class="sim">
+   <div class="phone"><div class="ph-top">789games<small>₱ <span id="bal">111.88</span></small></div><div class="ph-body"><div class="ph-card"></div><div class="ph-grid"><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+    <div class="pmask" id="pm"><div class="pop" id="pop"></div></div><div class="ptoast" id="pt"></div></div>
+   <div class="simside"><b>测试会员</b>：${USER.acc}（${USER.phone}）<br>在名单：${USER.in.join('、')}
+    <div class="q" id="qv"></div>
+    <p class="note">只弹「进行中」且未领的活动；在列表里开 / 关 1244、改弹出顺序后重新点「模拟登录」可看到变化。弹窗位于队列 key <code>promo-login-whitelist</code>（21+、转盘、金蛋之后）。</p>
+    <button class="btn" onclick="openSim()">重新模拟登录</button> <button class="btn gray" onclick="claimed.clear();openSim()">重置已领</button></div></div></div>`);
+  $('#dlg').style.width='800px'; showPop();
+}
+function qview(){const all=[...q,...acts.filter(a=>USER.in.includes(a.id)&&!q.includes(a))];
+  $('#qv').innerHTML='<b>本次登录弹窗队列</b>'+all.map(a=>{const i=q.indexOf(a);let s;
+   if(claimed.has(a.id)&&i<0)s='<span class="done">已领过，不弹</span>';else if(i<0)s=`<span class="skip">不弹（${status(a)[1]}）</span>`;else if(i<qi)s='<span class="done">已处理</span>';else if(i===qi)s='<span class="cur">弹出中</span>';else s='等待';
+   return `<div>${i>=0?(i+1)+'. ':'— '}${a.id} ${a.name}（${a.claim==='auto'?'自动':'手动'} ₱${fmt(a.amt)}）→ ${s}</div>`}).join('');}
+function showPop(){qview();const pm=$('#pm');
+  if(qi>=q.length){pm.classList.remove('show');if(q.length)pt('All rewards handled');return}
+  const a=q[qi], msg=(a.msg||'Claim your ₱ {amount} Reward.').replace('{amount}',fmt(a.amt));
+  if(a.claim==='auto'&&!claimed.has(a.id)){claimed.add(a.id);bal(a.amt)}
+  $('#pop').innerHTML=`<span class="x" onclick="next()">✕</span><span class="tag">${qi+1} / ${q.length} · 原型标注，前台不显示</span><div class="amt">₱${fmt(a.amt)}</div><div class="msg">${msg}</div><button class="cta" onclick="${a.claim==='auto'?'next()':'doClaim()'}">${a.claim==='auto'?'OK':'Claim'}</button>`;
+  pm.classList.add('show');}
+function bal(v){const b=$('#bal');b.textContent=fmt(parseFloat(b.textContent.replace(/,/g,''))+v)}
+function pt(m){const t=$('#pt');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',1500)}
+function doClaim(){const a=q[qi];
+  if(!a.on){pt('This event has ended.');return next()}
+  claimed.add(a.id);a.used+=a.amt;a.claimed++;bal(a.amt);pt(`₱${fmt(a.amt)} has been credited.`);setTimeout(next,700)}
+function next(){qi++;showPop()}
+
+// ---------- 改动说明 ----------
+$('#verBtn').onclick=()=>{dlg(`<div class="dh">原型 v1.0 · 改动说明<span onclick="closeDlg()">✕</span></div><div class="db"><ul class="chg">
+ <li>去掉「同时只能开启一个活动」的限制，活动时间可重叠。</li>
+ <li>列表新增：名单人数、已领人数、弹出顺序（可编辑）、活动状态（按开关 + 时间 + 预算计算）；状态列改为开关，即时生效。</li>
+ <li>开启 / 保存并开启前二次确认：列出其他进行中活动和名单重叠人数（按手机号去重，只提示不拦截）。</li>
+ <li>操作日志：开关、弹出顺序、新建、编辑。</li>
+ <li>活动统计：按活动多选筛选、按活动汇总、「多活动领取人数」、明细加活动编号 / 名称。</li>
+ <li>前台：命中几个活动就连续弹几个（不设上限），关一个弹下一个；全部可领；领取次数、门槛、发放方式按现有活动规则。</li>
+</ul><p><b>仍待确认</b>：手动领取类关闭未领是否每次登录再弹；触发时机（每次登录 / 每天首次）；现网单一生效的实现位置；是否上 789bingo；埋点通道。</p>
+<p class="note">PRD：<a href="https://claude.ai/artifact/6JxQ9DSxGQ1ybRUdaJvJJb" target="_blank">登录送彩金活动（白名单）多任务并行 PRD v1.0</a>。列表 1201–1242 取自 QA 后台 2026-12-01 截图，1243 / 1244 及统计数据为示例。</p></div>`);$('#dlg').style.width='640px'};
+
+// ---------- 页签 / 时钟 ----------
+function render(){$('#dlg').style.width='';view==='cfg'?renderCfg():renderStat()}
+document.querySelectorAll('.ptab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.ptab').forEach(x=>x.classList.remove('on'));t.classList.add('on');view=t.dataset.v;render()});
+let sec=0;setInterval(()=>{sec++;const d=new Date(NOW.getTime()+sec*1000+8*3600e3);$('#clk').textContent=d.toISOString().slice(0,19).replace('T',' ').replace(/-/g,'/')+' +08:00'},1000);
+render();
+</script>
+</body>
+</html>

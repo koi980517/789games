@@ -138,6 +138,18 @@ tfoot td{font-weight:700;background:#f3f6f6!important;height:40px}
 .pop .amt{font-size:34px;font-weight:800;color:#e07b00;margin:8px 0}
 .pop .msg{font-size:13px;color:#444;line-height:1.5}
 .pop .cta{margin-top:16px;height:42px;border-radius:21px;border:0;width:100%;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(90deg,#2ec27e,#139a6b);cursor:pointer}
+.pop .img{margin:-22px -18px 12px;height:130px;border-radius:16px 16px 0 0;background:#ffe9b8 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#b07a10;font-size:12px}
+.pop .ttl{font-size:17px;font-weight:800;color:#222;margin-top:4px}
+.pop .msg{white-space:pre-wrap;word-break:break-word}
+.pgrp{border:1px solid #d6e4ff;background:#f7faff;border-radius:6px;padding:16px 0 4px;margin:0 0 18px 120px;max-width:1000px;display:flex}
+.pgrp .flds{flex:1}
+.pgrp .fr>label{width:180px}
+.pgrp .gt{font-weight:700;color:#1d4ed8;margin:0 0 14px 24px;font-size:13.5px}
+.pprev{width:330px;flex:none;padding:0 20px 12px;border-left:1px dashed #c9d8f5;display:flex;flex-direction:column;align-items:center}
+.pprev .pv{background:rgba(0,0,0,.55);border-radius:12px;padding:20px 0;width:100%;display:flex;justify-content:center}
+.pprev .pv .pop{transform:scale(.92);transform-origin:top center}
+textarea.inp{height:76px;padding:6px 15px;resize:vertical;width:300px;line-height:1.5}
+.cnt0{color:#bbb;font-size:12px}
 .pop .tag{display:inline-block;font-size:11px;background:#eef6ff;color:#2a62b0;border-radius:8px;padding:1px 8px}
 .ptoast{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:8px 14px;border-radius:6px;font-size:13px;display:none;white-space:nowrap;z-index:5}
 .sim{display:flex;gap:24px}
@@ -199,8 +211,8 @@ tfoot td{font-weight:700;background:#f3f6f6!important;height:40px}
 // ---------- 示例数据（1242–1201 取自 QA 截图 2026-12-01；1243/1244 为演示多任务新增） ----------
 const NOW = new Date('2026-12-01T14:28:14+08:00');
 let acts = [
- {id:1244,name:'回流A档-12月',start:'2026-12-01 00:00:00',end:'2026-12-31 23:59:59',budget:50000,used:0,list:500,claimed:0,sort:3,by:'cs_koi',ct:'2026-12-01 10:12:40',on:false,claim:'auto',amt:20,kyc:'否',dep:'否',pos:'H5',all:'是',flow:1,bet:0,msg:'Welcome Back Bonus Has Been Credited! You have successfully received ₱ {amount} Reward.'},
- {id:1243,name:'VIP回流B档-12月',start:'2026-12-01 00:00:00',end:'2026-12-31 23:59:59',budget:100000,used:1500,list:800,claimed:30,sort:2,by:'cs_koi',ct:'2026-12-01 10:05:21',on:true,claim:'manual',amt:50,kyc:'否',dep:'否',pos:'H5',all:'是',flow:1,bet:0,msg:'VIP Welcome Back! Claim your ₱ {amount} Reward now.'},
+ {id:1244,name:'回流A档-12月',start:'2026-12-01 00:00:00',end:'2026-12-31 23:59:59',budget:50000,used:0,list:500,claimed:0,sort:3,by:'cs_koi',ct:'2026-12-01 10:12:40',on:false,claim:'auto',amt:20,kyc:'否',dep:'否',pos:'H5',all:'是',flow:1,bet:0,title:'Welcome Back Bonus',btn:'OK',img:'',msg:'Welcome Back Bonus Has Been Credited! You have successfully received ₱ {amount} Reward.'},
+ {id:1243,name:'VIP回流B档-12月',start:'2026-12-01 00:00:00',end:'2026-12-31 23:59:59',budget:100000,used:1500,list:800,claimed:30,sort:2,by:'cs_koi',ct:'2026-12-01 10:05:21',on:true,claim:'manual',amt:50,kyc:'否',dep:'否',pos:'H5',all:'是',flow:1,bet:0,title:'VIP Welcome Back',btn:'Claim Now',img:'',msg:'VIP Welcome Back! Claim your ₱ {amount} Reward now.'},
  {id:1242,name:'11111',start:'2026-11-01 00:00:00',end:'2026-12-31 23:59:59',budget:11111,used:8.88,list:1200,claimed:1,sort:1,by:'xzhenny888',ct:'2026-11-09 15:28:16',on:true,claim:'manual',amt:1,kyc:'否',dep:'否',pos:'H5',all:'否',flow:1,bet:1,msg:'1'},
  {id:1241,name:'CACACCA',start:'2026-11-01 00:00:00',end:'2026-11-30 00:00:00',budget:55555,used:0,list:300,claimed:0,sort:0,by:'xzhenny888',ct:'2026-11-09 15:27:14',on:false,claim:'manual',amt:5,kyc:'否',dep:'否',pos:'H5',all:'否',flow:0,bet:0,msg:''},
  {id:1240,name:'CCCCC',start:'2026-11-01 00:00:00',end:'2026-11-30 00:00:00',budget:555555,used:0,list:260,claimed:0,sort:0,by:'xzhenny888',ct:'2026-11-09 15:26:52',on:false,claim:'manual',amt:5,kyc:'否',dep:'否',pos:'H5',all:'否',flow:0,bet:0,msg:''},
@@ -288,16 +300,38 @@ function openForm(id){
    <div class="fr"><label>活动总预算</label><div class="ctl"><input class="inp" id="f_budget" value="${a.budget}"></div></div>
    <div class="fr"><label>奖金提现所需流水</label><div class="ctl"><input class="inp" value="${a.flow}"></div></div>
    <div class="fr"><label>有效投注要求</label><div class="ctl"><input class="inp" value="${a.bet}"></div></div>
-   <div class="fr"><label>弹窗文案</label><div class="ctl"><input class="inp" id="f_msg" value="${a.msg}"></div></div>
-   <div class="fr"><label>白名单登录送彩金</label><div class="ctl"><input class="inp" id="f_amt" value="${a.amt}"></div></div>
+   <div class="fr"><label>白名单登录送彩金</label><div class="ctl"><input class="inp" id="f_amt" value="${a.amt}" oninput="pvUpd()"></div></div>
+   <div class="pgrp"><div class="flds"><div class="gt">前台弹窗配置 ${D}</div>
+    <div class="fr"><label>弹窗图片</label><div class="ctl"><label class="btn solid" style="display:inline-flex;align-items:center;cursor:pointer">上传图片<input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="pvImg(this)"></label><span class="lk" onclick="_img='';pvUpd()">清除</span><span class="note">选填；jpg / png / webp，≤ 1MB，建议 600×260；不传用默认样式</span></div></div>
+    <div class="fr"><label>弹窗标题</label><div class="ctl"><input class="inp" style="width:300px" id="f_title" maxlength="40" value="${a.title||''}" placeholder="例：Welcome Back Bonus" oninput="pvUpd()"><span class="cnt0" id="c_title"></span></div></div>
+    <div class="fr" style="align-items:flex-start"><label style="padding-top:6px"><i>*</i>弹窗文案</label><div class="ctl"><textarea class="inp" id="f_msg" maxlength="200" placeholder="支持变量 {amount}（奖励金额）" oninput="pvUpd()">${a.msg||''}</textarea><span class="cnt0" id="c_msg"></span><span class="err" id="e_msg" style="width:auto"></span></div></div>
+    <div class="fr"><label>按钮文案</label><div class="ctl"><input class="inp" id="f_btn" maxlength="20" value="${a.btn||''}" placeholder="手动默认 Claim / 自动默认 OK" oninput="pvUpd()"><span class="cnt0" id="c_btn"></span></div></div>
+    <div class="fr"><label></label><div class="ctl note">前台语言 English；{amount} 替换为奖励金额数字（两位小数，如 50.00）；标题 / 按钮留空用默认</div></div>
+   </div><div class="pprev"><div class="note" style="margin-bottom:8px">实时预览（H5）</div><div class="pv"><div class="pop" id="pvPop"></div></div></div></div>
    <div class="fr"><label>${id?'白名单校验':'白名单导入'}</label><div class="ctl up">${id?`<button class="btn solid">已导入文件下载</button>`:`<button class="btn solid">导入文件</button><span class="lk">模板下载</span>`}</div></div>
   </div>
   <button class="btn solid fsave" onclick="saveForm(${id||0})">保存</button>`;
+  _img=a.img||''; document.querySelectorAll('input[name=claim]').forEach(r=>r.addEventListener('change',pvUpd)); pvUpd();
+}
+let _img='';
+function popHTML(a,extra){
+  const msg=(a.msg||'').split('{amount}').join(fmt(a.amt||0));
+  const btn=a.btn||(a.claim==='auto'?'OK':'Claim');
+  return `${a.img?`<div class="img" style="background-image:url('${a.img}')"></div>`:''}${extra||''}${a.title?`<div class="ttl">${esc(a.title)}</div>`:''}<div class="amt">₱${fmt(a.amt||0)}</div><div class="msg">${esc(msg)}</div><button class="cta">${esc(btn)}</button>`;
+}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}
+function pvImg(inp){const f=inp.files[0];if(!f)return;if(f.size>1048576){toast('图片超过 1MB');return}const r=new FileReader();r.onload=()=>{_img=r.result;pvUpd()};r.readAsDataURL(f)}
+function pvUpd(){const el=$('#pvPop');if(!el)return;
+  const g=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value;
+  const a={title:$('#f_title').value,msg:$('#f_msg').value,btn:$('#f_btn').value,img:_img,amt:+$('#f_amt').value||0,claim:g('claim')};
+  el.innerHTML=popHTML(a);
+  [['title',40],['msg',200],['btn',20]].forEach(([k,m])=>$('#c_'+k).textContent=$('#f_'+k).value.length+'/'+m);
 }
 function saveForm(id){
   const name=$('#f_name').value.trim(); if(!name){$('#e_name').textContent='请输入活动名称';return}
+  if(!$('#f_msg').value.trim()){$('#e_msg').textContent='请输入弹窗文案';return}
   const g=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value;
-  const data={name,start:$('#f_start').value||'2026-12-01 00:00:00',end:$('#f_end').value||'2026-12-31 23:59:59',budget:+$('#f_budget').value||0,sort:+$('#f_sort').value||0,claim:g('claim')||'manual',kyc:g('kyc'),dep:g('dep'),pos:g('pos'),all:g('all'),msg:$('#f_msg').value,amt:+$('#f_amt').value||0};
+  const data={name,start:$('#f_start').value||'2026-12-01 00:00:00',end:$('#f_end').value||'2026-12-31 23:59:59',budget:+$('#f_budget').value||0,sort:+$('#f_sort').value||0,claim:g('claim')||'manual',kyc:g('kyc'),dep:g('dep'),pos:g('pos'),all:g('all'),msg:$('#f_msg').value,title:$('#f_title').value.trim(),btn:$('#f_btn').value.trim(),img:_img,amt:+$('#f_amt').value||0};
   const on=$('#f_on').classList.contains('on');
   let a=id?acts.find(x=>x.id===id):null;
   const commit=()=>{ if(a){Object.assign(a,data,{on});log(id,'编辑活动')} else {a=Object.assign({id:Math.max(...acts.map(x=>x.id))+1,used:0,list:400,claimed:0,by:'cs_koi',ct:'2026-12-01 14:30:00',flow:0,bet:0,on},data);acts.unshift(a);log(a.id,'新建活动')} closeDlg();render();toast('保存成功'); };
@@ -362,9 +396,10 @@ function qview(){const all=[...q,...acts.filter(a=>USER.in.includes(a.id)&&!q.in
    return `<div>${i>=0?(i+1)+'. ':'— '}${a.id} ${a.name}（${a.claim==='auto'?'自动':'手动'} ₱${fmt(a.amt)}）→ ${s}</div>`}).join('');}
 function showPop(){qview();const pm=$('#pm');
   if(qi>=q.length){pm.classList.remove('show');if(q.length)pt('All rewards handled');return}
-  const a=q[qi], msg=(a.msg||'Claim your ₱ {amount} Reward.').replace('{amount}',fmt(a.amt));
+  const a=q[qi];
   if(a.claim==='auto'&&!claimed.has(a.id)){claimed.add(a.id);bal(a.amt)}
-  $('#pop').innerHTML=`<span class="x" onclick="next()">✕</span><span class="tag">${qi+1} / ${q.length} · 原型标注，前台不显示</span><div class="amt">₱${fmt(a.amt)}</div><div class="msg">${msg}</div><button class="cta" onclick="${a.claim==='auto'?'next()':'doClaim()'}">${a.claim==='auto'?'OK':'Claim'}</button>`;
+  $('#pop').innerHTML=`<span class="x" onclick="next()">✕</span>`+popHTML(a,`<span class="tag">${qi+1} / ${q.length} · 原型标注，前台不显示</span>`);
+  $('#pop .cta').onclick=a.claim==='auto'?next:doClaim;
   pm.classList.add('show');}
 function bal(v){const b=$('#bal');b.textContent=fmt(parseFloat(b.textContent.replace(/,/g,''))+v)}
 function pt(m){const t=$('#pt');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',1500)}
@@ -380,6 +415,7 @@ $('#verBtn').onclick=()=>{dlg(`<div class="dh">原型 v1.0 · 改动说明<span 
  <li>开启 / 保存并开启前二次确认：列出其他进行中活动和名单重叠人数（按手机号去重，只提示不拦截）。</li>
  <li>操作日志：开关、弹出顺序、新建、编辑。</li>
  <li>活动统计：按活动多选筛选、按活动汇总、「多活动领取人数」、明细加活动编号 / 名称。</li>
+<li>创建 / 编辑新增「前台弹窗配置」：弹窗图片（选填）、弹窗标题、弹窗文案（必填，支持 {amount}）、按钮文案，右侧实时预览；前台弹窗按每个活动自己的配置展示。</li>
  <li>前台：命中几个活动就连续弹几个（不设上限），关一个弹下一个；全部可领；领取次数、门槛、发放方式按现有活动规则。</li>
 </ul><p><b>仍待确认</b>：手动领取类关闭未领是否每次登录再弹；触发时机（每次登录 / 每天首次）；现网单一生效的实现位置；是否上 789bingo；埋点通道。</p>
 <p class="note">PRD：<a href="https://claude.ai/artifact/6JxQ9DSxGQ1ybRUdaJvJJb" target="_blank">登录送彩金活动（白名单）多任务并行 PRD v1.0</a>。列表 1201–1242 取自 QA 后台 2026-12-01 截图，1243 / 1244 及统计数据为示例。</p></div>`);$('#dlg').style.width='640px'};

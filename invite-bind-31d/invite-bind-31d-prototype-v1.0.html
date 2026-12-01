@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【789games】邀请好友31天首存绑定关系 原型 v1.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,sans-serif;background:#f4f6f8;color:#1a1a1a;font-size:14px}
+.top{background:#fff;border-bottom:1px solid #e3e7ea;padding:14px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{font-size:17px;margin:0;font-weight:600}
+.ver{background:#1d6cae;color:#fff;border-radius:4px;padding:2px 8px;font-size:12px}
+.note{font-size:12px;color:#8a6d00;background:#fff6d6;border:1px solid #f0dc96;border-radius:4px;padding:2px 8px}
+.tabs{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid #e3e7ea;position:sticky;top:0;z-index:5}
+.tabs button{border:0;background:none;padding:12px 16px;font-size:14px;cursor:pointer;color:#555;border-bottom:2px solid transparent}
+.tabs button.on{color:#1d6cae;border-color:#1d6cae;font-weight:600}
+.view{display:none;padding:20px 24px 40px;max-width:1320px;margin:0 auto}
+.view.on{display:block}
+.card{background:#fff;border:1px solid #e3e7ea;border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:15px}
+.grid2{display:grid;grid-template-columns:340px 1fr;gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+label.f{display:block;font-size:13px;color:#555;margin:12px 0 6px}
+select,input[type=number]{width:100%;padding:7px 8px;border:1px solid #cfd6db;border-radius:6px;font-size:14px}
+input[type=range]{width:100%}
+.row{display:flex;align-items:center;gap:8px}
+.hint{font-size:12px;color:#888;margin-top:4px;line-height:1.5}
+.tbd{display:inline-block;background:#fde8ee;color:#a3204a;border-radius:3px;font-size:11px;padding:0 5px;margin-left:4px}
+.new{display:inline-block;background:#e6f4ea;color:#17804f;border-radius:3px;font-size:11px;padding:0 5px;margin-left:4px;font-weight:500}
+.chip{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:500;white-space:nowrap}
+.s-pend{background:#fff3d6;color:#8a5a00}
+.s-lock{background:#dff3e8;color:#17804f}
+.s-rel{background:#fde3dc;color:#a8361b}
+.s-none{background:#eceff1;color:#666}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid #edf0f2;padding:8px 8px;text-align:left;vertical-align:top}
+#v-admin td{white-space:nowrap}
+th{background:#f7f9fa;color:#555;font-weight:500;white-space:nowrap}
+td.num,th.num{text-align:right}
+.chain{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin:6px 0 4px}
+.node{border:1px solid #d5dce1;border-radius:8px;padding:8px 12px;width:240px;text-align:center;background:#fafbfc}
+.node b{display:block;font-size:14px}
+.node small{color:#777;font-size:12px}
+.link{display:flex;flex-direction:row;align-items:center;gap:8px;height:46px;width:240px;padding-left:119px;position:relative}
+.link .ln{order:-1;width:2px;height:100%;background:#c9d1d6;margin:0;flex:none}
+.link .ln::after{content:"";position:absolute;left:115px;bottom:-1px;border:5px solid transparent;border-top:6px solid #c9d1d6;border-bottom:0}
+.link small{white-space:nowrap}
+.link.rel .ln{background:repeating-linear-gradient(180deg,#e0897a 0 6px,transparent 6px 10px)}
+.link.rel .ln::after{border-top-color:#e0897a}
+.link.lock .ln{background:#2fa36d}
+.link.lock .ln::after{border-top-color:#2fa36d}
+.link.pend .ln{background:#e2b345}
+.link.pend .ln::after{border-top-color:#e2b345}
+.tl{position:relative;height:56px;margin:8px 0 2px}
+.tl .bar{position:absolute;top:22px;height:12px;border-radius:3px}
+.tl .tick{position:absolute;top:14px;width:2px;height:28px;background:#1d6cae}
+.tl .lbl{position:absolute;top:0;font-size:11px;color:#1d6cae;transform:translateX(-50%);white-space:nowrap}
+.tl .lbl2{position:absolute;top:42px;font-size:11px;color:#777;transform:translateX(-50%);white-space:nowrap}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.kv div:nth-child(odd){color:#777}
+.legend{font-size:12px;color:#666;display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.legend i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.msg{font-size:13px;line-height:1.7;background:#f3f8fc;border-left:3px solid #1d6cae;padding:8px 12px;margin-top:10px}
+/* phone */
+.phones{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.phone{width:375px;border:10px solid #1a1a1a;border-radius:36px;overflow:hidden;background:#e9f6f1;flex:none}
+.ph-top{background:linear-gradient(90deg,#1c8f70,#124a79);color:#fff;padding:14px 16px;font-weight:600;display:flex;align-items:center;gap:10px}
+.ph-body{padding:14px;min-height:640px;background:linear-gradient(#bfe9dc,#e9f6f1 30%,#f4faf7)}
+.pc{background:#fff;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:14px;margin-bottom:12px}
+.pc h4{margin:0 0 8px;color:#16352d;font-size:15px}
+.stat3{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.stat3 div{background:#f4faf7;border-radius:10px;padding:8px 2px}
+.stat3 b{display:block;font-size:18px;color:#16352d}
+.stat3 span{font-size:11px;color:#6b7f78}
+.fr{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eef3f1;font-size:13px}
+.fr:last-child{border-bottom:0}
+.fr .who{color:#16352d;font-weight:600}
+.fr .sub{font-size:11px;color:#6b7f78;margin-top:2px}
+.p-act{background:#dff3e8;color:#17804f}
+.p-pen{background:#fff3d6;color:#8a5a00}
+.p-ina{background:#eceff1;color:#777}
+.btn-y{display:block;text-align:center;background:#ffe3a3;color:#7a4a00;border-radius:20px;padding:10px;font-weight:600;margin-top:10px}
+.btn-g{display:block;text-align:center;background:linear-gradient(#2fa36d,#17804f);color:#fff;border-radius:20px;padding:10px;font-weight:600;margin-top:10px}
+.pfilter{display:flex;gap:6px;margin-bottom:6px}
+.pfilter span{font-size:12px;border-radius:12px;padding:3px 10px;background:#f1f4f3;color:#555;cursor:pointer}
+.pfilter span.on{background:#17804f;color:#fff}
+.side-note{max-width:360px;font-size:13px;line-height:1.7}
+.side-note .card{margin-bottom:12px}
+/* admin */
+.adm{border:1px solid #cfd6db;border-radius:8px;overflow:hidden;background:#f0f0f0}
+.adm-top{background:#1d6cae;color:#fff;padding:8px 14px;font-size:12px;display:flex;justify-content:space-between}
+.adm-top .t{color:#ffd24d}
+.adm-wrap{display:flex;min-height:620px}
+.adm-menu{width:190px;background:#fff;border-right:1px solid #dde3e7;font-size:13px;flex:none}
+.adm-menu .h{background:#4198ca;color:#fff;padding:8px 12px}
+.adm-menu .g{background:#d4e6f0;padding:8px 12px;border-bottom:1px solid #c3d6e2}
+.adm-menu .i{padding:7px 12px 7px 26px;border-bottom:1px solid #eef2f4;color:#333;cursor:pointer}
+.adm-menu .i.on{color:#3d8fd8;font-weight:600;background:#f3f8fc}
+.adm-main{flex:1;min-width:0;padding:10px 14px}
+.crumb{background:#fff;padding:8px 12px;font-size:12px;color:#666;border-radius:4px;margin-bottom:8px}
+.ptab{display:inline-block;background:#fff;border:1px solid #3d8fd8;color:#3d8fd8;font-size:12px;padding:3px 10px;border-radius:3px;margin-bottom:8px}
+.panel{background:#fff;border-radius:4px;padding:12px;margin-bottom:10px;overflow-x:auto}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px;font-size:12px}
+.filters div{display:flex;flex-direction:column;gap:4px}
+.filters input,.filters select{width:150px;padding:5px 6px;font-size:12px;border:1px solid #cfd6db;border-radius:4px}
+.bb{background:#3d8fd8;color:#fff;border:0;border-radius:4px;padding:6px 14px;font-size:12px;cursor:pointer}
+.bw{background:#fff;color:#3d8fd8;border:1px solid #3d8fd8;border-radius:4px;padding:5px 12px;font-size:12px;cursor:pointer}
+tr.sel td{background:#eef6fd}
+.a{color:#3d8fd8;cursor:pointer}
+.subtabs{display:flex;gap:4px;margin-bottom:8px}
+.subtabs span{font-size:12px;padding:4px 12px;border:1px solid #cfd6db;border-radius:4px;cursor:pointer;background:#fff}
+.subtabs span.on{border-color:#3d8fd8;color:#3d8fd8}
+.newcol{background:#effaf3 !important}
+ol.tbdl li,ul.l li{margin-bottom:6px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>【789games】邀请好友 · 31 天首存绑定关系</h1>
+  <span class="ver">原型 v1.0 · 2026-12-01 · Koi</span>
+  <span class="note">对内演示 · 示例数据，非线上配置 · 时间均为 GMT+8</span>
+</div>
+<div class="tabs" id="tabs">
+  <button data-v="sim" class="on">规则演示</button>
+  <button data-v="player">玩家端</button>
+  <button data-v="admin">运营后台</button>
+  <button data-v="diff">改动对照</button>
+</div>
+
+<!-- ============ 规则演示 ============ -->
+<section class="view on" id="v-sim">
+<div class="grid2">
+  <div>
+    <div class="card">
+      <h3>模拟条件</h3>
+      <label class="f">b 是谁</label>
+      <select id="who">
+        <option value="new">新用户：上线后用 a 的链接注册（计时起点 = 注册时间）</option>
+        <option value="old">存量用户：上线前已是 a 的下级、从未充值（计时起点 = 系统上线时间）</option>
+      </select>
+      <label class="f">b 所在代理线</label>
+      <select id="line"><option value="5ji">5-ji-agent（会员推广专用线）</option><option value="wh">5ji-wanghong（网红线，豁免）</option></select>
+      <label class="f">当前是第几天：<b id="dayv">10</b>（第 1 天 = 计时起点当天）</label>
+      <input type="range" id="day" min="1" max="45" value="10">
+      <label class="f">b 首笔成功充值是第几天</label>
+      <select id="dep"></select>
+      <label class="f">待定期间返利是否结算 <span class="tbd">待确认</span></label>
+      <select id="pendset">
+        <option value="yes">照常结算（= 现网逻辑，默认）</option>
+        <option value="no">先暂停，首存后再结算</option>
+      </select>
+      <div class="hint">示例：b 每天有效投注 ₱10,000；b 的下级 d（锁定）₱5,000；d 的下级 e（锁定）₱2,000。比例按正式站：L1 0.8% / L2 0.2% / L3 0.1%，当日投注次日 10:00–12:00 发放。</div>
+    </div>
+    <div class="card">
+      <h3>预设场景</h3>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="bw" data-p="10,5,0">① 第 5 天首存 → 锁定给 a</button>
+        <button class="bw" data-p="20,0,0">② 第 20 天，尚未首存 → 待定</button>
+        <button class="bw" data-p="35,0,0">③ 31 天无充值 → 第 32 天解除</button>
+        <button class="bw" data-p="40,36,0">④ 解除后第 36 天才首存 → 仍解除，不恢复、不换邀请人</button>
+        <button class="bw" data-p="35,31,0">⑤ 第 31 天（最后一天）首存 → 锁定给 a</button>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h3>时间轴</h3>
+      <div class="tl" id="tl"></div>
+      <div class="legend"><span><i style="background:#f3cf72"></i>待定（31 天）</span><span><i style="background:#8fd3ad"></i>锁定</span><span><i style="background:#f2b4a6"></i>解除（永久）</span><span><i style="background:#1d6cae;width:2px"></i>当前</span></div>
+    </div>
+    <div class="card">
+      <h3>当前邀请链条（第 <span class="dd"></span> 天）</h3>
+      <div class="chain" id="chain"></div>
+      <div class="kv" id="kv" style="margin-top:12px"></div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div class="card">
+      <h3>第 <span class="dd"></span> 天投注 → 次日返利结算</h3>
+      <table id="rb"><thead><tr><th>投注人</th><th class="num">有效投注</th><th>层级</th><th>收款人</th><th>链路状态</th><th class="num">比例</th><th class="num">返利</th><th>是否结算</th></tr></thead><tbody></tbody></table>
+      <div class="hint" id="acc"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ 玩家端 ============ -->
+<section class="view" id="v-player">
+<div class="phones">
+  <div class="phone">
+    <div class="ph-top">‹ &nbsp;Invite Record</div>
+    <div class="ph-body">
+      <div class="pc">
+        <h4>My Friends <span style="font-size:11px;color:#6b7f78;font-weight:400">F1</span></h4>
+        <div class="stat3">
+          <div><b>12</b><span>Total</span></div>
+          <div><b style="color:#17804f">8</b><span>Locked</span></div>
+          <div><b style="color:#8a5a00">3</b><span>Pending</span></div>
+          <div><b style="color:#a8361b">1</b><span>Released</span></div>
+        </div>
+        <div style="margin-top:10px;background:#fff3d6;color:#8a5a00;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5"><b>2 friends</b> will be released within 7 days. Remind them to deposit now.</div>
+      </div>
+      <div class="pc">
+        <div class="pfilter" id="pf"><span class="on" data-f="all">All</span><span data-f="pen">Pending</span><span data-f="act">Locked</span><span data-f="ina">Released</span></div>
+        <div id="flist"></div>
+        <div class="hint" style="margin-top:4px">F2 好友列表 · F3 Remind</div>
+      </div>
+      <div class="pc">
+        <h4>How it works <span style="font-size:11px;color:#6b7f78;font-weight:400">F4</span></h4>
+        <div style="font-size:12px;color:#4d625b;line-height:1.6"><b>Pending</b> · A new friend has 31 days from sign-up to make a first deposit. Remind them before time runs out.<br><b>Locked</b> · Your friend deposited in time. You earn rewards from their bets permanently.<br><b>Released</b> · No deposit within 31 days. This friend is no longer linked to you, and you will not receive any rewards from them or anyone they invited.</div>
+      </div>
+    </div>
+  </div>
+  <div class="phone">
+    <div class="ph-top">789games</div>
+    <div class="ph-body">
+      <div class="pc" style="border:1px solid #f0dc96">
+        <h4>Welcome! Invited by Play***88 <span style="font-size:11px;color:#6b7f78;font-weight:400">F5</span></h4>
+        <div style="font-size:13px;color:#4d625b;line-height:1.6">Deposit within <b style="color:#a8361b">23 days</b> to stay linked with your inviter.</div>
+        <span class="btn-g">Deposit now</span>
+      </div>
+      <div class="pc" style="border:1px solid #f2b4a6">
+        <h4>Invite Friends <span class="chip p-ina" style="margin-left:6px">Unavailable</span> <span style="font-size:11px;color:#6b7f78;font-weight:400">F6</span></h4>
+        <div style="font-size:13px;color:#4d625b;line-height:1.6">（关系已解除的用户进入邀请页）You did not make a deposit within 31 days of sign-up, so invite rewards are no longer available on this account.</div>
+      </div>
+      <div class="pc" style="border:1px solid #d5e7f5">
+        <h4>Remind sheet <span style="font-size:11px;color:#6b7f78;font-weight:400">F3</span></h4>
+        <div style="font-size:12px;color:#4d625b;line-height:1.6;background:#f4faf7;border-radius:8px;padding:8px">Hi! You have <b>3 days</b> left to make your first deposit on 789games and claim your welcome rewards. Deposit here: https://789games…/deposit</div>
+        <span class="btn-y">Share</span>
+        <div class="hint">同一好友每天可提醒 1 次</div>
+      </div>
+    </div>
+  </div>
+  <div class="side-note">
+    <div class="card"><h3>前台规则</h3>
+      <ul class="l" style="padding-left:18px;margin:0">
+        <li>Total 沿用现网口径（不改原有逻辑）；Locked / Pending / Released 由关系状态字段统计。</li>
+        <li>只列 L1 直属好友。Pending 显示剩余天数，≤7 天红字，并有 Remind 按钮；Locked 显示锁定日期；Released 显示解除日期，保留 90 天。<span class="tbd">待确认</span></li>
+        <li>顶部提示条：Pending 中 7 天内到期的人数 &gt; 0 时显示。</li>
+        <li>账号脱敏：前 2 位 + ** + 后 4 位。</li>
+        <li>5ji-wanghong 线的好友直接显示 Locked。</li>
+      </ul></div>
+    <div class="card"><h3>待确认</h3>
+      <ul class="l" style="padding-left:18px;margin:0">
+        <li>F5 是否向被邀请人展示 31 天倒计时。</li>
+        <li>F6 解除用户的邀请入口：隐藏还是显示 Unavailable。</li>
+        <li>到期前 7 / 3 / 1 天给邀请人发站内信。</li>
+      </ul></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ 运营后台 ============ -->
+<section class="view" id="v-admin">
+<div class="adm">
+  <div class="adm-top"><span class="t">当前时间: 2027/01/12 10:00:00 GMT+8</span><span>QA 环境 · 简体中文 · koi</span></div>
+  <div class="adm-wrap">
+    <div class="adm-menu">
+      <div class="h">菜单 ☰</div>
+      <div class="g">三级代理报表</div>
+      <div class="i">三级代理实时统计</div>
+      <div class="i" data-a="sum">三级代理账户汇总 <span class="new">+4 列</span></div>
+      <div class="i on" data-a="reg">三级代理用户注册明细 <span class="new">+5 列</span></div>
+      <div class="i">三级代理用户存款详情</div>
+      <div class="i">三级代理用户投注详情</div>
+      <div class="i">三级代理用户提款详情</div>
+      <div class="i">三级代理用户提成详情</div>
+      <div class="i">三级代理GGR周期汇总表</div>
+      <div class="i" data-a="rel">三级代理解除关系统计 <span class="new">新增</span></div>
+    </div>
+    <div class="adm-main">
+      <div class="crumb">位置 › 三级代理报表 › <span id="crumb">三级代理用户注册明细</span></div>
+      <div id="a-reg">
+        <span class="ptab">三级代理用户注册明细 ×</span>
+        <div class="panel">
+          <div class="filters">
+            <div>上级账号<input></div><div>层级<select><option>全部</option><option>L1</option><option>L2</option><option>L3</option></select></div><div>用户账号<input></div>
+            <div>查询日期<input placeholder="开始 ~ 结束"></div>
+            <div class="newcol" style="padding:4px;border-radius:4px">关系状态 <span class="new">新增</span><select id="fst"><option value="all">全部</option><option value="0">待定</option><option value="1">锁定</option><option value="2">解除</option></select></div>
+            <div class="newcol" style="padding:4px;border-radius:4px">剩余天数 <span class="new">新增</span><select id="fdays"><option value="all">不限</option><option value="7">≤ 7 天</option><option value="3">≤ 3 天</option></select></div>
+            <div><button class="bb">搜索</button></div><div><button class="bw">导出</button></div><div><button class="bw">今日数据统计</button></div>
+          </div>
+          <div style="font-size:12px;margin-bottom:6px">注册人数：<b>7</b>（原口径不变）&nbsp;·&nbsp; 待定 <b style="color:#8a5a00">2</b> · 锁定 <b style="color:#17804f">4</b> · 解除 <b style="color:#a8361b">1</b> <span class="new">新增</span></div>
+          <table>
+            <thead><tr><th>序号</th><th>上级账号</th><th>用户账号</th><th>用户ID</th><th>注册时间</th><th>层级</th><th class="newcol">关系状态</th><th class="newcol">状态来源</th><th class="newcol">首存时间</th><th class="newcol">剩余天数</th><th class="newcol">状态时间</th></tr></thead>
+            <tbody id="reg"></tbody>
+          </table>
+          <div class="hint">原有 6 列不变；绿底为新增列。关系状态、状态来源、状态时间为新增存储字段；首存时间读充值表；剩余天数 = max(注册时间, 上线时间) + 31 天 − 当前时间，查询时计算，≤7 天红字。</div>
+        </div>
+      </div>
+      <div id="a-sum" style="display:none">
+        <span class="ptab">三级代理账户汇总 ×</span>
+        <div class="panel">
+          <div class="filters"><div>账号<input></div><div>查询日期<input placeholder="开始 ~ 结束"></div><div><button class="bb">搜索</button></div><div><button class="bw">导出</button></div></div>
+          <table>
+            <thead><tr><th>账号</th><th>usid</th><th class="num">注册用户人数</th><th class="num">首存人数</th><th class="num">存款金额</th><th class="num">投注金额</th><th class="num">提成金额</th><th class="num">人头奖励</th><th class="num newcol">待定</th><th class="num newcol">7 天内到期</th><th class="num newcol">锁定</th><th class="num newcol">解除</th></tr></thead>
+            <tbody>
+              <tr><td>Play***88</td><td>992108800</td><td class="num">14</td><td class="num">10</td><td class="num">₱48,200</td><td class="num">₱612,000</td><td class="num">₱4,896</td><td class="num">₱973.99</td><td class="num newcol" style="color:#8a5a00">3</td><td class="num newcol" style="color:#c0392b">2</td><td class="num newcol" style="color:#17804f">10</td><td class="num newcol" style="color:#a8361b">1</td></tr>
+              <tr><td>Cruz***01</td><td>992200310</td><td class="num">6</td><td class="num">5</td><td class="num">₱9,800</td><td class="num">₱88,000</td><td class="num">₱704</td><td class="num">₱223.99</td><td class="num newcol" style="color:#8a5a00">1</td><td class="num newcol" style="color:#c0392b">0</td><td class="num newcol" style="color:#17804f">5</td><td class="num newcol">0</td></tr>
+            </tbody>
+          </table>
+          <div class="hint">原有列和口径不变（注册用户人数仍含解除）。5ji-wanghong 线的账号新增列显示「—（豁免）」。</div>
+        </div>
+      </div>
+      <div id="a-rel" style="display:none">
+        <span class="ptab">三级代理解除关系统计 ×</span>
+        <div class="panel">
+          <div class="filters">
+            <div>原邀请人账号<input></div><div>用户账号 / ID<input></div><div>解除日期<input placeholder="开始 ~ 结束"></div>
+            <div>用户类型<select><option>全部</option><option>新用户</option><option>存量用户</option></select></div>
+            <div>解除后是否充值<select><option>全部</option><option>是</option><option>否</option></select></div>
+            <div><button class="bb">搜索</button></div><div><button class="bw">导出</button></div><div><button class="bw">今日数据统计</button></div>
+          </div>
+          <div class="stat3" style="grid-template-columns:repeat(6,1fr);margin-bottom:10px">
+            <div><b>3</b><span>解除人数</span></div><div><b>1</b><span>其中有下级</span></div><div><b>1</b><span>解除后充值人数</span></div><div><b>₱500</b><span>解除后充值金额</span></div><div><b>₱9,100</b><span>解除后有效投注</span></div><div><b>₱91</b><span>未发放返利（估算）</span></div>
+          </div>
+          <table>
+            <thead><tr><th>序号</th><th>用户账号</th><th>用户ID</th><th>原邀请人</th><th>用户类型</th><th>注册时间</th><th>计时起点</th><th>解除时间</th><th class="num">名下下级数</th><th>解除后首充时间</th><th class="num">解除后充值</th><th class="num">解除后有效投注</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>An***024</td><td>992201577</td><td>Play***88</td><td>存量</td><td>2026-10-02 13:45</td><td>2026-12-01 00:00</td><td>2027-01-01 00:05</td><td class="num"><span class="a">3</span></td><td>2027-01-10 09:12</td><td class="num">₱500</td><td class="num">₱9,100</td></tr>
+              <tr><td>2</td><td>Ti***771</td><td>992201390</td><td>Cruz***01</td><td>存量</td><td>2026-08-17 20:10</td><td>2026-12-01 00:00</td><td>2027-01-01 00:05</td><td class="num">0</td><td>—</td><td class="num">₱0</td><td class="num">₱0</td></tr>
+              <tr><td>3</td><td>Bo***058</td><td>992201622</td><td>Play***88</td><td>新用户</td><td>2026-12-05 14:22</td><td>2026-12-05 14:22</td><td>2027-01-06 00:05</td><td class="num">0</td><td>—</td><td class="num">₱0</td><td class="num">₱0</td></tr>
+            </tbody>
+          </table>
+          <div class="hint">只收「关系状态 = 解除」的用户，不含 5ji-wanghong 线。点名下下级数跳到注册明细并带上级账号筛选。未发放返利 = 解除后有效投注 × 原 L1–L3 比例，仅估算展示。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ 改动对照 ============ -->
+<section class="view" id="v-diff">
+<div class="card"><h3>改动原则</h3>
+<ul class="l" style="padding-left:18px;margin:0">
+<li><b>不改任何现有逻辑</b>：邀请人字段、上级代理、代理路径、层级、直属/团队数、现有报表原有列口径都不变；邀请人字段内容不清空。</li>
+<li><b>新增关系状态字段</b>：待定 / 锁定 / 解除。31 天内首存 → 锁定；否则第 32 天自动解除。</li>
+<li><b>5ji-wanghong 线豁免</b>：建关系即锁定，不参与判定，该线数据和奖励不受影响。</li>
+<li><b>解除的用户进专属统计</b>：三级代理报表下新增「三级代理解除关系统计」。</li>
+<li>老用户也判定：已充值 → 锁定；未充值 → 待定，从系统上线起算 31 天。</li>
+</ul></div>
+
+<div class="card"><h3>新增字段（邀请关系表 agent_invite_relation）</h3>
+<table>
+<thead><tr><th>字段</th><th>取值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><b>relation_status 关系状态</b></td><td>0 待定 / 1 锁定 / 2 解除</td><td>新建关系默认待定；5ji-wanghong 线直接锁定</td></tr>
+<tr><td>status_time 状态时间</td><td>datetime GMT+8</td><td>锁定时间或解除时间，统计按此归日</td></tr>
+<tr><td>status_reason 状态来源</td><td>首存锁定 / 网红线豁免 / 存量已充值 / 到期解除</td><td>报表区分与客诉查询</td></tr>
+</tbody></table>
+<div class="hint" style="margin-top:8px">截止时间、剩余天数查询时计算；首存时间读现有充值表。</div>
+</div>
+
+<div class="card"><h3>奖励处理（结算算法不改，发放前多一条过滤）</h3>
+<table>
+<thead><tr><th>奖励</th><th>待定</th><th>锁定</th><th>解除</th></tr></thead>
+<tbody>
+<tr><td>有效投注返利 L1–L3</td><td>照常（= 现网，待确认）</td><td>照常</td><td>不发给邀请人及以上</td></tr>
+<tr><td>人头梯度奖</td><td>可计入</td><td>计入</td><td>不计入</td></tr>
+<tr><td>首充奖</td><td>首充即锁定，照发</td><td>照发</td><td>不发</td></tr>
+<tr><td>解除用户的整条下级线</td><td colspan="3">奖励不发给解除用户及其以上；下级之间（d 拿 e）不受影响</td></tr>
+</tbody></table></div>
+
+<div class="card"><h3>待确认</h3>
+<ol class="tbdl">
+<li>代理邀请码（?vip=）注册的关系是否也判定（默认只判定邀请好友链接）。</li>
+<li>首存是否设最低金额（默认任意成功充值，不含后台加款、彩金）。</li>
+<li>待定期间返利照常还是暂停（默认照常 = 现网）。</li>
+<li>5ji-wanghong 豁免按被邀请人所在线判断（默认），还是按邀请人所在线。</li>
+<li>解除用户的邀请入口隐藏还是显示 Unavailable；Released 前台保留 90 天。</li>
+<li>是否向被邀请人展示 31 天倒计时；到期前 7 / 3 / 1 天站内信。</li>
+<li>上线日期（决定存量用户截止日）。</li>
+</ol></div>
+</section>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+$$('#tabs button').forEach(b=>b.onclick=()=>{$$('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$$('.view').forEach(v=>v.classList.remove('on'));$('#v-'+b.dataset.v).classList.add('on');});
+
+/* ---------- 规则演示 ---------- */
+const dep=$('#dep');
+dep.innerHTML='<option value="0">不充值</option>'+Array.from({length:45},(_,i)=>`<option value="${i+1}">第 ${i+1} 天</option>`).join('');
+dep.value='5';
+const W=31, B=10000, D=5000, R={1:.008,2:.002,3:.001};
+const LAB={pend:['待定','s-pend'],lock:['锁定','s-lock'],rel:['解除','s-rel'],none:['无关系','s-none']};
+const fmt=n=>'₱'+n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
+const chip=k=>`<span class="chip ${LAB[k][1]}">${LAB[k][0]}</span>`;
+
+function stateAt(day,d,viac){
+  if($('#line').value==='wh') return {up:'a',st:'lock',since:1,ex:true};
+  // returns {up:'a'|'c'|null, st:'pend'|'lock'|'rel', since}
+  if(d>=1&&d<=W){ return day>=d?{up:'a',st:'lock',since:d}:{up:'a',st:'pend'}; }
+  if(day<=W) return {up:'a',st:'pend'};
+  return {up:'a',st:'rel',since:W+1};
+}
+function render(){
+  const day=+$('#day').value, d=+dep.value, viac=false, pendset=$('#pendset').value, old=$('#who').value==='old';
+  $('#dayv').textContent=day; $$('.dd').forEach(e=>e.textContent=day);
+  const s=stateAt(day,d,viac);
+  // timeline
+  const pct=x=>((x-1)/45*100);
+  let tl='';
+  const lockDay=(d>=1&&d<=W)?d:null;
+  const winEnd=lockDay?lockDay:W+1;
+  tl+=`<div class="bar" style="left:0;width:${pct(winEnd)}%;background:#f3cf72"></div>`;
+  if(lockDay) tl+=`<div class="bar" style="left:${pct(lockDay)}%;width:${100-pct(lockDay)}%;background:#8fd3ad"></div>`;
+  else{
+    tl+=`<div class="bar" style="left:${pct(W+1)}%;width:${100-pct(W+1)}%;background:#f2b4a6"></div>`;
+  }
+  tl+=`<div class="lbl2" style="left:0;transform:none">第1天 ${old?'系统上线':'注册'}</div><div class="lbl2" style="left:${pct(W+1)}%">第32天 判定</div>`;
+  if(d) tl+=`<div class="lbl2" style="left:${pct(d)}%;top:${Math.abs(d-W-1)<5?'-2px':'42px'}">首存</div>`;
+  tl+=`<div class="tick" style="left:${pct(day)}%"></div><div class="lbl" style="left:${pct(day)}%">今天</div>`;
+  $('#tl').innerHTML=tl;
+  // chain
+  const up=s.up, linkCls=s.st==='lock'?'lock':s.st==='pend'?'pend':'rel';
+  const node=(n,sub,dim)=>`<div class="node" style="${dim?'opacity:.4':''}"><b>${n}</b><small>${sub}</small></div>`;
+  const link=(cls,st,txt)=>`<div class="link ${cls}">${chip(st)}<div class="ln"></div><small style="font-size:11px;color:#777">${txt}</small></div>`;
+  let ch='';
+  ch+=node('A0','a 的邀请人')+link('lock','lock','')+node('a','邀请人（保留）')+link(linkCls,s.st, s.st==='pend'?('剩余 '+(W-day+1)+' 天'):s.st==='lock'?(s.ex?'网红线豁免':'第 '+s.since+' 天锁定'):'第 32 天解除');
+  const bOn = s.st==='lock' || (s.st==='pend'&&pendset==='yes');
+  ch+=node('b','本次主角 · L1')+(s.st==='rel'?link('rel','rel','随 b 停发'):link('lock','lock',''))+node('d','b 的下级')+link('lock','lock','')+node('e','d 的下级');
+  $('#chain').innerHTML=ch;
+  const kv=[
+    ['计时起点', old?'2026-12-01 00:00:00（系统上线）':'b 注册时间'],
+    ['截止时间', '计时起点 + 31 天（第 31 天 23:59:59 前）'],
+    ['b→a 关系状态（新增字段）', chip(s.st)+(s.st==='pend'?` &nbsp;剩余 ${W-day+1} 天`:'')],
+    ['邀请人', s.st==='rel'?'a（字段内容不变，关系状态 = 解除）':'a'],
+    ['b 的邀请人功能', s.st==='rel'?'<b style="color:#a8361b">失效</b>（b 整条下级线的邀请奖励都不发给 b 及以上）':s.st==='pend'?(pendset==='yes'?'正常':'暂停，激活后恢复'):'正常'],
+    ['a 及以上能否拿 b 的邀请好友奖励', s.st==='lock'?'能（返利、人头奖、首充奖）':s.st==='pend'?(pendset==='yes'?'返利照常；首存后转锁定':'暂不结算，激活后从激活日起算'):'<b style="color:#a8361b">永久不能</b>（返利、人头奖、首充奖全部不发）'],
+  ];
+  $('#kv').innerHTML=kv.map(([k,v])=>`<div>${k}</div><div>${v}</div>`).join('');
+  let msg='';
+  if(s.st==='pend') msg=`b 还在 31 天窗口内且未首存：关系状态为<b>待定</b>。a 可以在 Invite Record 看到倒计时并提醒 b 首存。${pendset==='no'?'返利先累计不结算，a 和上面的层级都拿不到 b 的返利。':'按「照常结算」方案，a 仍按 L1 拿 b 的返利。'}d 的 L2/L3 同理受 b→a 这一段影响。`;
+  else if(s.st==='lock'&&up==='a') msg=s.ex?'b 在 5ji-wanghong 线下：建关系时直接<b>锁定</b>（网红线豁免），不参与 31 天判定，该线所有数据和奖励不受影响。':`b 在第 ${s.since} 天首存，关系<b>锁定</b>，永久有效，按 L1–L3 照常结算。`;
+  else msg=`b 31 天内没有任何充值，第 32 天起关系<b>解除（永久）</b>，进入「三级代理解除关系统计」。邀请人字段仍是 a，不换邀请人；但 a 及以上<b>不再获得任何与 b 相关的邀请好友奖励</b>（L1–L3 返利、人头奖、首充奖）。b 的有效投注照常累计。<b>b 的邀请人功能也一起失效</b>：b 整条下级线（d、e…）产生的邀请奖励，不发给 b，也不发给 a、A0。d 自己已充值，d 拿 e 的返利不受影响。${d>W&&day>=d?'<br>b 在第 '+d+' 天首存：关系不恢复，也不会挂到其他邀请人。':''}`;
+  $('#msg').innerHTML=msg;
+  // rebate rows
+  const bLinkActive = s.st==='lock' || (s.st==='pend'&&pendset==='yes');
+  const bUp = up; const bUp2 = up==='a'?'A0':up==='c'?'C0':null;
+  const rows=[];
+  const push=(who,bet,lv,to,segOk,segTxt)=>{
+    const ok=to&&segOk; rows.push(`<tr><td>${who}</td><td class="num">${fmt(bet)}</td><td>L${lv}</td><td>${to||'—'}</td><td>${segTxt}</td><td class="num">${(R[lv]*100).toFixed(1)}%</td><td class="num">${ok?fmt(bet*R[lv]):'₱0'}</td><td>${ok?'<span class="chip s-lock">正常</span>':'<span class="chip s-none">不结算</span>'}</td></tr>`);
+  };
+  const E=2000, upper=['b','a','A0','A00'];
+  const cell=(to)=>{ if(!upper.includes(to)) return chip('lock'); return bOn?chip('lock'):(s.st==='rel'?'<span class="chip s-rel">b 线解除</span>':chip('pend')); };
+  const P=(who,bet,lv,to)=>push(who,bet,lv,to,!upper.includes(to)||bOn,cell(to));
+  P('b',B,1,'a');P('b',B,2,'A0');P('b',B,3,'A00');
+  P('d',D,1,'b');P('d',D,2,'a');P('d',D,3,'A0');
+  P('e',E,1,'d');P('e',E,2,'b');P('e',E,3,'a');
+  $('#rb tbody').innerHTML=rows.join('');
+  // accumulated unsettled
+  let uns=0;
+  for(let i=1;i<=day;i++){const si=stateAt(i,d,viac); if(si.st==='rel'||(si.st==='pend'&&pendset==='no')) uns+=B+D+2000;}
+  $('#acc').innerHTML=`截至第 ${day} 天，b 整条线（b + d + e）对 b 及以上<b>未结算的有效投注</b>累计 ${fmt(uns)}（投注照常统计，只是不产生给 b、a、A0 的返利）。人头奖、首充奖同理：只在关系「锁定」时计入。`;
+}
+['#day','#dep','#pendset','#who','#line'].forEach(s=>$(s).addEventListener('input',render));
+$$('[data-p]').forEach(b=>b.onclick=()=>{const [dy,dp]=b.dataset.p.split(',');$('#day').value=dy;dep.value=dp;render();});
+render();
+
+/* ---------- 玩家端 ---------- */
+const friends=[
+ ['Je**5530','pen','2 days left to deposit'],['Ma**3360','pen','5 days left to deposit'],['Ro**7742','pen','26 days left to deposit'],
+ ['Pl**4821','act','Locked since Dec 03'],['Ju**0917','act','Locked since Dec 01'],['Ka**1185','act','Locked since Nov 12'],
+ ['An**9024','ina','Released on Jan 01'],['Mi**6612','act','Locked since Oct 30']];
+function rf(f){
+  $('#flist').innerHTML=friends.filter(x=>f==='all'||x[1]===f).map(([n,st,t])=>{
+    const lab={act:['Locked','p-act'],pen:['Pending','p-pen'],ina:['Released','p-ina']}[st];
+    const red=st==='pen'&&parseInt(t)<=7;
+    const btn=st==='pen'?'<span style="margin-left:6px;font-size:11px;background:#ffe3a3;color:#7a4a00;border-radius:12px;padding:3px 9px;font-weight:600">Remind</span>':'';
+    return `<div class="fr"><div><div class="who">${n}</div><div class="sub" style="${red?'color:#c0392b':''}">${t}</div></div><div><span class="chip ${lab[1]}">${lab[0]}</span>${btn}</div></div>`;}).join('');
+}
+$$('#pf span').forEach(s=>s.onclick=()=>{$$('#pf span').forEach(x=>x.classList.remove('on'));s.classList.add('on');rf(s.dataset.f);});
+rf('all');
+
+/* ---------- 运营后台 ---------- */
+const regs=[
+ ['Play***88','Ma***360','992201603','2026-11-30 18:20','L1',1,'存量已充值','2026-12-05 21:40','—','2026-12-01 00:00'],
+ ['Play***88','Ro***742','992201640','2027-01-08 10:11','L1',0,'—','—','26 天 0 小时','—'],
+ ['Play***88','Je***530','992201655','2026-12-15 08:02','L1',0,'—','—','2 天 22 小时','—'],
+ ['Play***88','An***024','992201577','2026-10-02 13:45','L1',2,'到期解除','2027-01-10 09:12','—','2027-01-01 00:05'],
+ ['Play***88','Ka***185','992201702','2026-12-02 15:30','L1',1,'首存锁定','2026-12-02 16:01','—','2026-12-02 16:01'],
+ ['An***024','Le***310','992201811','2026-12-20 11:05','L2',1,'首存锁定','2026-12-21 09:30','—','2026-12-21 09:30'],
+ ['henny888***','Wa***902','992201950','2027-01-03 12:40','L1',1,'网红线豁免','—','—','2027-01-03 12:40'],
+];
+const SL={0:['待定','s-pend'],1:['锁定','s-lock'],2:['解除','s-rel']};
+function rReg(){
+  const f=$('#fst').value, fd=$('#fdays').value;
+  $('#reg').innerHTML=regs.filter(x=>(f==='all'||String(x[5])===f)&&(fd==='all'||(x[5]===0&&parseInt(x[8])<=+fd))).map((x,i)=>{
+    const red=x[5]===0&&parseInt(x[8])<=7;
+    const note=x[5]===2?'<div class="hint">解除后首存，不恢复</div>':(x[0]==='An***024'?'<div class="hint">上级已解除：奖励不发给 An***024 及以上</div>':'');
+    return `<tr><td>${i+1}</td><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td class="newcol"><span class="chip ${SL[x[5]][1]}">${SL[x[5]][0]}</span></td><td class="newcol">${x[6]}</td><td class="newcol">${x[7]}${note}</td><td class="newcol" style="${red?'color:#c0392b;font-weight:600':''}">${x[8]}</td><td class="newcol">${x[9]}</td></tr>`;}).join('')||'<tr><td colspan="11" style="text-align:center;color:#999">No Data</td></tr>';
+}
+$('#fst').addEventListener('change',rReg);$('#fdays').addEventListener('change',rReg);
+const panes={reg:'三级代理用户注册明细',sum:'三级代理账户汇总',rel:'三级代理解除关系统计'};
+$$('.adm-menu .i[data-a]').forEach(m=>m.onclick=()=>{$$('.adm-menu .i').forEach(x=>x.classList.remove('on'));m.classList.add('on');Object.keys(panes).forEach(k=>$('#a-'+k).style.display=k===m.dataset.a?'':'none');$('#crumb').textContent=panes[m.dataset.a];});
+rReg();
+</script>
+</body>
+</html>

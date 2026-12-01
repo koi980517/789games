@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>提现风控审核 原型 v1.0</title>
+<style>
+/*
+VOICE: 1:1 还原 789games QA 后台「提现管理 › 提现风控审核」截图
+IDEA: 后台管理页本身，原样复刻
+PICTURE: 顶栏 + 告警栏 + 左侧菜单 + 筛选区 + 宽表格
+COLOUR and TYPE: 深青 #1f5d6f 顶栏 / 青绿 #3f8f86 主按钮 / 红绿徽标；PingFang/苹方 13px
+LAYOUT: 固定 1895 宽画布，窄屏横向滚动
+*/
+:root{color-scheme:light;--top:#1f5c6e;--bar:#1b5263;--side:#f3f5f5;--act:#2f8079;--btn:#3f8f86;--line:#e6eaea;--th:#f7f9f9;--txt:#333;--mut:#999;--red:#ef2f2f;--grn:#27b44b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:13px/1.5 -apple-system,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:var(--txt);background:#fff;overflow:auto}
+.app{width:1895px;min-height:851px;position:relative}
+/* 顶栏 */
+.top{height:44px;background:var(--top);color:#fff;display:flex;align-items:center;padding:0 18px;font-size:15px;font-weight:600}
+.top .t{color:#f2c25b}
+.qa{margin-left:16px;background:#f5a524;color:#fff;font-size:12px;font-weight:600;padding:2px 10px;border-radius:3px}
+.top .r{margin-left:auto;display:flex;gap:26px;align-items:center;font-size:15px}
+.top .r span{display:flex;align-items:center;gap:6px;cursor:pointer}
+.top svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:1.6}
+/* 告警栏 */
+.alarm{height:46px;background:var(--bar);color:#fff;display:flex;align-items:center;padding:0 18px;font-size:16px;font-weight:600;gap:22px;border-top:1px solid rgba(255,255,255,.12)}
+.alarm .it{display:flex;align-items:center;gap:8px;cursor:pointer}
+.alarm .o{color:#f5a524}.alarm .y{color:#f2c25b}
+.bd{display:inline-block;min-width:34px;height:24px;line-height:24px;text-align:center;border-radius:3px;font-size:15px;color:#fff}
+.bd.r{background:var(--red)}.bd.g{background:var(--grn)}
+/* 主体 */
+.main{display:flex}
+.side{width:199px;background:var(--side);min-height:761px;flex:none;position:relative}
+.side .hd{height:54px;background:#286a76;color:#fff;display:flex;align-items:center;padding:0 18px;font-weight:700;font-size:14px;gap:10px}
+.side .hd svg{width:16px;height:16px;stroke:#fff;stroke-width:2}
+.mi{height:57px;display:flex;align-items:center;padding:0 18px;gap:10px;font-weight:700;color:#222;border-bottom:1px solid #e3e7e7;background:#fff;cursor:pointer}
+.mi .ic{width:14px;height:14px;border:1.5px solid #2f6f7c;border-radius:2px;position:relative}
+.mi .ic::after{content:"";position:absolute;left:2px;right:2px;top:3px;height:5px;border-top:1.5px solid #2f6f7c;border-bottom:1.5px solid #2f6f7c}
+.mi .ar{margin-left:auto;width:7px;height:7px;border-right:1.3px solid #aaa;border-bottom:1.3px solid #aaa;transform:rotate(45deg);margin-top:-4px}
+.mi.op .ar{transform:rotate(-135deg);margin-top:4px}
+.mi.part{height:24px;margin-top:-12px;font-weight:400;color:#555;border:0;background:var(--side);overflow:hidden}
+.sub{height:45px;display:flex;align-items:center;padding-left:26px;gap:12px;color:#333;font-size:14px;cursor:pointer;background:var(--side)}
+.sub::before{content:"";border-left:6px solid #777;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.sub.on{background:var(--act);color:#fff;font-weight:700;position:relative;padding-left:30px}
+.sub.on::before{border-left-color:#fff}
+.sub.on::after{content:"";position:absolute;right:0;top:50%;margin-top:-7px;border-right:7px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.subs{border-bottom:1px solid #e3e7e7}
+.cnt{flex:1;padding:0 0 0 10px;background:#fff}
+.crumb{height:40px;display:flex;align-items:center;gap:10px;color:#333;font-size:14px;border-bottom:1px solid var(--line);padding-left:6px}
+.crumb i{color:#bbb;font-style:normal;font-size:12px}
+.crumb .sp{margin-left:auto;margin-right:8px;width:250px;height:32px;border:1px solid #e3e3e3;border-radius:3px;padding:6px 14px;color:#bbb;font-size:13px}
+.tabs{height:42px;display:flex;align-items:center;gap:10px;padding-left:2px}
+.tab{height:29px;border:1px solid #dcdfe6;padding:0 10px;display:flex;align-items:center;gap:8px;color:#555;font-size:12.5px;cursor:pointer;background:#fff}
+.tab b{font-weight:400;color:#aaa;font-size:12px}
+.tab .mv{color:#aaa}
+.tab.on{border-color:#3f8f86;color:#2f7a72}
+.tab.on .mv,.tab.on b{color:#3f8f86}
+.tabs .grid{margin-left:auto;margin-right:3px;width:62px;height:28px;border:1px solid #e3e3e3;display:flex;align-items:center;justify-content:center;gap:8px;color:#666;font-size:11px}
+/* 筛选 */
+.flt{padding:16px 0 0 0}
+.row{display:flex;gap:10px;margin-bottom:10px;align-items:center}
+.ip{height:32px;border:1px solid #dcdfe6;border-radius:3px;background:#fff;display:flex;align-items:center;padding:0 14px;color:#b8b8b8;font-size:13px;position:relative;flex:none}
+.ip.sel::after{content:"";position:absolute;right:13px;top:10px;width:6px;height:6px;border-right:1px solid #bbb;border-bottom:1px solid #bbb;transform:rotate(45deg)}
+.ip.v{color:#333}
+.ip input{border:0;outline:0;font:inherit;color:#333;width:100%;background:transparent}
+.ip input::placeholder{color:#b8b8b8}
+.dt{width:400px;gap:18px;color:#333}
+.dt .c{width:13px;height:13px;border:1px solid #bbb;border-radius:50%;margin-right:6px}
+.chk{display:flex;align-items:center;gap:8px;color:#2f6f7c;font-weight:600;font-size:13.5px;margin-left:6px;cursor:pointer}
+.chk .bx{width:14px;height:14px;background:#2f7a72;border-radius:2px;position:relative}
+.chk .bx::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.chk.off .bx{background:#fff;border:1px solid #bbb}
+.row.r1{flex-wrap:wrap}
+.ms{width:150px;cursor:pointer;user-select:none;padding-right:30px;gap:4px;overflow:visible}
+.ms.open{border-color:#3f8f86}
+.ms.open::after{transform:rotate(-135deg);top:14px}
+.ms .ph{white-space:nowrap}
+.ms .tg{background:#f0f2f5;color:#606266;font-size:12px;height:22px;line-height:22px;padding:0 6px;border-radius:3px;white-space:nowrap;display:flex;align-items:center;gap:4px;max-width:96px;overflow:hidden;text-overflow:ellipsis}
+.ms .tg i{font-style:normal;color:#909399;font-size:10px;cursor:pointer}
+.ms .tg.n{flex:none}
+.dd{position:absolute;left:0;top:38px;min-width:100%;background:#fff;border:1px solid #e4e7ed;border-radius:4px;box-shadow:0 2px 12px rgba(0,0,0,.1);padding:6px 0;z-index:5;display:none;color:#606266;white-space:nowrap}
+.dd::before{content:"";position:absolute;left:30px;top:-6px;width:10px;height:10px;background:#fff;border-left:1px solid #e4e7ed;border-top:1px solid #e4e7ed;transform:rotate(45deg)}
+.ms.open .dd{display:block}
+.op{height:36px;line-height:36px;padding:0 32px 0 20px;font-size:14px;position:relative}
+.op:hover{background:#f5f7fa}
+.op.on{color:#3f8f86;font-weight:600}
+.op.on::after{content:"";position:absolute;right:14px;top:12px;width:4px;height:8px;border:solid #3f8f86;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.op.dis{color:#c0c4cc;cursor:not-allowed}
+.btn{height:32px;padding:0 16px;background:var(--btn);color:#fff;border:0;border-radius:3px;font:600 12.5px/32px inherit;font-family:inherit;cursor:pointer}
+.btn:hover{background:#357d75}
+.sw{width:40px;height:20px;border-radius:10px;background:#e4e7ea;position:relative;cursor:pointer;margin-right:2px}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
+.sw.on{background:var(--btn)}.sw.on::after{left:22px}
+.auto{margin-top:20px;gap:6px}
+.auto .n{width:58px;height:32px;border:1px solid #dcdfe6;border-radius:3px;padding:6px 14px}
+.auto span{margin-left:8px;font-size:13.5px}
+/* 表格卡 */
+.card{margin-top:15px;border:1px solid var(--line);border-radius:3px;padding:0 0 0 10px;position:relative;overflow:hidden}
+.bar{height:52px;display:flex;align-items:center;justify-content:flex-end;gap:14px;padding-right:2px}
+.bar .tot{color:#888;font-style:italic;font-size:14px}
+.bar .tot b{font-style:normal;font-weight:400;color:var(--red)}
+.bar .btn{height:31px;line-height:31px;padding:0 15px;margin-left:8px}
+.tw{overflow-x:auto;scrollbar-width:none}
+.tw::-webkit-scrollbar{display:none}
+table{border-collapse:collapse;table-layout:fixed}
+th,td{border:1px solid var(--line);text-align:center;vertical-align:middle;font-size:12.5px;padding:6px 4px;word-break:break-all}
+th{background:var(--th);color:#555;font-weight:600;height:74px;line-height:23px}
+td{line-height:23px;color:#444}
+.sort{display:inline-flex;flex-direction:column;vertical-align:middle;margin-left:6px;gap:2px}
+.sort::before,.sort::after{content:"";border-left:4px solid transparent;border-right:4px solid transparent}
+.sort::before{border-bottom:4px solid #bbb}.sort::after{border-top:4px solid #bbb}
+.ui{text-align:left;padding-left:10px}
+.ui p{margin:0 0 0}
+.lk{color:#1a4fd6;cursor:pointer}
+.ui .cp{color:#1a4fd6;font-size:12px;margin:2px 0 6px 6px;display:inline-block}
+.ui .gap{height:8px}
+.red{color:var(--red)}
+.bl{color:#1e88e5;font-weight:600;cursor:pointer}
+tr.pk td{background:#fbd6db}
+.nav{position:absolute;width:26px;height:26px;border-radius:50%;background:rgba(160,220,160,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;border:0;color:#fff;font-size:13px}
+.nav.l{left:18px;top:354px;background:rgba(200,235,200,.45)}
+.nav.r{right:20px;top:354px;background:#9fe09a}
+.vs{position:absolute;right:4px;top:128px;width:7px;height:52px;border-radius:4px;background:#c8c8c8}
+.hint{position:absolute;left:0;top:0;transform:translateY(-100%)}
+/* 弹层 */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:9}
+.mask.on{display:flex}
+.dlg{width:766px;max-height:92vh;overflow:auto;background:#fff;border-radius:2px;box-shadow:0 8px 30px rgba(0,0,0,.25);color:#606266}
+.dlg h3{margin:0;padding:20px 20px 10px;font-size:18px;font-weight:500;color:#303133;display:flex;align-items:center}
+.dlg h3 i{margin-left:auto;font-style:normal;cursor:pointer;color:#909399;font-size:16px;font-weight:300}
+.dlg .bd2{padding:30px 20px 10px}
+.fr{display:flex;align-items:flex-start;margin-bottom:22px;font-size:14px;line-height:22px}
+.fr>label{width:150px;flex:none;text-align:right;padding-right:12px;color:#606266}
+.fr .vv{flex:1;color:#606266}
+.fr .in{width:80px;height:28px;border:1px solid #e4e7ed;background:#f5f7fa;border-radius:3px}
+.st{display:inline-block;height:24px;line-height:22px;padding:0 10px;border-radius:3px;font-size:12px;border:1px solid}
+.st.ok{color:#27b44b;background:#effaf1;border-color:#c2e7c9}
+.st.fail{color:#ef2f2f;background:#fef0f0;border-color:#fbc4c4}
+.st.none{color:#909399;background:#f4f4f5;border-color:#e9e9eb}
+.rb{background:#f7f8fa;border:1px solid #ebeef5;border-radius:3px;padding:10px 14px;font:13px/22px Menlo,Consolas,"PingFang SC",monospace;color:#555;white-space:pre-wrap;word-break:break-word}
+.rb.fail .h{color:#ef2f2f;font-weight:600}.rb.ok .h{color:#27b44b;font-weight:600}
+.rb.empty{color:#aaa;font-family:inherit}
+.tpb{background:#f7f9fa;border:1px solid #ebeef5;border-radius:3px;padding:16px 0;margin:0 0 22px}
+.tpb .fr{margin-bottom:12px}
+.dtab{border:1px solid #ebeef5;border-radius:3px;padding:10px}
+.dtab table{width:100%}
+.dtab th{height:62px;font-size:12.5px;background:#fff;color:#909399;padding:4px 8px;line-height:20px}
+.dtab td{height:60px;color:#909399;font-size:13px}
+.dlg .ft{padding:14px 20px 20px;text-align:right}
+.btn2{height:32px;padding:0 15px;border:1px solid #dcdfe6;background:#fff;border-radius:3px;color:#606266;cursor:pointer;font:13px inherit;font-family:inherit}
+.btn2:hover{color:#3f8f86;border-color:#b2d6d1;background:#ecf5f4}
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#f0f9eb;border:1px solid #c2e7b0;color:#67c23a;padding:8px 18px;border-radius:4px;display:none;z-index:10}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">当前时间:&nbsp;<span class="t" id="clk">2026/12/01 11:30:47 +08:00</span><span class="qa">QA环境</span>
+    <div class="r">
+      <span><svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></span>
+      <span><svg viewBox="0 0 16 16"><circle cx="8" cy="6" r="4"/><path d="M3 14c1-2 3-3 5-3s4 1 5 3"/></svg>简体中文</span>
+      <span><svg viewBox="0 0 16 16" style="fill:#fff;stroke:none"><circle cx="8" cy="5" r="3.2"/><path d="M2 15c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5z"/></svg>cs_koi <small>▾</small></span>
+    </div>
+  </div>
+  <div class="alarm">
+    <svg viewBox="0 0 16 16" style="width:17px;height:17px;stroke:#fff;fill:none;stroke-width:1.5"><path d="M4 11V7a4 4 0 0 1 8 0v4l1.5 1.5h-11zM6.5 14h3"/></svg>
+    <div class="it">在线人数:<span class="o">12</span></div>
+    <div class="it">当日注册:<span class="y">2</span></div>
+    <div class="it">实名认证-待处理:<span class="y" style="font-weight:400">1</span></div>
+    <div class="it">当日充值成功:<span class="y">0</span></div>
+    <div class="it">充值:<span class="bd r">0</span></div>
+    <div class="it">提款:<span class="bd g">0</span></div>
+    <div class="it">提款超时(&gt;10分):<span class="bd r">1</span></div>
+    <div class="it">风控审核:<span class="bd g">0</span></div>
+    <div class="it">风控超时(&gt;30分):<span class="bd r">0</span></div>
+    <div class="it">预算告警:<span class="bd r">0</span></div>
+  </div>
+  <div class="main">
+    <aside class="side">
+      <div class="hd">菜单 <svg viewBox="0 0 16 16"><path d="M2 3h12M5 8h9M2 13h12M2 6.5 3.5 8 2 9.5"/></svg></div>
+      <div class="mi part">&nbsp;ⓘ&nbsp;&nbsp;个人中心</div>
+      <div class="mi"><span class="ic"></span>用户管理<span class="ar"></span></div>
+      <div class="mi"><span class="ic"></span>财务管理<span class="ar"></span></div>
+      <div class="mi op"><span class="ic"></span>提现管理<span class="ar"></span></div>
+      <div class="subs">
+        <div class="sub">提现出款设置</div>
+        <div class="sub on">提现风控审核</div>
+        <div class="sub">即时流水稽核查询</div>
+        <div class="sub">稽核变更记录</div>
+        <div class="sub">风控预警</div>
+      </div>
+      <div class="mi"><span class="ic"></span>数据报表<span class="ar"></span></div>
+      <div class="mi"><span class="ic"></span>数据报表中心<span class="ar"></span></div>
+      <div class="mi"><span class="ic"></span>平台概况<span class="ar"></span></div>
+      <div class="mi"><span class="ic"></span>游戏管理<span class="ar"></span></div>
+      <div class="mi"><span class="ic"></span>公告管理<span class="ar"></span></div>
+    </aside>
+    <section class="cnt">
+      <div class="crumb">位置 <i>›</i> 提现管理 <i>›</i> 提现风控审核 <div class="sp">搜索页面...</div></div>
+      <div class="tabs">
+        <div class="tab"><span class="mv">✣</span>会员 <b>✕</b></div>
+        <div class="tab"><span class="mv">✣</span>提款记录 <b>✕</b></div>
+        <div class="tab on"><span class="mv">✣</span>提现风控审核 <b>✕</b></div>
+        <div class="grid">▦ <span>⌄</span></div>
+      </div>
+      <div class="flt">
+        <div class="row r1">
+          <div class="ip dt"><span class="c"></span>2026-11-01 00:00:00<span>~</span>2026-11-30 23:59:59</div>
+          <div class="ip sel ms" id="msA" data-ph="审核状态"></div>
+          <div class="ip sel ms" id="msP" data-ph="出款状态"></div>
+          <div class="ip sel" style="width:150px">出款方式</div>
+          <div class="ip sel v" style="width:150px">会员名</div>
+          <div class="ip" style="width:150px"><input placeholder="会员名"></div>
+          <div class="ip" style="width:150px"><input placeholder="最小金额"></div>
+          <div class="ip" style="width:150px"><input placeholder="最大金额"></div>
+          <div class="ip sel" style="width:150px">支付层级</div>
+        </div>
+        <div class="row">
+          <div class="ip sel v" style="width:120px">All</div>
+          <div class="ip sel" style="width:130px">订单类型</div>
+          <div class="chk" id="chk"><span class="bx"></span>过滤测试用户</div>
+          <button class="btn" id="search" style="margin-left:4px">搜索</button>
+        </div>
+        <div class="row auto">
+          <div class="sw" id="sw"></div>
+          <div class="n">30</div>
+          <span>秒自动刷新</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="bar"><span class="tot">总额: <b>0.00(PHP)</b></span><button class="btn" id="sum">查询总计</button><button class="btn">导出</button></div>
+        <div class="tw" id="tw">
+          <table>
+            <colgroup id="cg"></colgroup>
+            <thead><tr id="hd"></tr></thead>
+            <tbody id="tb"></tbody>
+          </table>
+        </div>
+        <button class="nav l" id="pl">‹</button>
+        <button class="nav r" id="pr">›</button>
+        <div class="vs"></div>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="mask" id="mask"><div class="dlg"><h3 id="dt">稽核明细<i id="dx">✕</i></h3><div class="bd2" id="db"></div><div class="ft"><button class="btn2" id="dok">取消</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const cols=[
+ ['订单日期',100,1],['订单号',100],['订单状态',120],["出款状态",140],['用户信息',180],['提款金额/ 手续费(PHP)',140,1],['实际出款金额',120],
+ ['收款账户信息',200],['用户资金<br>情况',80],['用户7日输<br>赢',80],['ip地址/Ip区域',150],['提现终端',80],['出款方式',80],
+ ['稽核明细',80],['触发风控<br>条件',80],['审核备注',90],['审核人',90],['审核时间',110],['操作',120]];
+const cg=document.getElementById('cg'),hd=document.getElementById('hd'),tb=document.getElementById('tb');
+document.querySelector('table').style.width=cols.reduce((a,c)=>a+c[1],0)+'px';
+cg.innerHTML=cols.map(c=>`<col style="width:${c[1]}px">`).join('');
+hd.innerHTML=cols.map(c=>`<th>${c[0]}${c[2]?'<span class="sort"></span>':''}</th>`).join('');
+const ui=`<div class="ui"><p>会员名：<span class="lk">Playerq6rrc7777</span> <svg width="10" height="9" viewBox="0 0 10 9" style="vertical-align:0"><path d="M1 9V5h2v4zM4 9V1h2v8zM7 9V3h2v6z" fill="#1a4fd6"/></svg></p>
+<span class="cp">⧉</span>
+<p>会员层级：Default layer <span class="lk" style="font-size:11px">✎</span></p><div class="gap"></div>
+<p>真实姓名：ABRA NANA</p><p>名：ABRA</p><p>中间名：N/A</p><p>姓：NANA</p><p>余额：58,888.00</p>
+<p>有效投注金额：</p><p>9,000.00(最近7天)</p><p>提款次数：1</p><p>币种：PHP</p></div>`;
+const fund=`最后一次<br>存款：<br>100000.00<br>2026-11-1<br>3 14:58:56<br>最后一次<br>领取奖金：<br>500.00<br>2026-11-1<br>3 14:59:13<br>用户总存<br>款：<br>100000.00<br>用户总提<br>款：<br>0.00`;
+const win=`总输赢：<br>0.00<br>体育输<br>赢：<br>0.00<br>三方游戏<br>输赢：<br>0.00`;
+const ps={
+ ok:['出款成功','#27b44b','第三方返回：<br>SUCCESS<br>GC2611131512887'],
+ ing:['出款中','#f5a524','第三方返回：<br>PROCESSING'],
+ fail:['出款失败','#ef2f2f','第三方返回：<br>FAILED<br>Insufficient merchant<br>balance'],
+ rej:['人工拒绝<br>出款失败','#ef2f2f',''],
+ wait:['待出款','#909399','']};
+const pc=k=>{const [t,c,m]=ps[k];return `<span style="color:${c};font-weight:600">${t}</span>${m?`<div style="color:#999;font-size:12px;line-height:18px;margin-top:4px">${m}</div>`:''}`};
+const rows=[
+ ['W0157081807<br>2288395264','审核通过','ok','2026-11-13<br>15:10:13','cs_koi','2026-11-13<br>15:22:40','cxvsdfs','详情'],
+ ['W0157081807<br>2288395265','审核通过','ing','2026-11-13<br>15:30:02','cs_koi','2026-11-13<br>15:35:11','','详情'],
+ ['W0157081807<br>2288395266','审核通过','fail','2026-11-13<br>16:02:45','cs_koi','2026-11-13<br>16:06:20','','详情'],
+ ['W0157081807<br>2288395267','驳回','rej','2026-11-13<br>16:40:18','cs_koi','2026-11-13<br>16:44:03','流水不足','详情'],
+ ['W0157081807<br>2288395268','待审核','wait','2026-11-13<br>17:05:56','','','','审核']];
+const row=r=>[r[3],r[0],r[1]==='驳回'?'<span style="color:#ef2f2f">驳回</span>':r[1],pc(r[2]),ui,
+ '<span class="red">1,525(PHP)<br>1,525.00(PHP)</span>','<span class="red">1,525(PHP)<br>1,525.00(PHP)</span>',
+ '<div style="text-align:left;padding-left:2px">银行名称：GCash<br>银行卡号：*****7777<br>地址：</div>',fund,win,'菲律宾马尼拉','H5','eWallet',
+ `<span class="bl" data-d="${r[2]}">稽核明细</span>`,'Casino tur<br>nover rati<br>o &gt;= 18%<br>on first wi<br>thdrawal',r[6],r[4],r[5],`<span class="bl">${r[7]}</span>`];
+tb.innerHTML=rows.map((r,i)=>`<tr data-a="${r[1]}" data-p="${r[2]}"${i===1?' class="pk"':''}>${row(r).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
+const tw=document.getElementById('tw');
+document.getElementById('pl').onclick=()=>tw.scrollBy({left:-400,behavior:'smooth'});
+document.getElementById('pr').onclick=()=>tw.scrollBy({left:400,behavior:'smooth'});
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',1500)};
+document.getElementById('chk').onclick=e=>e.currentTarget.classList.toggle('off');
+const AO=['待审核','审核通过','驳回'];
+const PO=[['wait','待出款','待审核'],['ing','出款中','审核通过'],['ok','出款成功','审核通过'],['fail','出款失败','审核通过'],['rej','人工拒绝出款失败','驳回']];
+const sel={A:new Set(),P:new Set()};
+const opts={A:()=>AO.map(a=>[a,a,false]),P:()=>PO.map(([k,t,a])=>[k,t,sel.A.size&&!sel.A.has(a)])};
+const lab={A:v=>v,P:v=>PO.find(p=>p[0]===v)[1]};
+function draw(k){
+ const el=document.getElementById('ms'+k),v=[...sel[k]];
+ const head=v.length?`<span class="tg">${lab[k](v[0])}<i data-x="${v[0]}">✕</i></span>${v.length>1?`<span class="tg n">+ ${v.length-1}</span>`:''}`:`<span class="ph">${el.dataset.ph}</span>`;
+ const list=[`<div class="op${v.length?'':' on'}" data-v="">全部状态</div>`].concat(opts[k]().map(([val,t,dis])=>`<div class="op${sel[k].has(val)?' on':''}${dis?' dis':''}" data-v="${val}">${t}</div>`)).join('');
+ el.innerHTML=head+`<div class="dd">${list}</div>`;
+ el.classList.toggle('v',v.length>0);
+}
+['A','P'].forEach(k=>{
+ const el=document.getElementById('ms'+k);draw(k);
+ el.addEventListener('click',e=>{
+  e.stopPropagation();
+  const x=e.target.dataset.x;
+  if(x!==undefined){sel[k].delete(x);after(k);return}
+  const o=e.target.closest('.op');
+  if(o){if(o.classList.contains('dis'))return;const v=o.dataset.v;if(!v)sel[k].clear();else sel[k].has(v)?sel[k].delete(v):sel[k].add(v);after(k);el.classList.add('open');return}
+  const was=el.classList.contains('open');document.querySelectorAll('.ms.open').forEach(m=>m.classList.remove('open'));if(!was)el.classList.add('open');
+ });
+});
+function after(k){
+ if(k==='A'&&sel.A.size)for(const p of[...sel.P]){const a=PO.find(x=>x[0]===p)[2];if(!sel.A.has(a))sel.P.delete(p)}
+ const oa=document.getElementById('msA').classList.contains('open'),op=document.getElementById('msP').classList.contains('open');
+ draw('A');draw('P');
+ if(oa)document.getElementById('msA').classList.add('open');if(op)document.getElementById('msP').classList.add('open');
+}
+document.addEventListener('click',()=>document.querySelectorAll('.ms.open').forEach(m=>m.classList.remove('open')));
+document.getElementById('search').onclick=()=>{let n=0;tb.querySelectorAll('tr').forEach(tr=>{const ok=(!sel.A.size||sel.A.has(tr.dataset.a))&&(!sel.P.size||sel.P.has(tr.dataset.p));tr.style.display=ok?'':'none';if(ok)n++});toast(`查询成功，共 ${n} 条`)};
+document.getElementById('sum').onclick=()=>{document.querySelector('.tot b').textContent='1,525.00(PHP)';toast('已统计总额')};
+let tm=null;const sw=document.getElementById('sw');
+sw.onclick=()=>{sw.classList.toggle('on');clearInterval(tm);if(sw.classList.contains('on'))tm=setInterval(()=>toast('已自动刷新'),30000)};
+const mask=document.getElementById('mask'),close=()=>mask.classList.remove('on');
+const TP={
+ ok:{c:'ok',t:'出款成功',msg:'Payment successful',un:'',wd:'',tp:'code=0, message=success'},
+ fail:{c:'fail',t:'出款失败',msg:'Payment failed',un:'',wd:'Please check and update your receiving account details.',tp:'code=1009, message=accountNo format is invalid'}};
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const dhead=['创建时间','类别名称','交易单号','充值金额','要求打码<br>量','已完成打<br>码量','通过/不通<br>过','扣除金额','操作'];
+const vv=v=>v?esc(v):'<span style="color:#c0c4cc">—</span>';
+tb.addEventListener('click',e=>{const k=e.target.dataset.d;if(!k)return;
+ const t=TP[k]||{c:'none',t:'未处理',msg:'',un:'',wd:'',tp:''};
+ const res=`<span class="st ${t.c}">${t.t}</span>${t.msg?`<span style="margin-left:10px;color:${t.c==='ok'?'#27b44b':'#ef2f2f'}">${esc(t.msg)}</span>`:'<span style="margin-left:10px;color:#aaa">订单未提交三方或三方尚未回调</span>'}`;
+ document.getElementById('db').innerHTML=`
+ <div class="fr"><label>稽核实际扣除金额(PHP)</label><div class="vv"><div class="in"></div></div></div>
+ <div class="fr"><label>实际出款金额</label><div class="vv">1525(PHP) / 1525(PHP)</div></div>
+ <div class="fr"><label>稽核手续费检核通过</label><div class="vv">通过</div></div>
+ <div class="fr"><label>稽核操作记录</label><div class="vv">withdrawCheck pass by system</div></div>
+ <div class="tpb">
+  <div class="fr"><label>三方返回结果</label><div class="vv">${res}</div></div>
+  <div class="fr"><label>解锁备注</label><div class="vv">${vv(t.un)}</div></div>
+  <div class="fr"><label>出款备注</label><div class="vv">${vv(t.wd)}</div></div>
+  <div class="fr" style="margin-bottom:0"><label>三方备注</label><div class="vv">${vv(t.tp)}</div></div>
+ </div>
+ <div class="fr" style="margin-bottom:12px"><label>稽核明细</label><div class="vv"></div></div>
+ <div class="dtab"><table><thead><tr>${dhead.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody><tr><td colspan="9">No Data</td></tr></tbody></table></div>`;
+ mask.classList.add('on')});
+document.getElementById('dx').onclick=close;document.getElementById('dok').onclick=close;
+mask.onclick=e=>{if(e.target===mask)close()};
+document.querySelectorAll('.sub').forEach(s=>s.onclick=()=>{document.querySelector('.sub.on').classList.remove('on');s.classList.add('on')});
+const clk=document.getElementById('clk');let base=new Date('2026-12-01T11:30:47+08:00').getTime();const st=Date.now();
+const p=n=>String(n).padStart(2,'0');
+setInterval(()=>{const d=new Date(base+Date.now()-st+8*3600e3);clk.textContent=`${d.getUTCFullYear()}/${p(d.getUTCMonth()+1)}/${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())} +08:00`},1000);
+}
+</script>
+</body>
+</html>

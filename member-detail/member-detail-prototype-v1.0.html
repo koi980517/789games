@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>会员详情与存提款记录 原型 v1.0</title>
+<style>
+/*
+VOICE: 1:1 还原 789games QA 后台「用户管理 › 会员」一级列表页
+IDEA: 后台页本身原样复刻
+PICTURE: 顶栏 + 告警栏 + 左侧菜单 + 4 行筛选 + 6 个批量按钮 + 宽表格（内滚动）+ 分页
+COLOUR and TYPE: 深青顶栏 / #168078 主按钮 / Element 标签色；PingFang 12–14px
+LAYOUT: 最小 1560 宽画布，窄屏横向滚动
+*/
+:root{color-scheme:light;--top:#1f5c6e;--bar:#1b5263;--side:#fff;--act:#2f8079;--btn:#168078;--line:#ebeef5;--txt:#3f5965;--red:#ef2f2f;--grn:#27b44b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:13px/1.5 "PingFang SC","Helvetica Neue",Helvetica,"Microsoft YaHei",Arial,sans-serif;color:#333;background:#fff;overflow:auto}
+.app{min-width:1560px;position:relative}
+.top{height:36px;background:var(--top);color:#fff;display:flex;align-items:center;padding:0 16px;font-size:14px;font-weight:600}
+.top .t{color:#7fe0b8}
+.qa{margin-left:12px;background:#f5a524;color:#fff;font-size:12px;font-weight:600;padding:1px 9px;border-radius:3px}
+.top .r{margin-left:auto;display:flex;gap:24px;align-items:center;font-size:14px}
+.top .r span{display:flex;align-items:center;gap:6px;cursor:pointer}
+.top svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:1.6}
+.alarm{height:38px;background:var(--bar);color:#fff;display:flex;align-items:center;padding:0 16px;font-size:14px;font-weight:600;gap:20px;border-top:1px solid rgba(255,255,255,.12)}
+.alarm .it{display:flex;align-items:center;gap:7px;cursor:pointer}
+.alarm .o{color:#ff7a6b}.alarm .y{color:#f2c25b}
+.bd{display:inline-block;min-width:29px;height:21px;line-height:21px;text-align:center;border-radius:3px;font-size:13px;color:#fff!important}
+.bd.r{background:#e8414d}.bd.g{background:var(--grn)}
+.main{display:flex}
+.side{width:163px;background:var(--side);flex:none;border-right:1px solid #e8ecec}
+.side .hd{height:45px;background:#286a76;color:#fff;display:flex;align-items:center;padding:0 16px;font-weight:700;font-size:13px;gap:10px}
+.side .hd svg{width:15px;height:15px;stroke:#fff;stroke-width:2}
+.mi{height:47px;display:flex;align-items:center;padding:0 18px;gap:10px;font-weight:600;color:#222;border-bottom:1px solid #e3e7e7;background:#fff;cursor:pointer;font-size:12.5px}
+.mi .ic{width:13px;height:13px;border:1.5px solid #2f6f7c;border-radius:2px;position:relative;flex:none}
+.mi .ic::after{content:"";position:absolute;left:2px;right:2px;top:3px;height:4px;border-top:1.5px solid #2f6f7c;border-bottom:1.5px solid #2f6f7c}
+.mi .ar{margin-left:auto;width:6px;height:6px;border-right:1.2px solid #aaa;border-bottom:1.2px solid #aaa;transform:rotate(45deg);margin-top:-4px}
+.mi.op .ar{transform:rotate(-135deg);margin-top:4px}
+.mi.pc{font-weight:400;color:#333}
+.mi.pc .i{width:12px;height:12px;border:1px solid #bbb;border-radius:50%;font-size:8px;color:#bbb;display:flex;align-items:center;justify-content:center}
+.sub{height:37px;display:flex;align-items:center;padding-left:24px;gap:10px;color:#333;font-size:12.5px;cursor:pointer;background:#fff}
+.sub::before{content:"";border-left:5px solid #777;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.sub.on{background:var(--act);color:#fff;font-weight:700;position:relative;padding-left:28px}
+.sub.on::before{border-left-color:#fff}
+.sub.on::after{content:"";position:absolute;right:0;top:50%;margin-top:-7px;border-right:7px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.subs{border-bottom:1px solid #e3e7e7}
+.cnt{flex:1;padding:0 12px 20px 8px;background:#fff}
+.crumb{height:33px;display:flex;align-items:center;gap:8px;color:#333;font-size:12.5px;border-bottom:1px solid var(--line);padding-left:6px}
+.crumb i{color:#bbb;font-style:normal;font-size:11px}
+.crumb .sp{margin-left:auto;width:205px;height:26px;border:1px solid #e3e3e3;border-radius:3px;padding:4px 12px;color:#bbb;font-size:11.5px}
+.tabs{height:36px;display:flex;align-items:center;gap:8px;padding-left:2px}
+.tab{height:25px;border:1px solid #dcdfe6;padding:0 10px;display:flex;align-items:center;gap:7px;color:#555;font-size:11.5px;cursor:pointer;background:#fff}
+.tab b{font-weight:400;color:#aaa;font-size:11px}
+.tab .mv{color:#aaa}
+.tab.on{border-color:#3f8f86;color:#2f7a72}
+.tab.on .mv,.tab.on b{color:#3f8f86}
+.tabs .grid{margin-left:auto;width:50px;height:24px;border:1px solid #e3e3e3;display:flex;align-items:center;justify-content:center;gap:6px;color:#666;font-size:10px}
+.flt{padding:8px 0 0}
+.row{display:flex;gap:6px;margin-bottom:6px;align-items:center;flex-wrap:nowrap}
+.ip{height:27px;border:1px solid #dcdfe6;border-radius:3px;background:#fff;display:flex;align-items:center;padding:0 11px;color:#b8b8b8;font-size:11.5px;position:relative;flex:none;cursor:pointer;white-space:nowrap;overflow:hidden}
+.ip.sel{padding-right:24px}
+.ip.sel::after{content:"";position:absolute;right:11px;top:8px;width:5px;height:5px;border-right:1px solid #aaa;border-bottom:1px solid #aaa;transform:rotate(45deg)}
+.ip.v{color:#333}
+.ip.dis{background:#f5f7fa;color:#c0c4cc}
+.ip input{border:0;outline:0;font:inherit;color:#333;width:100%;background:transparent}
+.ip input::placeholder{color:#b8b8b8}
+.rg{gap:0;justify-content:space-between;cursor:default}
+.rg .ico{width:11px;height:11px;border:1px solid #bbb;border-radius:50%;margin-right:8px;flex:none}
+.rg .ico.cal{border-radius:2px}
+.rg input{text-align:center}
+.rg em{font-style:normal;color:#333;padding:0 6px}
+.chk{display:flex;align-items:center;gap:7px;color:#2f6f7c;font-weight:600;font-size:12px;margin:0 50px 0 2px;cursor:pointer;user-select:none}
+.chk .bx{width:12px;height:12px;background:#2f7a72;border-radius:2px;position:relative}
+.chk .bx::after{content:"";position:absolute;left:3.5px;top:1px;width:3px;height:7px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.chk.off .bx{background:#fff;border:1px solid #bbb}.chk.off .bx::after{display:none}
+.btn{height:27px;padding:0 13px;background:var(--btn);color:#fff;border:0;border-radius:3px;font-weight:600;font-size:11px;line-height:27px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#13706a}
+.ops{display:flex;justify-content:flex-end;gap:5px;margin:14px 0 12px}
+.card{border:1px solid var(--line);border-radius:3px;padding:0 8px 0 8px;position:relative}
+.sum{height:38px;display:flex;align-items:center;justify-content:flex-end;color:#e8141c;font-size:12px}
+.sum a{color:#168078;cursor:pointer;margin:0 2px;font-size:11px}
+.tbl{position:relative;border:1px solid var(--line);border-bottom:0}
+.tw{overflow:auto;max-height:560px}
+table{border-collapse:separate;border-spacing:0;table-layout:fixed}
+th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:11px;vertical-align:middle;word-break:break-all}
+th{position:sticky;top:0;background:#fff;color:#909399;font-weight:600;height:34px;z-index:2;text-align:center}
+td{color:var(--txt);padding:10px 8px;line-height:19px;text-align:center}
+td.l{text-align:left}
+td.l p{margin:0}
+.g{color:#22b14c}.rd{color:var(--red)}.bl{color:#1e88e5;cursor:pointer}
+.tag{display:inline-block;height:22px;line-height:20px;padding:0 7px;border:1px solid;border-radius:3px;font-size:11px}
+.tag.s{background:#f0f9eb;color:#67c23a;border-color:#e1f3d8}
+.tag.w{background:#fdf6ec;color:#e6a23c;border-color:#faecd8}
+.kick{display:block;margin-top:12px;color:#168078;font-weight:600;cursor:pointer}
+.av{width:64px;height:64px;border-radius:50%;display:block;margin:auto}
+.el{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.op a{color:#168078;font-weight:600;cursor:pointer;margin:0 4px;white-space:nowrap}
+.op .mo{display:inline-block;margin-top:8px;height:24px;line-height:22px;padding:0 10px;border:1px solid #dcdfe6;border-radius:3px;color:#606266;font-weight:400;background:#fff;cursor:pointer;position:relative}
+.menu{position:absolute;right:0;top:26px;background:#fff;border:1px solid #e4e7ed;box-shadow:0 2px 12px rgba(0,0,0,.1);border-radius:3px;padding:4px 0;display:none;z-index:5;text-align:left;min-width:110px}
+.menu.on{display:block}
+.menu div{padding:4px 14px;color:#606266}
+.menu div:hover{background:#ecf5f4;color:#168078}
+.nav{position:absolute;width:22px;height:22px;border-radius:50%;border:0;color:#fff;font-size:12px;cursor:pointer;z-index:3;background:rgba(160,220,160,.55)}
+.nav.l{left:8px}.nav.r{right:10px;background:#9fe09a}
+.pg{height:56px;display:flex;align-items:center;justify-content:flex-end;gap:12px;font-size:12px;color:#606266;padding-right:6px}
+.pg .ps{height:26px;border:1px solid #dcdfe6;border-radius:3px;padding:0 24px 0 10px;line-height:24px;position:relative}
+.pg .ps::after{content:"";position:absolute;right:9px;top:8px;width:5px;height:5px;border-right:1px solid #aaa;border-bottom:1px solid #aaa;transform:rotate(45deg)}
+.pg .n{min-width:22px;text-align:center;cursor:pointer;font-weight:600}
+.pg .n.on{color:#168078}
+.pg .ar{color:#999;cursor:pointer;padding:0 6px}
+.pg .go input{width:44px;height:26px;border:1px solid #dcdfe6;border-radius:3px;text-align:center;margin-left:6px;font:inherit}
+.dm{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:20;overflow:auto}
+.dm.on{display:block}
+.dg{width:860px;margin:4vh auto;background:#fff;border-radius:4px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.dg .h{height:46px;display:flex;align-items:center;padding:0 18px;border-bottom:1px solid #ebeef5;font-size:13px;color:#333;gap:6px}
+.dg .h b{font-weight:600}
+.dg .h .x{margin-left:auto;cursor:pointer;color:#909399;font-size:16px}
+.cp{display:inline-block;width:11px;height:12px;border:1.3px solid #8ab4f8;border-radius:2px;position:relative;margin:0 14px 0 4px;cursor:pointer;vertical-align:-1px}
+.cp::before{content:"";position:absolute;left:-4px;top:2px;width:9px;height:10px;border:1.3px solid #8ab4f8;border-radius:2px;background:#fff;z-index:-1}
+.dg .b{max-height:78vh;overflow:auto;padding:12px 18px 18px}
+.kv{width:100%;border-collapse:collapse;table-layout:fixed}
+.kv td{border:1px solid #ebeef5;padding:8px 12px;font-size:12px;line-height:20px;color:#333;text-align:left;word-break:break-all;vertical-align:middle}
+.kv td.k{width:150px;background:#fafafa;color:#909399}
+.kv .n{color:#3a8ee6}
+.kv .mu{color:#909399}
+.q{display:inline-block;width:12px;height:12px;border-radius:50%;background:#3a8ee6;color:#fff;font-size:9px;line-height:12px;text-align:center;font-weight:700;margin-left:3px;cursor:help;vertical-align:0}
+.gd{display:grid;grid-template-columns:repeat(4,1fr);margin:-8px -12px}
+.gd>span{padding:8px 12px;border-right:1px solid #ebeef5;border-bottom:1px solid #ebeef5}
+.gd>span:nth-child(4n){border-right:0}
+.gd i{font-style:normal;color:#909399;margin-right:4px}
+.gd.c3{grid-template-columns:repeat(3,1fr)}.gd.c3>span:nth-child(4n){border-right:1px solid #ebeef5}.gd.c3>span:nth-child(3n){border-right:0}
+.gd.c3>span{border-bottom:0}
+.dg .f{padding:10px 18px 16px;text-align:right;border-top:1px solid #ebeef5}
+.rm{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:30;overflow:auto}
+.rm.on{display:block}
+.rg2{width:1080px;margin:3vh auto;background:#fff;border-radius:4px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.rg2 .b{max-height:82vh;overflow:auto;padding:14px 18px 18px}
+.sec{border:1px solid #ebeef5;border-radius:3px;margin-bottom:14px}
+.sec .st{height:40px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fafafa;border-bottom:1px solid #ebeef5;font-weight:600;font-size:12.5px;color:#333}
+.sec .st small{font-weight:400;color:#909399;font-size:11px}
+.sec .st .fl{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:400}
+.sec .st input[type=date]{height:26px;border:1px solid #dcdfe6;border-radius:3px;padding:0 6px;font:inherit;font-size:11.5px;color:#333}
+.sec .st .btn{height:26px;line-height:26px;padding:0 12px}
+.sec .st a{color:#168078;cursor:pointer;font-size:12px;margin-left:6px;font-weight:600}
+.ov{display:grid;grid-template-columns:repeat(4,1fr)}
+.ov div{padding:14px 16px;border-right:1px solid #ebeef5}
+.ov div:last-child{border-right:0}
+.ov i{display:block;font-style:normal;color:#909399;font-size:11.5px;margin-bottom:4px}
+.ov b{font-size:18px;color:#333;font-weight:600}
+.ov em{font-style:normal;color:#909399;font-size:11px;margin-left:6px}
+.ov .dp b{color:#168078}.ov .wd b{color:#e6a23c}
+.rt{width:100%;border-collapse:collapse;table-layout:fixed}
+.rt th{position:static;height:34px;background:#fff;color:#909399;font-size:11.5px;border:0;border-bottom:1px solid #ebeef5;text-align:left;padding:0 10px}
+.rt td{font-size:11.5px;padding:7px 10px;border:0;border-bottom:1px solid #f2f3f5;text-align:left;line-height:18px;color:#3f5965}
+.rt tr:last-child td{border-bottom:0}
+.rt .em{text-align:center;color:#c0c4cc;padding:22px}
+.st-ok{color:#27b44b}.st-ing{color:#e6a23c}.st-wait{color:#909399}.st-fail{color:#ef2f2f}
+.fi{color:#909399;font-size:11px;line-height:16px;margin-top:2px}
+.rf{display:inline-block;padding:0 5px;border-radius:2px;font-size:10.5px;line-height:16px;margin-left:4px}
+.rf.y{background:#f0f9eb;color:#67c23a}.rf.n{background:#fef0f0;color:#f56c6c}
+.dg .h .btn{margin-left:auto;height:26px;line-height:26px}
+.dg .h .btn+.x{margin-left:16px}
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#f0f9eb;border:1px solid #c2e7b0;color:#67c23a;padding:8px 18px;border-radius:4px;display:none;z-index:10;font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">当前时间:&nbsp;<span class="t" id="clk">2026/12/01 11:38:44 +08:00</span><span class="qa">QA环境</span>
+    <div class="r">
+      <span><svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></span>
+      <span><svg viewBox="0 0 16 16"><circle cx="8" cy="6" r="4"/><path d="M3 14c1-2 3-3 5-3s4 1 5 3"/></svg>简体中文</span>
+      <span><svg viewBox="0 0 16 16" style="fill:#fff;stroke:none"><circle cx="8" cy="5" r="3.2"/><path d="M2 15c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5z"/></svg>pm_koi <small>▾</small></span>
+    </div>
+  </div>
+  <div class="alarm">
+    <svg viewBox="0 0 16 16" style="width:15px;height:15px;stroke:#fff;fill:none;stroke-width:1.5"><path d="M4 11V7a4 4 0 0 1 8 0v4l1.5 1.5h-11zM6.5 14h3"/></svg>
+    <div class="it">在线人数:<span class="o">14</span></div>
+    <div class="it">当日注册:<span class="y">2</span></div>
+    <div class="it">实名认证-待处理:<span class="y" style="font-weight:400">1</span></div>
+    <div class="it">当日充值成功:<span class="y">0</span></div>
+    <div class="it">充值:<span class="bd r">0</span></div>
+    <div class="it">提款:<span class="bd g">0</span></div>
+    <div class="it">提款超时(&gt;10分):<span class="bd r">1</span></div>
+    <div class="it">风控审核:<span class="bd g">0</span></div>
+    <div class="it">风控超时(&gt;30分):<span class="bd r">0</span></div>
+    <div class="it">预算告警:<span class="bd r">0</span></div>
+  </div>
+  <div class="main">
+    <aside class="side" id="side">
+      <div class="hd">菜单 <svg viewBox="0 0 16 16"><path d="M2 3h12M5 8h9M2 13h12M2 6.5 3.5 8 2 9.5"/></svg></div>
+      <div class="mi pc"><span class="i">i</span>个人中心</div>
+      <div class="mi op"><span class="ic"></span>用户管理<span class="ar"></span></div>
+      <div class="subs">
+        <div class="sub">投注站</div><div class="sub">大代理</div><div class="sub">代理</div>
+        <div class="sub on">会员</div><div class="sub">子账号</div><div class="sub">会员代理标签配置</div>
+        <div class="sub">会员等级</div><div class="sub">VIP特权</div><div class="sub">KYC审核</div><div class="sub">会员资料修改审核</div>
+      </div>
+      <div id="menus"></div>
+    </aside>
+    <section class="cnt">
+      <div class="crumb">位置 <i>›</i> 用户管理 <i>›</i> 会员 <div class="sp">搜索页面...</div></div>
+      <div class="tabs">
+        <div class="tab"><span class="mv">✣</span>子账号 <b>✕</b></div>
+        <div class="tab on"><span class="mv">✣</span>会员 <b>✕</b></div>
+        <div class="grid">▦ <span>⌄</span></div>
+      </div>
+      <div class="flt" id="flt"></div>
+      <div class="ops">
+        <button class="btn">批量更新用户资讯</button><button class="btn">新增会员</button><button class="btn">批量更新用户余额</button>
+        <button class="btn">导出用户数据</button><button class="btn">导出不隐藏用户数据</button><button class="btn">批量导入用户</button>
+      </div>
+      <div class="card">
+        <div class="sum">用户总金额(不含测试用户)：<span id="tot">***</span><a id="show">显示</a>，当日注册：2，当日注册有效用户(首充)：0</div>
+        <div class="tbl">
+          <div class="tw" id="tw"><table><colgroup id="cg"></colgroup><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
+          <button class="nav l" id="pl" style="top:300px">‹</button>
+          <button class="nav r" id="pr" style="top:300px">›</button>
+        </div>
+        <div class="pg">
+          <span>Total 2179608</span><span class="ps">10/page</span>
+          <span class="ar">‹</span><span id="pn" style="display:flex;gap:6px"></span><span class="ar">›</span>
+          <span class="go">Go to<input value="1"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="dm" id="dm"><div class="dg"><div class="h" id="dh"></div><div class="b"><table class="kv" id="kv"></table></div><div class="f"><button class="btn" id="dc">关闭</button></div></div></div>
+<div class="rm" id="rm"><div class="dg rg2"><div class="h" id="rh"></div><div class="b" id="rbd"></div><div class="f"><button class="btn" id="rc">关闭</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* 左侧其他一级菜单 */
+$('menus').innerHTML=['财务管理','提现管理','数据报表','数据报表中心','平台概况','游戏管理','公告管理','充值配置','日志管理','活动配置','代理结算','系统管理','三级代理报表','活动中心','营销管理','聊天室管理','前端监控']
+ .map(t=>`<div class="mi"><span class="ic"></span>${t}<span class="ar"></span></div>`).join('');
+document.querySelectorAll('.sub').forEach(s=>s.onclick=()=>{document.querySelector('.sub.on').classList.remove('on');s.classList.add('on')});
+
+/* 筛选区：[类型, 文案, 宽度]  s=下拉(已选值) p=下拉(占位) d=禁用下拉 i=输入框 r=区间 */
+const S=(t,w)=>`<div class="ip sel v" style="width:${w}px">${t}</div>`,
+ P=(t,w)=>`<div class="ip sel" style="width:${w}px">${t}</div>`,
+ D=(t,w)=>`<div class="ip sel dis" style="width:${w}px">${t}</div>`,
+ I=(t,w)=>`<div class="ip" style="width:${w}px"><input placeholder="${t}"></div>`,
+ R=(a,b,w,cal)=>`<div class="ip rg" style="width:${w}px"><span class="ico${cal?' cal':''}"></span><input placeholder="${a}"><em>~</em><input placeholder="${b}"></div>`;
+$('flt').innerHTML=
+ `<div class="row">${S('全部状态',110)}${S('所有用户层级',110)}${D('请选择用户等级',110)}${S('所有身分证件类别',165)}${S('所有投注站',110)}${S('设备类型',110)}${S('账号',110)}${I('账号/名称/邮箱/手机号',165)}${P('请选择国家',110)}${I('推广人账号',110)}${I('最小金额',110)}</div>
+  <div class="row">${I('最大金额',110)}${R('锁定开始日期','锁定结束日期',285,1)}${R('注册起始时间','注册结束时间',325)}${R('KYC通过起始时间','KYC通过截止时间',325)}<span style="width:14px"></span>${S('kyc 状态',110)}${I('未登录最小天数',110)}</div>
+  <div class="row">${I('未登录最大天数',110)}${I('所属代理',110)}${I('存款次数大于',110)}${S('不限制电话号码',110)}${S('平台会员',110)}${I('邀请码',110)}${I('批量输入账号，使用逗号隔开',165)}${P('全部标签',155)}<span style="width:10px"></span>${P('vip等级',155)}</div>
+  <div class="row"><div class="chk" id="chk"><span class="bx"></span>过滤测试用户</div>${S('全部国籍',110)}${P('注册方式',110)}<button class="btn" id="search" style="font-size:11.5px">搜索</button></div>`;
+
+/* 表格 */
+const cols=[['在线',80],['头像',110],['会员信息',180],['层级&团队',150],['信用 & 额度',150],['存提款',150],['状态',80],['日期信息',180],['注册设备',140],['最后登录设备',140],['KYC状态',80],['会员标签',80],['备注',80],['操作',200]];
+$('cg').innerHTML=cols.map(c=>`<col style="width:${c[1]}px">`).join('');
+document.querySelector('table').style.width=cols.reduce((a,c)=>a+c[1],0)+'px';
+$('hd').innerHTML=cols.map(c=>`<th>${c[0]}</th>`).join('');
+const AV=`<svg class="av" viewBox="0 0 64 64"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#4aa8e8"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#ag)"/><circle cx="32" cy="27" r="12" fill="#fff4e6"/><path d="M12 58c3-11 11-16 20-16s17 5 20 16a32 32 0 0 1-40 0z" fill="#3bb08f"/><circle cx="27.5" cy="26" r="1.8" fill="#334"/><circle cx="36.5" cy="26" r="1.8" fill="#334"/><path d="M28 31.5q4 3 8 0" stroke="#334" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`;
+const mask=n=>n.slice(0,2)+'***'+n.slice(-2);
+// [在线, ID, 会员名, 手机, 上级代理, 邀请人, 设备, 账号级别, 余额, 存款总额, 存款次数, 新增, 最后登录, 离开, IP, KYC, 备注, 真实姓名, 成长值, 活动领取, KYC通过]
+const data=[
+ [1,'992108708','Playerpququ4612','09131564612','google_vi','-','Android FHD (1080x1920)','普通账号','0.000','0.000',0,'26-12-01 11:28','今日 11:29:06','0 天','203.177.220.117','从未认证','','', '0','0',' -'],
+ [0,'992108707','Player9jw5x0000','09005500000','google_vi','Playerhmd772535','Android FHD (1080x1920)','VIP账号','0.000','0.000',0,'26-12-01 10:25','今日 10:25:07','0 天','203.177.220.117','从未认证','','','0','0',' -'],
+ [0,'992108706','Playerbppa97000','09180067000','ddltomas','-','Google Pixel 5','普通账号','0.000','0.000',0,'26-11-28 18:44','26-11-28 18:44','3 天','213.250.179.13','从未认证','','','0','0',' -'],
+ [0,'992108705','Player8wk350000','09180030000','google_vi','-','Google Pixel 5','普通账号','0.000','0.000',0,'26-11-28 18:41','26-11-28 18:41','3 天','213.250.179.13','从未认证','','','0','0',' -'],
+ [0,'992108704','Player0rrtr3335','09481893335','ddltomas','-','Android FHD (1080x1920)','普通账号','4,568.500','10,000.000',1,'26-11-28 11:45','26-11-28 11:45','3 天','213.250.179.4','完全验证','czxczx qa_henny Modified kyc Time:2026-11-28 11:46:29','ZXCZ ZXCZ XCZXC','12000','2218.5',' 2026-11-28 11:46:30'],
+ [0,'992108703','zz3ua8yf','','google_vi','-','PC','普通账号','0.000','0.000',0,'26-11-28 01:35','26-11-28 01:35','3 天','213.250.179.12','从未认证','','','0','0',' -'],
+ [0,'992108702','i11744z26288','','ddltomas','-','PC','普通账号','0.000','0.000',0,'26-11-27 23:38','26-11-27 23:38','4 天','213.250.179.2','从未认证','','','0','0',' -'],
+ [0,'992108701','zzqa94db4b9f','','ddltomas','-','PC','普通账号','0.000','0.000',0,'26-11-27 22:41','26-11-27 22:41','4 天','213.250.179.12','从未认证','','','0','0',' -'],
+ [0,'992108700','p3dfs1p2bgn','','ddltomas','-','PC','普通账号','0.000','0.000',0,'26-11-27 22:12','26-11-27 22:12','4 天','213.250.179.12','从未认证','','','0','0',' -'],
+ [0,'992108699','p2fk0xrqce7','','google_vi','-','PC','普通账号','0.000','0.000',0,'26-11-27 22:10','26-11-27 22:10','4 天','213.250.179.12','从未认证','','','0','0',' -']];
+const p=a=>a.map(x=>`<p>${x}</p>`).join('');
+const row=d=>{
+ const [on,id,nm,ph,ag,inv,dev,lv,bal,dep,dn,ct,ll,lv2,ip,kyc,rm,rn,gr,act,kt]=d;
+ return `<tr data-i="${data.indexOf(d)}">
+ <td>${on?'<span class="tag s">在线</span><span class="kick" data-k>踢下线</span>':'<span class="tag w">离线</span>'}</td>
+ <td>${AV}</td>
+ <td class="l">${p([`会员ID：${id}`,`会员名：${nm}`,`手机号：${ph?`<span class="g">${ph}</span>`:'<span class="rd">未绑定</span>'}`,'Telegram：<span class="rd">未绑定</span>','facebook：未绑定','google：未绑定','注册方式：-','真实姓名：'+(rn?'</p><p>'+rn:''),`昵称：${mask(nm)}`,`上级代理：${ag}`,`邀请人：${inv}`,'信用值：0','设备类型：</p><p>'+dev,'投注站名称：bb wave','用户币别：<span class="rd">PHP</span>','国家：<span class="rd">菲律賓</span>','三方游戏用户名：</p><p>bingo___'+id])}</td>
+ <td class="l">${p(['会员层级：</p><p>Default layer',`成长值：${gr}`,'等级：Lv 0','账号类型：普通账号',`账号级别：${lv}`,'会员类型：平台会员'])}</td>
+ <td class="l">${p([`余额：<span class="rd">${bal}</span>`,'余额宝：0.000','欠款：0.000','余额宝利息：0.000','锁定额度：0.000','会员积分：0.00'])}</td>
+ <td class="l">${p([`存款总额：${dep}`,'提款总额：0.000',`存款次数：${dn}`,'提款次数：0',`活动领取金额：${act}`])}</td>
+ <td><span class="tag s">正常</span></td>
+ <td class="l">${p([`新增时间：${ct}`,`最后登录：${ll}`,`离开天数：${lv2}`,`当前登录IP：${ip}`,'上次登录IP：','上次登录方式：<span class="bl">账号</span>',`KYC通过：${kt}`])}</td>
+ <td><span class="el">${dev}</span></td><td><span class="el">${dev}</span></td>
+ <td><span class="tag ${kyc==='完全验证'?'s':'w'}">${kyc}</span></td>
+ <td></td><td>${rm}</td>
+ <td class="op"><a>编辑用户</a><a>详情</a><a>ES数据同步</a><br><a style="display:inline-block;margin-top:8px">资金明细</a><br><span class="mo" data-m>更多...</span></td>
+ </tr>`};
+$('tb').innerHTML=data.map(row).join('');
+$('pn').innerHTML=['1','2','3','4','5','6','···','217961'].map((n,i)=>`<span class="n${i?'':' on'}">${n}</span>`).join('');
+
+/* 交互 */
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',1500)};
+const tw=$('tw');
+$('pl').onclick=()=>tw.scrollBy({left:-400,behavior:'smooth'});
+$('pr').onclick=()=>tw.scrollBy({left:400,behavior:'smooth'});
+$('chk').onclick=e=>e.currentTarget.classList.toggle('off');
+$('search').onclick=()=>toast('查询成功');
+document.querySelectorAll('.ops .btn').forEach(b=>b.onclick=()=>toast(b.textContent+'（原型）'));
+$('show').onclick=()=>{const s=$('tot').textContent==='***';$('tot').textContent=s?'4,568.500':'***';$('show').textContent=s?'隐藏':'显示'};
+$('tb').addEventListener('click',e=>{
+ if(e.target.dataset.k!==undefined){const td=e.target.parentNode;td.innerHTML='<span class="tag w">离线</span>';toast('已踢下线');return}
+ if(e.target.closest('[data-m]'))toast('更多操作（二级，未还原）');
+ else if(e.target.closest('.op a')&&e.target.textContent==='详情')openD(+e.target.closest('tr').dataset.i);
+ else if(e.target.closest('.op a'))toast(e.target.textContent+'（二级页，未还原）');
+});
+document.querySelectorAll('#pn .n').forEach(n=>n.onclick=()=>{if(n.textContent==='···')return;document.querySelector('#pn .on').classList.remove('on');n.classList.add('on');document.querySelector('.go input').value=n.textContent});
+
+/* 详情弹窗 */
+const Q=t=>`<span class="q" title="${t}">?</span>`, N=v=>`<span class="n">${v}</span>`, M=v=>`<span class="mu">${v}</span>`;
+const fp='GEE3-01-b627192559a599684eb104ea595ec96428bec6785c62368d8cc810e80d38bae7';
+const dvid='2a18dec9-e9cc-4c60-a3c0-09b9b6d10ea9';
+function openD(i){
+ const [on,id,nm,ph,ag,inv,dev,lv,bal,dep,dn,ct,ll,lv2,ip,kyc,rm,rn,gr,act,kt]=data[i];
+ const loc='Philippines/Metro Manila-Manila', rt='20'+ct+':00', lt=(ll.startsWith('今日')?'2026-12-01 '+ll.slice(3):'20'+ll+':00');
+ const ua=dev==='PC'?'PC Chrome v131.0.6778.260':'Mobile Chrome v131.0.6778.260';
+ $('dh').innerHTML=`<b>会员账号:</b>${nm}<b style="margin-left:24px">会员ID:</b>${id}<button class="btn" id="rb">存提款及优惠记录</button><span class="x" id="dx">✕</span>`;
+ const R=[
+ ['状态',`<span class="g">正常</span> ${M('(状态备注:)')}`],
+ ['账号类型',`/ 正式账号-${lv==='VIP账号'?'VIP账号':'人人代理'}`],
+ ['真实姓名',rn||'--'],
+ ['上级代理',`${N(ag)} (全民代理)<span class="cp" title="复制" style="margin-left:8px"></span>`],
+ ['累计佣金',`累计佣金：${N('0.00')}`],
+ ['同姓名',`近6天同姓名(0)${Q('近6天内注册且真实姓名相同的会员数')}`],
+ ['币种 / 语言','PHP 🇵🇭 (English)'],
+ ['账户余额',`${N(bal)} (可用${bal}+冻结0.00)`],
+ ['借款',`<div class="gd c3"><span><i>状态</i>未借款</span><span><i>借款额度</i><b>0.00</b></span><span><i>已借款</i><b>0.00</b></span></div>`],
+ ['欠款','0.00'],
+ ['人工加扣款','<b>累计加款0.00&nbsp;&nbsp;累计扣除0.00</b>'],
+ ['利息宝',`利息宝余额: ${N('0.00')} 累计收益: 0.00`],
+ ['充值',`${N(dep)} &nbsp;(${dn}次) 今日充值 0.00 历史最大单笔充值 ${dep}`],
+ ['提现',`${N('0.00')} &nbsp;(0次) 今日提现 0.00 历史最大单笔提现 0.00 提现中 0.00`],
+ ['充提差',dep],
+ ['投注',`${N('0.00')} (有效投注 0.00) (总有效投注 0.00)${Q('有效投注=已结算且计入打码的投注额')}`],
+ ['输赢',`(输赢金额 ${N('0.00')}) (总输赢金额 0.00)${Q('会员视角输赢')} (总杀率0.00%)`],
+ ['剩余打码量','0.00'],
+ ['优惠明细',`<div class="gd">${[['活动奖励',act],['任务奖励','0.00'],['累计返水','0.00'],['充值优惠','0.00'],['放弃奖励','0.00'],['盲盒抽奖','0.00'],['商城','0.00'],['幸运转盘','0.00'],['SVIP奖励','0.00'],['积分抽奖','0.00'],['折扣券','0.00'],['意外惊喜','0.00'],['特邀奖励','0.00'],['总优惠',act]].map(([k,v])=>`<span><i>${k}</i>${N(v)}${k==='总优惠'?Q('以上各项优惠合计'):''}</span>`).join('')}<span></span><span></span></div>`],
+ ['返水','返水活动'],
+ ['VIP等级',`VIP0 (已领取:${N('0.00')}) 距离<b>VIP1</b> 打码还差<b>30,000.00</b>${Q('达到下一级所需有效打码')}`],
+ ['会员标签','--'],
+ ['会员层级','未分层'],
+ ['登录密码',`****** 同登录密码人数<span class="rd">(0)</span> ${Q('登录密码相同的会员数，点击查看名单')}`],
+ ['提现密码',`****** 同提现密码人数(0)${Q('提现密码相同的会员数')}`],
+ ['提现账号',`0 个 &nbsp;同提现账号(0)${Q('绑定相同收款账号的会员数')}`],
+ ['所在地区',loc],
+ ['注册IP',`${N(ip)} (${loc}) 注册时间 ${rt} (已注册${parseInt(lv2)}天)<br>同IP人数(0)${Q('注册IP相同的会员数')}`],
+ ['注册地址',`${N('未知')} &nbsp;(注册地址：未知)`],
+ ['注册设备',`${N(dvid)} (设备号) (${ua})<br>同注册设备人数(0)${Q('注册设备号相同的会员数')}`],
+ ['注册指纹',fp],
+ ['注册来源',`${ag==='google_vi'?'推广注册':'代理链接注册'} (渠道ID：999998)`],
+ ['最后登录IP',`${N(ip)} (${loc}) 登录时间 ${lt} &nbsp;同IP登录人数(0)${Q('最后登录IP相同的会员数')}`],
+ ['登录地址',N('未知')],
+ ['登录设备',`${N(dvid)} (设备号) (${ua})<br>同登录设备数(0)${Q('登录设备号相同的会员数')}`],
+ ['登录指纹',fp],
+ ['邀请人',inv==='-'?'--':inv],
+ ['注册方式','账号注册'],
+ ['登录方式','账号登录'],
+ ['验证方式',kyc==='完全验证'?'KYC 完全验证':'无验证'],
+ ['备注',rm||'--']];
+ $('kv').innerHTML=R.map(([k,v])=>`<tr><td class="k">${k}</td><td>${v}</td></tr>`).join('');
+ $('dm').classList.add('on');$('dx').onclick=closeD;$('rb').onclick=()=>openR(nm,id);
+}
+const closeD=()=>$('dm').classList.remove('on');
+$('dc').onclick=closeD;$('dm').onclick=e=>{if(e.target.id==='dm')closeD()};
+document.addEventListener('click',e=>{if(e.target.classList.contains('cp'))toast('已复制')});
+
+/* 存提款及优惠记录 */
+const pad2=n=>String(n).padStart(2,'0');
+const T0=new Date('2026-12-01T11:30:00+08:00').getTime();
+const fmt=t=>{const d=new Date(t+8*3600e3);return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth()+1)}-${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())}`};
+const money=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const H=3600e3;
+const DEP=[[500,'GCash','ok',3],[1000,'Maya','ok',20],[200,'QRPH','fail',30],[3000,'GCash','ok',52],[100,'GrabPay','wait',70],[2000,'GCash','ok',96],[500,'Maya','ok',130],[10000,'QRPH','ok',170],[300,'GCash','fail',200],[1500,'Maya','ok',260],[800,'GCash','ok',330],[5000,'QRPH','ok',420],[1000,'GCash','ok',600]]
+ .map(([a,c,st,h],i)=>({no:'D0157'+(9120083341-i*731),amt:a,ch:c,st,sub:T0-h*H,done:st==='ok'?T0-h*H+(3+i)*60e3:st==='fail'?T0-h*H+15*60e3:null}));
+const WD=[[1525,'GCash','wait',1],[3000,'Maya','ing',5],[2000,'GCash','fail',26,'第三方返回：Insufficient merchant balance',1],[1000,'Bank Transfer','ok',49],[500,'GCash','fail',75,'收款账户姓名与实名不符',0],[4000,'GCash','ok',100],[1200,'Maya','ok',150],[800,'GCash','ok',210],[2500,'Bank Transfer','fail',260,'银行通道维护，出款超时',1],[600,'GCash','ok',330],[1500,'Maya','ok',400],[3000,'GCash','ok',520]]
+ .map(([a,c,st,h,why,ref],i)=>({no:'W0157'+(8180722883-i*517),amt:a,ch:c,st,sub:T0-h*H,done:st==='ok'?T0-h*H+(20+i)*60e3:null,ft:st==='fail'?T0-h*H+40*60e3:null,why,ref}));
+const PR=[['当日返水 Instant Return',12.5,'ok',2],['每日签到',5,'ok',8],['次日返水 Daily Cashback',38.2,'ok',22],['返水转盘',88,'ing',27],['首充奖励',300,'ok',52],['登录送彩金',20,'ok',73],['VIP升级奖励',188,'rej',97],['当日返水 Instant Return',9.8,'ok',120],['次日返水 Daily Cashback',21.4,'ok',146],['邀请好友奖励',50,'ok',190],['每日签到',5,'ok',240],['返水转盘',18,'ok',300]]
+ .map(([n,a,st,h],i)=>({n,amt:a,st,t:T0-h*H,in:st==='ok'?T0-h*H+(i%3)*60e3:null}));
+const STX={dep:{ok:['支付成功','st-ok'],wait:['待支付','st-wait'],fail:['支付失败','st-fail']},
+ wd:{wait:['待审核','st-wait'],ing:['出款中','st-ing'],ok:['出款成功','st-ok'],fail:['出款失败','st-fail']},
+ pr:{ok:['已入账','st-ok'],ing:['发放中','st-ing'],rej:['已拒绝','st-fail']}};
+const S2=(k,st)=>`<span class="${STX[k][st][1]}">${STX[k][st][0]}</span>`;
+const SECS={
+ dep:{list:DEP,key:'sub',cols:['订单号','金额(PHP)','支付渠道','状态','提交时间','完成时间'],w:[190,110,110,100,160,160],
+  row:r=>[r.no,money(r.amt),r.ch,S2('dep',r.st),fmt(r.sub),r.done?fmt(r.done):'-']},
+ wd:{list:WD,key:'sub',cols:['订单号','金额(PHP)','出款渠道','状态','提交时间','完成时间'],w:[190,110,110,250,160,160],
+  row:r=>[r.no,money(r.amt),r.ch,S2('wd',r.st)+(r.st==='fail'?`<div class="fi">失败时间：${fmt(r.ft)}<br>原因：${r.why}<br>款项${r.ref?'<span class="rf y">已退回玩家钱包</span>':'<span class="rf n">未退回</span>'}</div>`:''),fmt(r.sub),r.done?fmt(r.done):'-']},
+ pr:{list:PR,key:'t',cols:['活动名称','优惠金额(PHP)','领取时间','发放状态','实际入账时间'],w:[240,130,180,120,180],
+  row:r=>[r.n,money(r.amt),fmt(r.t),S2('pr',r.st),r.in?fmt(r.in):'-']}};
+const RS={};
+function secHtml(k,title){return `<div class="sec"><div class="st">${title}<small>（默认显示最近 10 笔，按${k==='pr'?'领取':'提交'}时间由新到旧）</small><span class="fl"><input type="date" id="f1-${k}"> ~ <input type="date" id="f2-${k}"><button class="btn" data-q="${k}">查询</button><a data-r="${k}">重置</a><a data-a="${k}">查看全部</a></span></div><table class="rt"><colgroup>${SECS[k].w.map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${SECS[k].cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody id="tb-${k}"></tbody></table></div>`}
+function drawSec(k){const c=SECS[k],st=RS[k];let L=c.list.filter(r=>{const d=fmt(r[c.key]).slice(0,10);return(!st.a||d>=st.a)&&(!st.b||d<=st.b)}).sort((x,y)=>y[c.key]-x[c.key]);
+ const all=L.length;if(!st.all)L=L.slice(0,10);
+ $('tb-'+k).innerHTML=L.length?L.map(r=>`<tr>${c.row(r).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')+(all>10||st.all?`<tr><td colspan="${c.cols.length}" style="text-align:right;color:#909399">共 ${all} 笔${st.all?'':'，当前显示 10 笔'}</td></tr>`:''):`<tr><td class="em" colspan="${c.cols.length}">暂无数据</td></tr>`;
+ document.querySelector(`[data-a="${k}"]`).textContent=st.all?'收起':'查看全部'}
+function openR(nm,id){
+ $('rh').innerHTML=`<b>存提款及优惠记录</b><span style="color:#909399;margin-left:10px">${nm}（ID ${id}）</span><span class="x" id="rx">✕</span>`;
+ const d7=T0-7*24*H, sum=(L,f)=>L.filter(f).reduce((a,r)=>a+r.amt,0), cnt=(L,f)=>L.filter(f).length;
+ const okD=r=>r.st==='ok', okW=r=>r.st==='ok';
+ $('rbd').innerHTML=`<div class="sec"><div class="st">存提款总览<small>（存款按成功入账金额计算，提款按成功出款金额计算）</small></div><div class="ov">
+  <div class="dp"><i>近 7 日总存款</i><b>${money(sum(DEP,r=>okD(r)&&r.sub>=d7))}</b><em>${cnt(DEP,r=>okD(r)&&r.sub>=d7)} 笔</em></div>
+  <div class="wd"><i>近 7 日总提款</i><b>${money(sum(WD,r=>okW(r)&&r.sub>=d7))}</b><em>${cnt(WD,r=>okW(r)&&r.sub>=d7)} 笔</em></div>
+  <div class="dp"><i>全期总存款</i><b>${money(sum(DEP,okD))}</b><em>${cnt(DEP,okD)} 笔</em></div>
+  <div class="wd"><i>全期总提款</i><b>${money(sum(WD,okW))}</b><em>${cnt(WD,okW)} 笔</em></div></div></div>`
+  +secHtml('dep','最近 10 笔充值')+secHtml('wd','最近 10 笔提款')+secHtml('pr','最近 10 笔优惠领取记录');
+ ['dep','wd','pr'].forEach(k=>{RS[k]={a:'',b:'',all:false};drawSec(k)});
+ $('rx').onclick=closeR;$('rm').classList.add('on');
+}
+const closeR=()=>$('rm').classList.remove('on');
+$('rc').onclick=closeR;
+$('rm').onclick=e=>{const t=e.target;if(t.id==='rm')return closeR();
+ if(t.dataset.q){const k=t.dataset.q;RS[k].a=$('f1-'+k).value;RS[k].b=$('f2-'+k).value;drawSec(k)}
+ if(t.dataset.r){const k=t.dataset.r;$('f1-'+k).value=$('f2-'+k).value='';RS[k]={a:'',b:'',all:false};drawSec(k)}
+ if(t.dataset.a){const k=t.dataset.a;RS[k].all=!RS[k].all;drawSec(k)}};
+const clk=$('clk');const base=new Date('2026-12-01T11:38:44+08:00').getTime(),st=Date.now(),z=n=>String(n).padStart(2,'0');
+setInterval(()=>{const d=new Date(base+Date.now()-st+8*3600e3);clk.textContent=`${d.getUTCFullYear()}/${z(d.getUTCMonth()+1)}/${z(d.getUTCDate())} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}:${z(d.getUTCSeconds())} +08:00`},1000);
+}
+</script>
+</body>
+</html>

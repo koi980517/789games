@@ -22,7 +22,8 @@
 
 ## 3. 前台
 - 登录后拉任务数组，按「弹出顺序」升序（相同按开始时间），在队列 key `promo-login-whitelist` 位置串行弹出，弹完进入下一个 key。
-- W1 手动领取弹窗（Claim）；W2 自动到账通知（OK，展示后不再弹）；W3 失败 toast。
+- W1 手动领取弹窗；W2 自动到账通知（展示后不再弹）；W3 失败 toast。
+- 弹窗内容取每个活动自己的「前台弹窗配置」：图片（有则顶部展示）、标题、金额、文案、按钮文案。
 
 ## 4. 后台
 | 位置 | 改动 |
@@ -30,13 +31,14 @@
 | 列表 | 新增 名单人数、已领人数、弹出顺序（可编辑）、活动状态（进行中/未开始/已结束/预算用完/已关闭）；状态列为开关，即时生效；顶部提示当前进行中个数 |
 | 开启确认 | 去掉单一开启拦截；开启前二次确认，列出其他进行中活动与名单重叠人数（按手机号去重，只提示不拦截） |
 | 创建 / 编辑 | 字段沿用现网，新增「弹出顺序」；保存为开启时走同样的确认 |
+| 前台弹窗配置 | 创建 / 编辑页新增一组（替换原单行「弹窗文案」）：弹窗图片（选填，jpg / png / webp ≤ 1MB，建议 600×260，校验真实类型）、弹窗标题（选填，≤ 40）、弹窗文案（必填，≤ 200，多行，支持 {amount} → 金额数字两位小数）、按钮文案（选填，≤ 20，空则手动 Claim / 自动 OK）；右侧实时预览；前台英文 |
 | 统计 | 活动多选筛选；按活动汇总；新增「多活动领取人数」；明细加活动编号 / 名称 |
 | 日志 | 开关、弹出顺序、新建、编辑，旧值 → 新值 |
 
 ## 5. 接口（草案）
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| GET | /api/activity/whitelistLoginReward/tasks | 返回可领任务数组（activityId、claimType、amount、popUpMessage、status） |
+| GET | /api/activity/whitelistLoginReward/tasks | 返回可领任务数组（activityId、claimType、amount、popupImage、popupTitle、popUpMessage、popupButton、status） |
 | POST | /api/activity/whitelistLoginReward/claim | activityId + requestId |
 | POST | /api/activity/whitelistLoginReward/popupShown | activityId |
 | POST | /api/admin/activity/whitelistLoginReward/overlap | 返回与各进行中活动的重叠人数 |
@@ -58,4 +60,5 @@
 ## 变更记录
 | 日期 | 变更 |
 |---|---|
+| 2026-12-01 | 新增「前台弹窗配置」：图片 / 标题 / 文案 / 按钮文案后台可配，带实时预览 |
 | 2026-12-01 | v1.0；定：全部可领、获得几个连续弹几个、按现有活动规则 |

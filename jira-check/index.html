@@ -84,8 +84,8 @@ td.chk select.c-close{border-color:var(--warn);color:var(--warn)}
 <div class="bar">
   <input type="search" id="q" placeholder="搜索单号 / 标题 / 经办人">
   <select id="fRep"><option value="">全部报告人</option></select>
-  <select id="fProj"><option value="">全部项目</option></select>
-  <details class="ms" id="fStatBox"><summary id="fStatSum">全部状态</summary><div class="ms-pop"><div class="ms-act"><button type="button" id="stAll">全选</button><button type="button" id="stNone">清空</button></div><div id="fStat"></div></div></details>
+  <details class="ms" id="fProjBox"></details>
+  <details class="ms" id="fStatBox"></details>
   <select id="fChk"><option value="">全部核对状态</option><option value="none">未核对</option><option value="ok">已确认</option><option value="diff">有出入</option><option value="close">建议关闭</option></select>
   <label style="display:flex;gap:4px;align-items:center;color:var(--muted)"><input type="checkbox" id="fSub" checked> 含子任务</label>
   <button id="reset" type="button">清空筛选</button>
@@ -112,15 +112,20 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fill(sel,vals){vals.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)})}
 const uniq=f=>[...new Set(ROWS.map(f))].sort();
-fill($('fRep'),uniq(r=>r.rep));fill($('fProj'),uniq(r=>r.proj));
-const STATS=uniq(r=>r.status);
-$('fStat').innerHTML=STATS.map((s,i)=>`<label><input type="checkbox" id="st${i}" value="${esc(s)}"> ${esc(s)}<span class="n">${ROWS.filter(r=>r.status===s).length}</span></label>`).join('');
-const selStats=()=>[...document.querySelectorAll('#fStat input:checked')].map(x=>x.value);
-function stSum(){const s=selStats();$('fStatSum').textContent=s.length===0?'全部状态':s.length<=2?s.join('、'):`状态 ${s.length} 项`}
-$('stAll').addEventListener('click',()=>{document.querySelectorAll('#fStat input').forEach(x=>x.checked=true);stSum();render()});
-$('stNone').addEventListener('click',()=>{document.querySelectorAll('#fStat input').forEach(x=>x.checked=false);stSum();render()});
-$('fStat').addEventListener('change',()=>{stSum();render()});
-document.addEventListener('click',e=>{const b=$('fStatBox');if(b.open&&!b.contains(e.target))b.open=false});
+fill($('fRep'),uniq(r=>r.rep));
+function multi(boxId,prefix,allLabel,unit,field){
+  const box=$(boxId);const vals=uniq(r=>r[field]);
+  box.innerHTML=`<summary>${allLabel}</summary><div class="ms-pop"><div class="ms-act"><button type="button" data-a="all">全选</button><button type="button" data-a="none">清空</button></div><div class="ms-list">`+vals.map((s,i)=>`<label><input type="checkbox" id="${prefix}${i}" value="${esc(s)}"> ${esc(s)}<span class="n">${ROWS.filter(r=>r[field]===s).length}</span></label>`).join('')+`</div></div>`;
+  const inputs=()=>box.querySelectorAll('.ms-list input');
+  const sel=()=>[...inputs()].filter(x=>x.checked).map(x=>x.value);
+  const sum=()=>{const s=sel();box.querySelector('summary').textContent=s.length===0?allLabel:s.length<=2?s.join('、'):`${unit} ${s.length} 项`};
+  box.querySelector('.ms-act').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;inputs().forEach(x=>x.checked=a==='all');sum();render()});
+  box.querySelector('.ms-list').addEventListener('change',()=>{sum();render()});
+  document.addEventListener('click',e=>{if(box.open&&!box.contains(e.target))box.open=false});
+  return {sel,clear(){inputs().forEach(x=>x.checked=false);sum()}};
+}
+const MP=multi('fProjBox','pj','全部项目','项目','proj');
+const MS=multi('fStatBox','st','全部状态','状态','status');
 const COLS=[['key','单号'],['proj','项目'],['type','类型'],['status','状态'],['pri','优先级'],['rep','报告人'],['asg','经办人'],['title','标题'],['created','创建'],['updated','更新'],['due','预期上线'],['chk','核对'],['note','核对备注']];
 let sortK='',sortD=1;
 $('hdr').innerHTML=COLS.map(([k,l])=>`<th data-k="${k}">${l}</th>`).join('');
@@ -134,8 +139,8 @@ function match(r){
   const q=$('q').value.trim().toLowerCase();
   if(q&&!(r.key+' '+r.title+' '+r.asg+' '+r.parent).toLowerCase().includes(q))return false;
   if($('fRep').value&&r.rep!==$('fRep').value)return false;
-  if($('fProj').value&&r.proj!==$('fProj').value)return false;
-  const ss=selStats();if(ss.length&&!ss.includes(r.status))return false;
+  const ps=MP.sel();if(ps.length&&!ps.includes(r.proj))return false;
+  const ss=MS.sel();if(ss.length&&!ss.includes(r.status))return false;
   if(!$('fSub').checked&&r.parent)return false;
   const cs=checks[r.key]?.state||'none';
   if($('fChk').value&&cs!==$('fChk').value)return false;
@@ -180,8 +185,8 @@ async function fillWho(){
   let ps={};try{ps=await me.profiles(ids)}catch(e){}
   document.querySelectorAll('[data-who]').forEach(el=>{const c=checks[el.dataset.who];if(c&&c.by&&c.at){el.textContent=((ps[c.by]&&ps[c.by].name)||'某人')+' · '+c.at.slice(5,16).replace('T',' ')}});
 }
-['q','fRep','fProj','fChk','fSub'].forEach(id=>$(id).addEventListener('input',render));
-$('reset').addEventListener('click',()=>{['q','fRep','fProj','fChk'].forEach(id=>$(id).value='');document.querySelectorAll('#fStat input').forEach(x=>x.checked=false);stSum();$('fSub').checked=true;quick='';sortK='';render()});
+['q','fRep','fChk','fSub'].forEach(id=>$(id).addEventListener('input',render));
+$('reset').addEventListener('click',()=>{['q','fRep','fChk'].forEach(id=>$(id).value='');MP.clear();MS.clear();$('fSub').checked=true;quick='';sortK='';render()});
 async function save(key,patch){
   if(!db)return;
   const myId=me?await me.id():null;

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有效投注 后台原型 v0.7</title>
+<style>
+/*
+VOICE: 789games 现网后台外壳 + 有效投注显示 / 规则注释 / 游戏配置
+IDEA: 在现有「注单记录」增加有效投注列与规则说明；新增「有效投注配置」按游戏分配规则
+COLOUR and TYPE: 深青 #1f5c6e 顶栏 / 青绿 #3f8f86 主按钮；蓝点 #1677ff = 与现网差异；PingFang 13px
+LAYOUT: 1500 宽画布，窄屏横向滚动
+*/
+:root{color-scheme:light;--top:#1f5c6e;--bar:#1b5263;--side:#f3f5f5;--act:#2f8079;--btn:#3f8f86;--line:#e6eaea;--th:#f7f9f9;--txt:#333;--mut:#999;--red:#ef2f2f;--grn:#27b44b;--blue:#1677ff;--amb:#f5a524}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:13px/1.5 -apple-system,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:var(--txt);background:#fff;overflow:auto}
+.app{width:1500px;min-height:820px;position:relative}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blue);margin-left:5px;vertical-align:middle}
+.top{height:44px;background:var(--top);color:#fff;display:flex;align-items:center;padding:0 18px;font-size:15px;font-weight:600}
+.top .t{color:#f2c25b}
+.qa{margin-left:16px;background:var(--amb);color:#fff;font-size:12px;font-weight:600;padding:2px 10px;border-radius:3px}
+.ver{margin-left:16px;font-size:12px;font-weight:400;background:rgba(255,255,255,.18);padding:2px 10px;border-radius:3px}
+.top .r{margin-left:auto;display:flex;gap:26px;align-items:center;font-size:14px;font-weight:400}
+.legend{display:flex;align-items:center;gap:6px;font-size:12px}
+.legend .dot{margin:0}
+.alarm{height:46px;background:var(--bar);color:#fff;display:flex;align-items:center;padding:0 18px;font-size:15px;font-weight:600;gap:20px;border-top:1px solid rgba(255,255,255,.12)}
+.alarm .o{color:var(--amb)}.alarm .y{color:#f2c25b}
+.bd{display:inline-block;min-width:32px;height:24px;line-height:24px;text-align:center;border-radius:3px;font-size:14px;color:#fff;padding:0 4px}
+.bd.r{background:var(--red)}.bd.g{background:var(--grn)}
+.main{display:flex}
+.side{width:199px;background:var(--side);min-height:740px;flex:none}
+.side .hd{height:54px;background:#286a76;color:#fff;display:flex;align-items:center;padding:0 18px;font-weight:700;font-size:14px}
+.mi{height:52px;display:flex;align-items:center;padding:0 18px;gap:10px;font-weight:700;color:#222;border-bottom:1px solid #e3e7e7;background:#fff}
+.mi .ic{width:14px;height:14px;border:1.5px solid #2f6f7c;border-radius:2px}
+.mi .ar{margin-left:auto;width:7px;height:7px;border-right:1.3px solid #aaa;border-bottom:1.3px solid #aaa;transform:rotate(45deg);margin-top:-4px}
+.mi.op .ar{transform:rotate(-135deg);margin-top:4px}
+.sub{height:44px;display:flex;align-items:center;padding-left:26px;gap:12px;color:#333;font-size:14px;cursor:pointer;background:var(--side)}
+.sub::before{content:"";border-left:6px solid #777;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.sub.on{background:var(--act);color:#fff;font-weight:700}
+.sub.on::before{border-left-color:#fff}
+.sub .dot{background:#8fc2ff}
+.subs{border-bottom:1px solid #e3e7e7}
+.cnt{flex:1;padding:0 12px 30px 10px;background:#fff}
+.crumb{height:40px;display:flex;align-items:center;gap:10px;font-size:14px;border-bottom:1px solid var(--line);padding-left:6px}
+.crumb i{color:#bbb;font-style:normal;font-size:12px}
+.crumb .sp{margin-left:auto;width:250px;height:32px;border:1px solid #e3e3e3;border-radius:3px;padding:6px 14px;color:#bbb}
+.tabs{height:42px;display:flex;align-items:center;gap:10px}
+.tab{height:29px;border:1px solid #dcdfe6;padding:0 10px;display:flex;align-items:center;gap:8px;color:#555;font-size:12.5px;background:#fff}
+.tab b{font-weight:400;color:#aaa;font-size:12px}
+.tab.on{border-color:#3f8f86;color:#2f7a72}
+.page{display:none}.page.show{display:block}
+/* 规则说明条 */
+.note{border:1px solid #b7d6ff;background:#f2f8ff;border-radius:4px;margin:6px 0 12px}
+.note .nh{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;font-weight:700;color:#0b4fb3}
+.note .nh .tg{margin-left:auto;font-weight:400;color:#5b8bd0;font-size:12px}
+.note .nb{padding:0 14px 12px;display:none;line-height:1.8}
+.note.open .nb{display:block}
+.rc{display:flex;gap:14px;margin-top:4px}
+.rcard{flex:1;background:#fff;border:1px solid #dbe7f7;border-radius:4px;padding:10px 12px}
+.rcard h4{margin:0 0 4px;font-size:13.5px;display:flex;gap:8px;align-items:center}
+.fm{background:#f6f8fa;border-radius:3px;padding:4px 8px;font-family:Menlo,Consolas,monospace;font-size:12px;margin:4px 0;color:#222}
+.small{font-size:12px;color:#666}
+/* 标签 */
+.tag{display:inline-block;height:20px;line-height:18px;padding:0 8px;border-radius:3px;font-size:12px;border:1px solid}
+.tag.r1{color:#1f9a4a;border-color:#a8e0bb;background:#effaf2}
+.tag.r2{color:#1668dc;border-color:#a9cdfb;background:#eef5ff}
+.tag.no{color:#d4380d;border-color:#ffb8a3;background:#fff2ee}
+/* 筛选 */
+.row{display:flex;gap:10px;margin-bottom:10px;align-items:center;flex-wrap:wrap}
+.ip{height:32px;border:1px solid #dcdfe6;border-radius:3px;background:#fff;display:flex;align-items:center;padding:0 12px;color:#333;font-size:13px}
+.ip input,.ip select{border:0;outline:0;font:inherit;background:transparent;color:#333}
+.ip input{width:150px}
+.btn{height:32px;padding:0 18px;border-radius:3px;border:1px solid var(--btn);background:var(--btn);color:#fff;cursor:pointer;font:inherit}
+.btn.ghost{background:#fff;color:var(--btn)}
+.btn.sm{height:26px;padding:0 10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.sum{display:flex;gap:26px;padding:8px 12px;background:#f7f9f9;border:1px solid var(--line);border-bottom:0;font-weight:700}
+.sum span b{color:#2f7a72;margin-left:4px}
+.sum .hl b{color:#1668dc}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle;font-size:12.5px}
+th{background:var(--th);font-weight:700;color:#444;white-space:nowrap}
+td.n,th.n{text-align:right}
+.pos{color:var(--grn)}.neg{color:var(--red)}
+td.eff{background:#f6faff;font-weight:700;text-align:right}
+td.eff small{display:block;font-weight:400;color:#7a8aa0;font-size:11.5px;margin-top:2px;line-height:1.4}
+td.eff.zero{color:#999}
+tr.sep td{border-top:2px solid #cfd8dc}
+th .i{display:inline-block;width:15px;height:15px;line-height:14px;text-align:center;border:1px solid #1677ff;color:#1677ff;border-radius:50%;font-size:11px;margin-left:4px;cursor:help;position:relative;font-weight:400}
+th .i .pop{display:none;position:absolute;right:-8px;top:22px;width:360px;background:#fff;color:#333;border:1px solid #b7d6ff;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:10px 12px;text-align:left;line-height:1.7;z-index:20;font-size:12px;white-space:normal;font-weight:400;border-radius:4px}
+th .i:hover .pop{display:block}
+/* 配置页 */
+.stat{display:flex;gap:12px;margin:8px 0 12px}
+.stat div{flex:1;border:1px solid var(--line);border-radius:4px;padding:8px 12px;background:#fff}
+.stat div b{font-size:20px;display:block}
+.stat .w{border-color:#ffb8a3;background:#fff7f4}
+.warn{background:#fff7e6;border:1px solid #ffd591;color:#ad6800;padding:7px 12px;border-radius:3px;margin-bottom:10px}
+.stabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:10px}
+.stab{padding:8px 18px;cursor:pointer;color:#555;border-bottom:2px solid transparent}
+.stab.on{color:#2f7a72;border-color:#3f8f86;font-weight:700}
+.sp2{display:none}.sp2.show{display:block}
+label.rd{display:inline-flex;align-items:center;gap:4px;margin-right:12px;cursor:pointer;white-space:nowrap}
+tr.chg td{background:#fffbe6}
+.mask{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;align-items:center;justify-content:center}
+.mask.show{display:flex}
+.dlg{background:#fff;width:560px;border-radius:4px;padding:18px 22px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.dlg h3{margin:0 0 10px;font-size:15px}
+.dlg ul{margin:6px 0 10px;padding-left:18px;line-height:1.8}
+.dlg .ft{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#2f8079;color:#fff;padding:8px 22px;border-radius:4px;display:none;z-index:99}
+.cmp{margin-top:10px}
+.vl{width:240px;flex:none;border:1px solid var(--line);border-bottom:0;background:#fff}
+.vi{padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer;border-left:3px solid transparent}
+.vi.on{background:#e8f4f2;border-left-color:#3f8f86}
+.vi .vn{font-weight:700;display:flex;align-items:center;gap:6px}
+.vi .vn small{font-weight:400;color:#888;margin-left:auto}
+.vi .bs{margin-top:3px;display:flex;gap:4px;flex-wrap:wrap}
+.mini{font-size:11px;padding:0 6px;border-radius:3px;line-height:17px;border:1px solid}
+.mini.r1{color:#1f9a4a;border-color:#a8e0bb;background:#effaf2}.mini.r2{color:#1668dc;border-color:#a9cdfb;background:#eef5ff}.mini.no{color:#d4380d;border-color:#ffb8a3;background:#fff2ee}.mini.mx{color:#722ed1;border-color:#d3adf7;background:#f9f0ff}
+.vh{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:14px}
+.vh b{font-size:15px}
+.stick{position:relative;margin:14px 12px;width:auto;background:#fffbe6;border:1px solid #ffe58f;padding:10px 12px;font-size:12px;line-height:1.7;box-shadow:0 2px 10px rgba(0,0,0,.12);z-index:30;border-radius:4px}
+.stick b{display:block;margin-bottom:2px}
+.stick .x{position:absolute;right:8px;top:4px;cursor:pointer;color:#aaa}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">当前时间:&nbsp;<span class="t" id="clk">2026/12/03 17:40:00 +08:00</span><span class="qa">QA环境</span><span class="ver">原型 v0.7 · 有效投注</span>
+    <div class="r"><span class="legend"><i class="dot"></i>蓝点 = 与现网差异</span><span>简体中文</span><span>cs_koi ▾</span></div>
+  </div>
+  <div class="alarm">
+    <div>在线人数:<span class="o">12</span></div>
+    <div>当日注册:<span class="y">2</span></div>
+    <div>实名认证-待处理:<span class="y" style="font-weight:400">1</span></div>
+    <div>当日充值成功:<span class="y">0</span></div>
+    <div>充值:<span class="bd r">0</span></div>
+    <div>提款:<span class="bd g">0</span></div>
+    <div>提款超时(&gt;10分):<span class="bd r">1</span></div>
+    <div>风控审核:<span class="bd g">0</span></div>
+    <div>预算告警:<span class="bd r">0</span></div>
+    <div>有效投注未配置游戏:<span class="bd r" id="alarmN">2</span><i class="dot" style="background:#8fc2ff"></i></div>
+  </div>
+  <div class="main">
+    <aside class="side">
+      <div class="hd">菜单 ☰</div>
+      <div class="mi"><span class="ic"></span>用户管理<span class="ar"></span></div>
+      <div class="mi"><span class="ic"></span>财务管理<span class="ar"></span></div>
+      <div class="mi"><span class="ic"></span>提现管理<span class="ar"></span></div>
+      <div class="mi"><span class="ic"></span>数据报表<span class="ar"></span></div>
+      <div class="mi"><span class="ic"></span>平台概况<span class="ar"></span></div>
+      <div class="mi op"><span class="ic"></span>游戏管理<span class="ar"></span></div>
+      <div class="subs">
+        <div class="sub">游戏列表</div>
+        <div class="sub on" id="m-cfg" onclick="go('cfg')">有效投注配置<i class="dot"></i></div>
+      </div>
+      <div class="mi"><span class="ic"></span>公告管理<span class="ar"></span></div>
+      <div class="mi"><span class="ic"></span>活动配置<span class="ar"></span></div>
+    </aside>
+    <section class="cnt">
+      <div class="crumb">位置 <i>›</i> 游戏管理 <i>›</i> <span id="crumbT">有效投注配置</span><div class="sp">搜索页面...</div></div>
+      <div class="tabs">
+        <div class="tab">会员 <b>✕</b></div>
+        <div class="tab on" id="tabT">有效投注配置 <b>✕</b></div>
+      </div>
+
+      <!-- 页面 B：有效投注配置 -->
+      <div class="page show" id="p-cfg">
+        <div class="stabs">
+          <div class="stab on" onclick="stab(0)">游戏配置</div>
+          <div class="stab" onclick="stab(1)">规则说明</div>
+          <div class="stab" onclick="stab(2)">操作日志</div>
+        </div>
+        <div class="sp2 show" id="s0">
+          <div class="warn" style="background:#eef5ff;border-color:#b6d4fe;color:#1d4f91"><i class="dot" style="margin:0 6px 0 0"></i>现网「第三方对局查询」已有表格，只增加一列「有效投注规则」（规则一 / 规则二 / 未配置），按该注单游戏当前的配置显示；本原型不重画该页。</div>
+          <div class="stat" id="stat"></div>
+          <div class="warn">⚠ 未配置的游戏有效投注记 <b>0</b>，会影响邀请返佣、VIP 成长值、提款稽核打码和排行榜。新游戏上架后请及时配置（告警栏会提示未配置游戏数）。</div>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div class="vl" id="vl"></div>
+            <div style="flex:1">
+              <div class="vh" id="vh"></div>
+              <div class="row">
+                <div class="ip"><select id="cR" onchange="rc()"><option value="">全部规则</option><option value="r1">规则一</option><option value="r2">规则二</option><option value="none">未配置</option></select></div>
+                <div class="ip"><input id="cQ" placeholder="游戏名 / 游戏ID" oninput="rc()"></div>
+                <span style="margin-left:auto;display:flex;gap:8px;align-items:center">
+                  <span class="small">已选 <b id="selN">0</b> 个游戏：</span>
+                  <button class="btn ghost sm" onclick="bulk('r1')" id="b1" disabled>设为规则一</button>
+                  <button class="btn ghost sm" onclick="bulk('r2')" id="b2" disabled>设为规则二</button>
+                  <button class="btn" onclick="openSave()" id="saveB" disabled>保存配置</button>
+                </span>
+              </div>
+              <table id="ct"></table>
+              <div class="small" style="margin-top:8px">先在左侧选厂商 / 子厂商（按后台配置名，如 PP 下的 pp-pop），再在右侧按游戏分别选规则：<b>同一子厂商下不同游戏可以分别配置规则一或规则二</b>。游戏ID = 后台游戏库的唯一编号，<b>全平台唯一，若有重复只保留一条</b>。<b>没有局号、又可同局对冲的游戏不放进本配置列表</b>（无法按局汇总）。黄色底 = 已修改未保存。</div>
+            </div>
+          </div>
+        </div>
+        <div class="sp2" id="s1">
+          <div class="rc">
+            <div class="rcard"><h4><span class="tag r1">规则一</span>默认规则：有效投注 = 下注额</h4>
+              <div class="fm">有效投注 = bet</div>
+              <div class="small">适用于 Slot 及无和局、无法对冲的游戏。</div>
+              <table class="cmp"><tr><th>下注</th><th>派彩</th><th class="n">有效投注</th></tr>
+              <tr><td>100</td><td>0</td><td class="n">100</td></tr>
+              <tr><td>100</td><td>100</td><td class="n">100</td></tr>
+              <tr><td>100</td><td>10,000（Jackpot）</td><td class="n">100</td></tr></table></div>
+            <div class="rcard"><h4><span class="tag r2">规则二</span>按局结算：有效投注 = |bet + 派彩|（≤ bet）</h4>
+              <div class="fm">净输赢 = 本局总派彩 − 本局总下注<br>有效投注 = min( 本局总下注, |净输赢| )</div>
+              <div class="small">适用于真人等有和局、可对冲的游戏；按 会员 + 厂商 + 桌台 + 局号 汇总。</div>
+              <table class="cmp"><tr><th>场景</th><th class="n">总下注</th><th class="n">总派彩</th><th class="n">有效投注</th></tr>
+              <tr><td>输 100</td><td class="n">100</td><td class="n">0</td><td class="n">100</td></tr>
+              <tr><td>平 100</td><td class="n">100</td><td class="n">100</td><td class="n">0</td></tr>
+              <tr><td>赢（派彩 200）</td><td class="n">100</td><td class="n">200</td><td class="n">100</td></tr>
+              <tr><td>中 Jackpot（派彩 10,000）</td><td class="n">100</td><td class="n">10,000</td><td class="n">100（封顶）</td></tr>
+              <tr><td>轮盘 红100 + 黑100，开红</td><td class="n">200</td><td class="n">200</td><td class="n">0</td></tr>
+              <tr><td>百家乐 闲100 + 庄100，庄赢</td><td class="n">200</td><td class="n">195</td><td class="n">5</td></tr></table></div>
+          </div>
+          <div class="small" style="margin-top:10px;line-height:1.9">
+            • 配置到游戏：先选厂商 / 子厂商（如 PP 下的 pp-pop），再给其下每个游戏选规则；同一子厂商下不同游戏可以是规则一或规则二。每个游戏只能在一个规则类别里；切换规则只对之后结算的注单生效，历史数据不回刷。<br>
+            • 上线初始状态：现有 Casino 游戏全部为规则二，其余游戏全部为规则一；之后新上架的游戏默认未配置，需手动配置。<br>
+            • 新游戏未配置 → 有效投注 = 0（不计入返佣 / VIP / 稽核打码 / 排行榜），并出现在告警栏「有效投注未配置游戏」。<br>
+            • 规则二：同一局注单分批结算时，整局结算完再写入；晚到、取消、重结算按新整局值重算并用差额冲正。没有局号、又可同局对冲的游戏不纳入配置（不出现在配置列表）。<br>
+            • 取消 / 撤销的注单不计；GGR（投注 − 派彩）报表保持原有口径。
+          </div>
+        </div>
+        <div class="sp2" id="s2">
+          <table id="lg"><tr><th>时间</th><th>操作人</th><th>游戏</th><th>变更</th></tr></table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="mask" id="mask"><div class="dlg"><h3>确认保存有效投注配置</h3><div id="diff"></div>
+  <div class="small">保存后<b>只对之后结算的注单生效</b>，历史注单不回刷；规则变更写入操作日志（操作人、前后值）。</div>
+  <div class="ft"><button class="btn ghost" onclick="closeSave()">取消</button><button class="btn" onclick="doSave()">确认保存</button></div></div></div>
+<div class="toast" id="toast">已保存</div>
+<div class="stick" id="stick"><span class="x" onclick="this.parentNode.remove()">✕</span><b>与现网差异 / 待确认</b>
+  1. 不另做「注单记录」页：在现网已有的「第三方对局查询」表里增加一列「有效投注规则」（规则一 / 规则二 / 未配置），位置、列以现网为准。<br>
+  2. 新增菜单「游戏管理 › 有效投注配置」：左侧选厂商 / 子厂商，右侧给其下的游戏分别选规则一 / 规则二；不再区分游戏类型。<br>
+  3. 子厂商配置名（如 PP 下的 pp-pop）为示意，需对照后台实际配置名确认。<br>
+  4. 没有局号、又可同局对冲的游戏不放进配置列表；游戏ID 全平台唯一，重复只保留一条。<br>
+  5. 试试：把某个游戏改成「未配置」或换规则并保存，看统计、告警栏和操作日志的变化。示例数据为示意。</div>
+
+<script>
+var GAMES=[
+ {id:1,v:'PG',sv:'pg',n:'Fortune Tiger',r:'r1'},
+ {id:2,v:'JILI',sv:'jili',n:'Super Ace',r:'r1'},
+ {id:3,v:'FC',sv:'fc',n:'Fishing God',r:'r1'},
+ {id:4,v:'JDB',sv:'jdb',n:'Color Game',r:'r1'},
+ {id:5,v:'EVO',sv:'evo',n:'Baccarat A',r:'r2'},
+ {id:6,v:'EVO',sv:'evo',n:'Lightning Roulette',r:'r2'},
+ {id:7,v:'SA',sv:'sa',n:'Dragon Tiger',r:'r2'},
+ {id:8,v:'WE',sv:'we',n:'Sic Bo',r:'r2'},
+ {id:9,v:'PP',sv:'pp',n:'Sweet Bonanza 1000',r:'r1'},
+ {id:10,v:'EVO',sv:'evo',n:'Crazy Time',r:'r2'},
+ {id:11,v:'EVO',sv:'evo',n:"Gonzo's Treasure Hunt",r:'r1'},
+ {id:12,v:'JILI',sv:'jili',n:'Fortune Gems',r:'r1'},
+ {id:13,v:'SA',sv:'sa',n:'Fishing Master',r:'r1'},
+ {id:14,v:'PP',sv:'pp',n:'Gates of Olympus',r:'r1'},
+ {id:15,v:'PP',sv:'pp',n:'Live Baccarat',r:'r2'},
+ {id:16,v:'WE',sv:'we',n:'Baccarat',r:'r2'},
+ {id:17,v:'JILI',sv:'jili',n:'Teen Patti',r:'r1'},
+ {id:18,v:'JDB',sv:'jdb',n:'Bingo Carnival',r:'r1'},
+ {id:19,v:'JILI',sv:'jili',n:'Lucky Bingo',r:'r1'},
+ {id:20,v:'SA',sv:'sa',n:'Poker King',r:'r1'},
+ {id:21,v:'PP',sv:'pp-pop',n:'Mega Wheel',r:'none',nw:1},
+ {id:22,v:'PP',sv:'pp-pop',n:'POP Fortune',r:'r1'}
+];
+var curV='evo';
+var BETS=[
+ {id:'B1001',tm:'17:02:11',g:1,rd:'',bet:100,pay:0,note:''},
+ {id:'B1002',tm:'17:05:40',g:2,rd:'',bet:100,pay:10000,note:'Jackpot'},
+ {id:'B1003',tm:'17:08:19',g:3,rd:'',bet:50,pay:20,note:''},
+ {id:'B1004',tm:'17:12:03',g:5,rd:'BAC-0112',bet:100,pay:0,note:'闲'},
+ {id:'B1005',tm:'17:12:03',g:5,rd:'BAC-0112',bet:100,pay:195,note:'庄'},
+ {id:'B1006',tm:'17:15:27',g:6,rd:'ROU-0457',bet:100,pay:200,note:'红'},
+ {id:'B1007',tm:'17:15:27',g:6,rd:'ROU-0457',bet:100,pay:0,note:'黑'},
+ {id:'B1008',tm:'17:21:50',g:7,rd:'DT-0033',bet:100,pay:200,note:'龙'},
+ {id:'B1009',tm:'17:26:08',g:8,rd:'SIC-0210',bet:100,pay:0,note:'大'},
+ {id:'B1010',tm:'17:26:08',g:8,rd:'SIC-0210',bet:10,pay:60,note:'单号'},
+ {id:'B1011',tm:'17:31:44',g:9,rd:'',bet:100,pay:40,note:''},
+ {id:'B1012',tm:'17:35:02',g:10,rd:'CT-0088',bet:50,pay:0,note:''},
+ {id:'B1013',tm:'17:38:15',g:11,rd:'',bet:100,pay:0,note:''},
+ {id:'B1014',tm:'17:42:30',g:17,rd:'',bet:50,pay:100,note:''},
+ {id:'B1015',tm:'17:45:12',g:18,rd:'',bet:20,pay:0,note:''},
+ {id:'B1016',tm:'17:50:40',g:21,rd:'MW-0021',bet:50,pay:0,note:''}
+];
+var LOGS=[{t:'2026/12/02 16:20:11',u:'cs_koi',g:'—',c:'初始化：全部 Casino 游戏设为规则二，其余游戏（Slot / Poker / Bingo / Arcade / Fishing）全部设为规则一'}];
+var draft={};
+function G(id){return GAMES.filter(function(g){return g.id==id})[0]}
+function gidOf(g){return 10000+g.id}
+(function(){var s={};GAMES=GAMES.filter(function(g){if(s[g.id])return false;s[g.id]=1;return true})})();
+function RN(r){return r=='r1'?'规则一':r=='r2'?'规则二':'未配置'}
+function tag(r){return '<span class="tag '+(r=='none'?'no':r)+'">'+RN(r)+'</span>'}
+function f(n){return (n<0?'-':'')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function go(p){rc()}
+function rb(){document.getElementById('alarmN').textContent=GAMES.filter(function(g){return g.r=='none'}).length}
+function cur(g){return draft[g.id]!==undefined?draft[g.id]:g.r}
+function vendors(){var o=[];GAMES.forEach(function(g){if(o.indexOf(g.sv)<0)o.push(g.sv)});return o}
+function pickV(v){curV=v;rc()}
+function rc(){
+  var fr=document.getElementById('cR').value,q=document.getElementById('cQ').value.toLowerCase();
+  var c={r1:0,r2:0,none:0};GAMES.forEach(function(g){c[cur(g)]++});
+  document.getElementById('stat').innerHTML='<div>规则一（= 下注额）<b>'+c.r1+'</b></div><div>规则二（按局）<b>'+c.r2+'</b></div><div class="'+(c.none?'w':'')+'">未配置（有效投注记 0）<b style="color:'+(c.none?'#d4380d':'#333')+'">'+c.none+'</b></div>';
+  var vl='<div class="vi'+(curV===''?' on':'')+'" onclick="pickV(\'\')"><div class="vn">全部厂商<small>'+GAMES.length+' 个游戏</small></div></div>';
+  vendors().forEach(function(v){
+    var gs=GAMES.filter(function(g){return g.sv==v}),k={r1:0,r2:0,none:0};gs.forEach(function(g){k[cur(g)]++});
+    vl+='<div class="vi'+(curV===v?' on':'')+'" onclick="pickV(\''+v+'\')"><div class="vn">'+v+'<small>'+gs[0].v+' · '+gs.length+' 个游戏</small></div><div class="bs">'
+     +(k.r1?'<span class="mini r1">规则一 '+k.r1+'</span>':'')+(k.r2?'<span class="mini r2">规则二 '+k.r2+'</span>':'')+(k.none?'<span class="mini no">未配置 '+k.none+'</span>':'')+'</div></div>';
+  });
+  document.getElementById('vl').innerHTML=vl;
+  var list=GAMES.filter(function(g){return (!curV||g.sv==curV)&&(!fr||cur(g)==fr)&&(!q||g.n.toLowerCase().indexOf(q)>=0||String(gidOf(g)).indexOf(q)>=0)});
+  document.getElementById('vh').innerHTML='厂商 / 子厂商：<b>'+(curV||'全部')+'</b><span class="small">当前显示 '+list.length+' 个游戏；每个游戏单独选择规则</span>';
+  var h='<tr><th style="width:34px"><input type="checkbox" onclick="allSel(this)"></th><th>厂商</th><th>子厂商（配置名）<i class="dot"></i></th><th>游戏ID<i class="dot"></i></th><th>游戏</th><th>有效投注规则（只能选一个）</th><th>说明</th><th>最近修改</th></tr>';
+  list.forEach(function(g){
+    var v=cur(g),ch=draft[g.id]!==undefined&&draft[g.id]!==g.r;
+    h+='<tr class="'+(ch?'chg':'')+'"><td><input type="checkbox" class="sel" data-id="'+g.id+'" onclick="upd()"></td><td>'+g.v+'</td><td>'+g.sv+'</td><td>'+gidOf(g)+'</td><td>'+g.n+(g.nw?' <span class="tag no" style="margin-left:4px">新上架</span>':'')+'</td><td>'
+      +['r1','r2','none'].map(function(r){return '<label class="rd"><input type="radio" name="g'+g.id+'" '+(v==r?'checked':'')+' onclick="setR('+g.id+',\''+r+'\')">'+RN(r)+'</label>'}).join('')+'</td><td class="small">'
+      +(v=='r1'?'有效投注 = 下注额':v=='r2'?'按局：min(总下注, |净输赢|)':'有效投注记 0')+'</td><td class="small">'+(g.nw&&g.r=='none'?'—':'2026/12/02 16:20')+'</td></tr>';
+  });
+  if(!list.length)h+='<tr><td colspan="8" style="text-align:center;color:#999;padding:24px">没有符合条件的游戏</td></tr>';
+  document.getElementById('ct').innerHTML=h;
+  var n=Object.keys(draft).filter(function(k){return draft[k]!==G(k).r}).length;
+  document.getElementById('saveB').disabled=!n;upd();
+}
+function allSel(e){document.querySelectorAll('.sel').forEach(function(x){x.checked=e.checked});upd()}
+function sel(){return [].slice.call(document.querySelectorAll('.sel')).filter(function(x){return x.checked}).map(function(x){return +x.dataset.id})}
+function upd(){var n=sel().length;document.getElementById('selN').textContent=n;document.getElementById('b1').disabled=document.getElementById('b2').disabled=!n}
+function setR(id,r){draft[id]=r;rc()}
+function bulk(r){sel().forEach(function(id){draft[id]=r});rc()}
+function openSave(){
+  var ch=GAMES.filter(function(g){return draft[g.id]!==undefined&&draft[g.id]!==g.r});
+  document.getElementById('diff').innerHTML='<ul>'+ch.map(function(g){return '<li>'+g.sv+' · '+g.n+'（ID '+gidOf(g)+'）：'+RN(g.r)+' → <b>'+RN(draft[g.id])+'</b></li>'}).join('')+'</ul>'
+   +(ch.some(function(g){return draft[g.id]=='none'})?'<div class="warn">含改为「未配置」的游戏：之后结算的注单有效投注记 0。</div>':'');
+  document.getElementById('mask').classList.add('show');
+}
+function closeSave(){document.getElementById('mask').classList.remove('show')}
+function doSave(){
+  var now=new Date(),p=function(n){return ('0'+n).slice(-2)},ts=now.getFullYear()+'/'+p(now.getMonth()+1)+'/'+p(now.getDate())+' '+p(now.getHours())+':'+p(now.getMinutes())+':'+p(now.getSeconds());
+  GAMES.forEach(function(g){if(draft[g.id]!==undefined&&draft[g.id]!==g.r){LOGS.unshift({t:ts,u:'cs_koi',g:g.sv+' · '+g.n+'（ID '+gidOf(g)+'）',c:RN(g.r)+' → '+RN(draft[g.id])});g.r=draft[g.id]}});
+  draft={};closeSave();rc();rl();rb();
+  var t=document.getElementById('toast');t.style.display='block';setTimeout(function(){t.style.display='none'},1800);
+}
+function rl(){document.getElementById('lg').innerHTML='<tr><th>时间</th><th>操作人</th><th>游戏</th><th>变更</th></tr>'+LOGS.map(function(l){return '<tr><td>'+l.t+'</td><td>'+l.u+'</td><td>'+l.g+'</td><td>'+l.c+'</td></tr>'}).join('')}
+function stab(i){document.querySelectorAll('.stab').forEach(function(x,k){x.classList.toggle('on',k==i)});document.querySelectorAll('.sp2').forEach(function(x,k){x.classList.toggle('show',k==i)})}
+rl();rb();rc();
+setInterval(function(){var d=new Date(),p=function(n){return ('0'+n).slice(-2)};document.getElementById('clk').textContent=d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+' +08:00'},1000);
+</script>
+</body>
+</html>

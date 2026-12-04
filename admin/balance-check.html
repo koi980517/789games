@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>余额对账原型</title>
 <style>
-/* 外壳照 admin-1-qa 现网：深青顶栏 + 状态栏 + 左侧菜单；主区 = 每小时 / 每日两页签 + 筛选 + 汇总 + 公告条 + 表 + 口径说明 */
+/* 外壳照 admin-1-qa 现网：深青顶栏 + 状态栏 + 左侧菜单；主区 = 每小时 / 每日两页签 + 筛选 + 汇总 + 表 + 口径说明 */
 :root{
   --top:#17504c; --stat:#1d5f5a; --pri:#168078; --pri-soft:#e6f3f1;
   --bg:#f4f6f6; --card:#fff; --line:#ebeef5; --line2:#dcdfe6;
@@ -44,7 +44,6 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .chk{display:flex;gap:4px;align-items:center}
 .sum{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0 12px 10px;align-items:center}
 .sum .big{font-size:14px;font-weight:600}.ok{color:var(--green)}.bad{color:var(--red)}.mut{color:var(--muted)}
-.notice{margin:0 12px 10px;background:var(--warn-bg);color:var(--warn);border:1px solid #f5d9b0;border-radius:3px;padding:7px 12px;font-size:12px}
 .tablewrap{overflow-x:auto;border-top:1px solid var(--line)}
 table{border-collapse:collapse;width:100%;font-size:12px}
 th,td{border:1px solid var(--line);padding:7px 9px;white-space:nowrap;text-align:right}
@@ -56,14 +55,16 @@ tr.tot td{background:#fbf7e9;font-weight:600}
 .pill{display:inline-block;padding:0 8px;border-radius:3px;font-size:12px;line-height:20px}
 .pill.ok{background:var(--green-bg);color:var(--green);border:1px solid #bfe5cd}.pill.bad{background:#fff;color:var(--red)}.pill.na{background:#f4f4f5;color:var(--muted);border:1px solid var(--line2)}
 .note{background:#fff;border:1px solid var(--line);border-radius:3px;padding:10px 14px;line-height:1.8;font-size:12px}
-.note h4{margin:0 0 4px;font-size:13px}.note ol{margin:0;padding-left:18px}
+.note h4{margin:0 0 4px;font-size:13px}
+td.fs{color:#7a5a00;font-weight:600}td.add{color:var(--green);font-weight:600}td.sub{color:var(--warn);font-weight:600}
+th.mn{background:#fff8ec}.note ol{margin:0;padding-left:18px}
 .f{font-family:var(--num);background:#f4f8fd;border:1px solid #d5e3f0;border-radius:3px;padding:2px 8px;display:inline-block;margin:2px 0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#303133;color:#fff;padding:8px 14px;border-radius:3px;font-size:12px;max-width:calc(100% - 32px)}
 @media (max-width:820px){.top .burger{display:block}.side{position:fixed;top:0;bottom:0;left:0;z-index:25;transform:translateX(-100%);transition:transform .2s}.side.open{transform:none;box-shadow:4px 0 16px rgba(0,0,0,.2)}}
 @media (prefers-reduced-motion:reduce){.side{transition:none}}
 </style></head><body>
 <div class="proto">
-  <span><b>余额对账原型 · 上线版</b>（对照 admin-1-qa 财务管理 › 余额对账 2026-11-16 现网）</span>
+  <span><b>余额对账原型 · v18</b>（在 11-16 现网基础上新增「砸金蛋彩金」「Free Spin 预计金额」「手动加钱」「手动减钱」「掉单 / 结算延时金额」五列，差额公式同步调整；已移除顶部 Free Spin 提示条）</span>
   <span>示例数据 · GMT+8 · 模拟“现在”= 2026-11-16 14:20</span>
   <span>PRD：<a href="https://claude.ai/artifact/Sa46FGiarvrC6dxPXacK4F" target="_blank" rel="noopener">余额对账 PRD v1.0</a> · Jira GAM-461</span>
 </div>
@@ -87,7 +88,6 @@ tr.tot td{background:#fbf7e9;font-weight:600}
           <div class="right"><button class="btn" id="refresh">刷新</button><button class="btn" id="export">导出</button></div>
         </div>
         <div class="sum" id="sum"></div>
-        <div class="notice" id="notice">② 砸金蛋 Free Spin 道具按「次数 × 单次金额」计入活动彩金，但不产生账变，导致活动费用比偏高、对账出现差额。</div>
         <div class="tablewrap"><table id="tbl"></table></div>
       </section>
       <div class="note">
@@ -95,10 +95,14 @@ tr.tot td{background:#fbf7e9;font-weight:600}
         <ol>
           <li><b>12 点余额</b>：12:00:00 全体玩家余额合计（可用 + 冻结）。同时取 13 点余额作期末。</li>
           <li><b>活动彩金</b>：12:00–13:00 所有活动、返水、VIP、代理佣金入账合计。</li>
+          <li><b>砸金蛋彩金</b>：本时段砸金蛋送出的现金彩金，属于 ② 活动彩金的一部分，已入玩家余额，仅展示、不参与差额计算（Free Spin 道具另列）。</li>
           <li><b>GGR</b>：12:00–13:00 总派彩 − 总投注（玩家赢为正，平台赢为负）。</li>
           <li><b>充提差</b>：余额变化扣掉彩金和玩家输赢，剩下的就应该是玩家这一小时的净充提。<span class="f">⑤ 充提差 = ④ 结束余额 − ① 开始余额 − ② 活动彩金 − ③ GGR</span></li>
           <li><b>三方存提差</b>：三方支付渠道 12:00–13:00 成功存款 − 成功出款。</li>
-          <li><b>是否正常</b>：<span class="f">差额 = ⑤ 充提差 − 三方存提差</span>，|差额| ≤ ₱1 为正常，否则异常。</li>
+          <li><b>Free Spin 预计金额</b>：本时段发出的 Free Spin 道具按「次数 × 单次金额」估算的金额。它已计入 ② 活动彩金，但不产生账变、不进玩家余额，所以单独列出，并在差额里加回。</li>
+          <li><b>手动加钱 / 手动减钱</b>：本时段后台「加款」「减款」操作的金额合计（对应资金明细里的人工加减款账变，不走三方）。没有操作时显示 0.00。</li>
+          <li><b>掉单 / 结算延时金额</b>：跨时段（或跨天）造成平台与三方对不上的金额，带正负号。例如 23:59 提现，平台已扣款，三方到次日才结算：23:00–24:00 记 +金额，次日 00:00–01:00 记 −金额冲回，不会被误判为异常；三方已成功、平台未入账的「掉单」同样列入。<b>延时会在次时段自动冲回；掉单仍标异常</b>，待人工补单。</li>
+          <li><b>是否正常</b>：<span class="f">差额 = ⑤ 充提差 − 三方存提差 + Free Spin 预计金额 − 手动加钱 + 手动减钱 + 掉单 / 结算延时金额</span>，|差额| ≤ ₱1 为正常，否则异常。手动加减款已单独列出并从差额中扣除，不再被误判为异常；说明列会标注。</li>
         </ol>
         <p style="margin:6px 0 0"><b>每日</b>：同一套公式按自然日算，期初 = 当日 00:00 余额，期末 = 次日 00:00 余额，②③与三方都取当天合计；每天 00:18 出前一日。某天异常时，可切到「每小时」看是哪个小时。</p>
       </div>
@@ -113,17 +117,22 @@ const START=41*24+23; // 快照从 2026-11-11 23:00 开始有（11-11 只有 1/2
 const GAP={}; for(let h=43*24+17;h<44*24;h++)GAP[h]=1; // 11-13 17:00 后缺快照（17/24）
 const HF=[.6,.45,.35,.3,.3,.35,.45,.6,.75,.85,.9,.95,1,1,1,1.05,1.1,1.2,1.35,1.5,1.6,1.55,1.3,.9];
 function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const MANUAL={}; MANUAL[TODAY*24+10]={add:300000,label:'该时段有后台加款 ₱3,000.00（不走三方）'};
+const MANUAL={}; MANUAL[TODAY*24+10]={add:300000,sub:0,label:'含后台手动加钱 ₱3,000.00（不走三方，已计入差额公式）'};
+MANUAL[(TODAY-2)*24+15]={add:0,sub:80000,label:'含后台手动减钱 ₱800.00（不走三方，已计入差额公式）'};
+MANUAL[(TODAY-1)*24+9]={add:120000,sub:50000,label:'含后台手动加钱 ₱1,200.00、手动减钱 ₱500.00（已计入差额公式）'};
 const LOST={}; LOST[TODAY*24+3]={amt:50000,label:'三方存款比平台多 ₱500.00：疑似掉单（三方成功、平台未入账）'};
 LOST[(TODAY-1)*24+21]={amt:-120000,label:'三方出款比平台多 ₱1,200.00：疑似重复出款或出款未扣余额'};
+const DELAY={}; DELAY[(TODAY-1)*24+23]=200000; DELAY[(TODAY-1)*24+12]=50000; // 提现：平台已扣，三方本时段未结算，下一时段才结算
+const DLAB={}; for(const k in DELAY){const a=DELAY[k],t='₱'+(a/100).toLocaleString('en-US',{minimumFractionDigits:2});
+  DLAB[+k]='提现结算延时 '+t+'：平台已扣款，三方本时段尚未结算，下一时段冲回';DLAB[+k+1]='承接上一时段延时出款 '+t+'：三方本时段才结算（冲回）'}
 const H=[]; let bal=4375932600000; const r=mul(2026);
 for(let h=0;h<=TODAY*24+23;h++){
   const hr=h%24, dow=new Date(BASE+Math.floor(h/24)*864e5).getUTCDay(), w=(dow===0||dow===6)?1.15:1;
   const dep=Math.round(10800000*HF[hr]*w*(.8+.4*r())), wd=Math.round(dep*(.72+.22*r()));
   const bet=Math.round(dep*(5.5+1.5*r())), pay=Math.round(bet*(.94+.04*r())), bon=Math.round(dep*(.05+.03*r()));
-  const man=MANUAL[h]?MANUAL[h].add:0, lost=LOST[h]?LOST[h].amt:0;
-  const open=bal; bal=bal+dep-wd-bet+pay+bon+man;
-  H.push({h,open,close:bal,bon,ggr:pay-bet,tdep:dep+(lost>0?lost:0),twd:wd+(lost<0?-lost:0),ok:h>=START&&!GAP[h]});
+  const ge=hr>=8?Math.round(bon*.15/100)*100:0, fs=hr>=8?Math.round(bon*.2/100)*100:0, madd=MANUAL[h]?MANUAL[h].add:0, msub=MANUAL[h]?MANUAL[h].sub:0, lost=LOST[h]?LOST[h].amt:0;
+  const open=bal; bal=bal+dep-wd-bet+pay+bon-fs+madd-msub;
+  H.push({h,open,close:bal,bon,ge,fs,madd,msub,ggr:pay-bet,tdep:dep+(lost>0?lost:0),twd:wd+(lost<0?-lost:0)-(DELAY[h]||0)+(DELAY[h-1]||0),dl:lost+(DELAY[h]||0)-(DELAY[h-1]||0),flag:!!lost,ok:h>=START&&!GAP[h]});
 }
 const pad=n=>String(n).padStart(2,'0');
 const dayStr=d=>{const x=new Date(BASE+d*864e5);return x.getUTCFullYear()+'-'+pad(x.getUTCMonth()+1)+'-'+pad(x.getUTCDate())};
@@ -138,13 +147,13 @@ const wkStart=d=>d-((new Date(BASE+d*864e5).getUTCDay()+6)%7);
 const DQ={week:['本周',()=>[wkStart(YD),YD]],lweek:['上周',()=>[wkStart(YD)-7,wkStart(YD)-1]],month:['本月',()=>[31,YD]],lmonth:['上月',()=>[0,30]]};
 let tab='hourly', day=TODAY, onlyBad=false, dq='month', range=DQ.month[1]();
 const hl=h=>pad(h%24)+':00–'+(h%24===23?'24':pad(h%24+1))+':00';
-function judge(o){o.est=o.close-o.open-o.bon-o.ggr;o.tp=o.tdep-o.twd;o.diff=o.est-o.tp;o.bad=Math.abs(o.diff)>100;if(o.bad&&!o.why)o.why='未知原因，请核对账变与三方对账单';return o}
+function judge(o){o.est=o.close-o.open-o.bon-o.ggr;o.tp=o.tdep-o.twd;o.diff=o.est-o.tp+(o.fs||0)-(o.madd||0)+(o.msub||0)+(o.dl||0);o.bad=Math.abs(o.diff)>100||!!o.flag;if(o.bad&&!o.why)o.why='未知原因，请核对账变与三方对账单';return o}
 function hourRows(){
   const last=day===TODAY?NOWH-1:23, rows=[];
   for(let hr=last;hr>=0;hr--){const x=H[day*24+hr];
     if(!x.ok){rows.push({key:hl(hr),na:true,why:'该小时没有余额快照'});continue}
-    const lab=(MANUAL[x.h]||LOST[x.h]||{}).label;
-    rows.push(judge({key:hl(hr),open:x.open,close:x.close,bon:x.bon,ggr:x.ggr,tdep:x.tdep,twd:x.twd,why:lab||''}))}
+    const lab=(MANUAL[x.h]||LOST[x.h]||{}).label||DLAB[x.h];
+    rows.push(judge({key:hl(hr),open:x.open,close:x.close,bon:x.bon,ggr:x.ggr,tdep:x.tdep,twd:x.twd,ge:x.ge,fs:x.fs,madd:x.madd,msub:x.msub,dl:x.dl,flag:x.flag,why:lab||''}))}
   return rows;
 }
 function dayRows(){
@@ -153,8 +162,8 @@ function dayRows(){
     let n=0;for(let h=d*24;h<d*24+24;h++)if(H[h].ok)n++;
     if(n===0)continue; // 快照上线前的日期不出行
     if(n<24){rows.push({key:dayStr(d),wk:wk(d),na:true,close:H[d*24+23].ok?H[d*24+23].close:null,why:'数据不全：已有 '+n+'/24 小时'});continue}
-    const o={key:dayStr(d),wk:wk(d),open:H[d*24].open,close:H[d*24+23].close,bon:0,ggr:0,tdep:0,twd:0,why:''};const why=[];
-    for(let h=d*24;h<d*24+24;h++){const x=H[h];o.bon+=x.bon;o.ggr+=x.ggr;o.tdep+=x.tdep;o.twd+=x.twd;const l=(MANUAL[h]||LOST[h]);if(l)why.push(hl(h)+' '+l.label)}
+    const o={key:dayStr(d),wk:wk(d),open:H[d*24].open,close:H[d*24+23].close,bon:0,ggr:0,tdep:0,twd:0,ge:0,fs:0,madd:0,msub:0,dl:0,flag:false,why:''};const why=[];
+    for(let h=d*24;h<d*24+24;h++){const x=H[h];o.bon+=x.bon;o.ggr+=x.ggr;o.tdep+=x.tdep;o.twd+=x.twd;o.ge+=x.ge;o.fs+=x.fs;o.madd+=x.madd;o.msub+=x.msub;o.dl+=x.dl;if(x.flag)o.flag=true;const l=(MANUAL[h]||LOST[h]||(DLAB[h]?{label:DLAB[h]}:null));if(l)why.push(hl(h)+' '+l.label)}
     o.why=why.join('；');rows.push(judge(o));
   }
   return rows;
@@ -175,24 +184,24 @@ function render(){
     +'<span class="big ok">正常 '+ok+'</span><span class="big '+(nBad?'bad':'')+'">异常 '+nBad+'</span>'+(!H1?'<span class="mut">今天的数据明天 00:18 后出</span>':'');
   const view=onlyBad?rows.filter(x=>x.bad):rows;
   const lead=H1?'<th>时段</th>':'<th>日期</th><th>星期</th>';
-  const head='<tr>'+lead+(H1?'<th>① 整点余额</th>':'<th>① 当日0:00余额（开始）</th>')+'<th>② 活动彩金<small>'+(H1?'本小时':'当日')+'</small></th><th>③ GGR<small>派彩 − 投注</small></th>'
-    +(H1?'<th>④ 下一整点余额</th>':'<th>④ 次日0:00余额（结束）</th>')+'<th>⑤ 充提差<small>④ − ① − ② − ③</small></th><th>三方存款</th><th>三方出款</th><th>三方存提差</th><th>差额<small>⑤ − 三方</small></th><th>是否正常</th><th>说明</th></tr>';
-  const cells=x=>'<td class="num">'+m(x.open)+'</td><td class="num">'+m(x.bon)+'</td><td class="num">'+m(x.ggr)+'</td><td class="num">'+m(x.close)+'</td><td class="num hl">'+m(x.est)+'</td><td class="num">'+m(x.tdep)+'</td><td class="num">'+m(x.twd)+'</td><td class="num hl">'+m(x.tp)+'</td><td class="num '+(x.bad?'bad':'')+'"><b>'+pm(x.diff)+'</b></td>';
+  const head='<tr>'+lead+(H1?'<th>① 整点余额</th>':'<th>① 当日0:00余额（开始）</th>')+'<th>② 活动彩金<small>'+(H1?'本小时':'当日')+'</small></th><th class="mn">其中：砸金蛋彩金<small>已入账</small></th><th>③ GGR<small>派彩 − 投注</small></th>'
+    +(H1?'<th>④ 下一整点余额</th>':'<th>④ 次日0:00余额（结束）</th>')+'<th>⑤ 充提差<small>④ − ① − ② − ③</small></th><th>三方存款</th><th>三方出款</th><th>三方存提差</th><th class="mn">Free Spin 预计金额<small>已计入②，无账变</small></th><th class="mn">手动加钱<small>后台加款</small></th><th class="mn">手动减钱<small>后台减款</small></th><th class="mn">掉单 / 结算延时金额<small>跨时段未结算，次时段冲回</small></th><th>差额<small>⑤ − 三方 + FS − 加 + 减 + 延时</small></th><th>是否正常</th><th>说明</th></tr>';
+  const cells=x=>'<td class="num">'+m(x.open)+'</td><td class="num">'+m(x.bon)+'</td><td class="num">'+m(x.ge)+'</td><td class="num">'+m(x.ggr)+'</td><td class="num">'+m(x.close)+'</td><td class="num hl">'+m(x.est)+'</td><td class="num">'+m(x.tdep)+'</td><td class="num">'+m(x.twd)+'</td><td class="num hl">'+m(x.tp)+'</td><td class="num '+(x.fs?'fs':'mut')+'">'+m(x.fs)+'</td><td class="num '+(x.madd?'add':'mut')+'">'+m(x.madd)+'</td><td class="num '+(x.msub?'sub':'mut')+'">'+m(x.msub)+'</td><td class="num '+(x.dl?'fs':'mut')+'">'+(x.dl?pm(x.dl):m(0))+'</td><td class="num '+(x.bad?'bad':'')+'"><b>'+pm(x.diff)+'</b></td>';
   const dash='<td class="num">—</td>';
-  const ncol=H1?12:13;
+  const ncol=H1?17:18;
   let body='';
-  if(H1&&day===TODAY&&!onlyBad) body+='<tr class="wait"><td class="l num">'+hl(NOWH)+'</td><td class="num">'+m(H[TODAY*24+NOWH].open)+'</td><td colspan="10" style="text-align:center">统计中，'+pad(NOWH+1)+':08 出数</td></tr>';
+  if(H1&&day===TODAY&&!onlyBad) body+='<tr class="wait"><td class="l num">'+hl(NOWH)+'</td><td class="num">'+m(H[TODAY*24+NOWH].open)+'</td><td colspan="15" style="text-align:center">统计中，'+pad(NOWH+1)+':08 出数</td></tr>';
   body+=view.length?view.map(x=>{const lead=H1?'<td class="l num">'+x.key+'</td>':'<td class="l num">'+x.key+'</td><td class="l">'+x.wk+'</td>';
-    if(x.na)return '<tr class="nodata">'+lead+dash+dash+dash+(x.close!=null?'<td class="num">'+m(x.close)+'</td>':dash)+dash+dash+dash+dash+dash+'<td style="text-align:center"><span class="pill na">无数据</span></td><td class="why">'+x.why+'</td></tr>';
+    if(x.na)return '<tr class="nodata">'+lead+dash+dash+dash+dash+(x.close!=null?'<td class="num">'+m(x.close)+'</td>':dash)+dash+dash+dash+dash+dash+dash+dash+dash+dash+'<td style="text-align:center"><span class="pill na">无数据</span></td><td class="why">'+x.why+'</td></tr>';
     return '<tr class="'+(x.bad?'err':'')+'">'+lead+cells(x)+'<td style="text-align:center"><span class="pill '+(x.bad?'bad':'ok')+'">'+(x.bad?'异常':'正常')+'</span></td><td class="why">'+(x.why||'')+'</td></tr>'}).join('')
     :'<tr><td colspan="'+ncol+'" style="text-align:center;color:#909399;padding:20px">所选范围没有异常</td></tr>';
   if(!H1&&rows.length){
     const full=rows.filter(x=>!x.na);
-    const t={open:full.length?full[full.length-1].open:null,close:rows[0].close,bon:0,ggr:0,tdep:0,twd:0,est:0,tp:0,diff:0};
-    full.forEach(x=>{['bon','ggr','tdep','twd','est','tp','diff'].forEach(k=>t[k]+=x[k])});
+    const t={open:full.length?full[full.length-1].open:null,close:rows[0].close,bon:0,ggr:0,tdep:0,twd:0,est:0,tp:0,ge:0,fs:0,madd:0,msub:0,dl:0,diff:0};
+    full.forEach(x=>{['bon','ggr','tdep','twd','est','tp','ge','fs','madd','msub','dl','diff'].forEach(k=>t[k]+=x[k])});
     const mm=v=>v==null?'—':m(v);
-    body+='<tr class="tot"><td class="l">合计</td><td></td><td class="num">'+mm(t.open)+'</td><td class="num">'+m(t.bon)+'</td><td class="num">'+m(t.ggr)+'</td><td class="num">'+mm(t.close)+'</td><td class="num">'+m(t.est)+'</td><td class="num">'+m(t.tdep)+'</td><td class="num">'+m(t.twd)+'</td><td class="num">'+m(t.tp)+'</td><td class="num">'+pm(t.diff)+'</td><td></td><td></td></tr>'
-      +'<tr><td colspan="13" class="l" style="color:#909399">合计：①取最早一天、④取最新一天，其余列加总（数据不全的日期不计入）</td></tr>';
+    body+='<tr class="tot"><td class="l">合计</td><td></td><td class="num">'+mm(t.open)+'</td><td class="num">'+m(t.bon)+'</td><td class="num">'+m(t.ge)+'</td><td class="num">'+m(t.ggr)+'</td><td class="num">'+mm(t.close)+'</td><td class="num">'+m(t.est)+'</td><td class="num">'+m(t.tdep)+'</td><td class="num">'+m(t.twd)+'</td><td class="num">'+m(t.tp)+'</td><td class="num">'+m(t.fs)+'</td><td class="num">'+m(t.madd)+'</td><td class="num">'+m(t.msub)+'</td><td class="num">'+pm(t.dl)+'</td><td class="num">'+pm(t.diff)+'</td><td></td><td></td></tr>'
+      +'<tr><td colspan="18" class="l" style="color:#909399">合计：①取最早一天、④取最新一天，其余列加总（数据不全的日期不计入）</td></tr>';
   }
   $('tbl').innerHTML='<thead>'+head+'</thead><tbody>'+body+'</tbody>';
 }

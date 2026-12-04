@@ -155,6 +155,7 @@ tfoot td{font-weight:700;background:#f3f6f6!important;height:40px}
 tr.sub td{background:#f7faff!important;height:auto;padding:8px 12px}
 tr.sub table td,tr.sub table th{height:34px;font-size:12px;padding:4px}
 .tierlk{color:#1d4ed8;cursor:pointer;font-weight:600}
+.p2note{border:1px dashed #c9cfd6;background:#fafafa;color:#888;border-radius:4px;padding:6px 12px;font-size:12px}
 .pgrp{border:1px solid #d6e4ff;background:#f7faff;border-radius:6px;padding:16px 0 4px;margin:0 0 18px 120px;max-width:1000px;display:flex}
 .pgrp .flds{flex:1}
 .pgrp .fr>label{width:180px}
@@ -327,13 +328,8 @@ function openForm(id){
    <div class="fr"><label>活动总预算</label><div class="ctl"><input class="inp" id="f_budget" value="${a.budget}" oninput="tierSum()"><span class="note">${D} 各档梯度预算之和不得超过活动总预算</span></div></div>
    <div class="fr"><label>有效投注要求</label><div class="ctl"><input class="inp" value="${a.bet}"></div></div>
    <div class="tgrp"><div class="gt">梯度配置 ${D}<span class="note" style="font-weight:400;color:#888">一档 = 一份白名单 + 一个奖励；原「白名单登录送彩金」「奖金提现所需流水」「白名单${id?'校验':'导入'}」移入此处</span></div><div id="tierBox"></div></div>
-   <div class="pgrp"><div class="flds"><div class="gt">前台弹窗配置 ${D}</div>
-    <div class="fr"><label>弹窗图片</label><div class="ctl"><label class="btn solid" style="display:inline-flex;align-items:center;cursor:pointer">上传图片<input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="pvImg(this)"></label><span class="lk" onclick="_img='';pvUpd()">清除</span><span class="note">选填；jpg / png / webp，≤ 1MB，建议 600×260；不传用默认样式</span></div></div>
-    <div class="fr"><label>弹窗标题</label><div class="ctl"><input class="inp" style="width:300px" id="f_title" maxlength="40" value="${a.title||''}" placeholder="例：Welcome Back Bonus" oninput="pvUpd()"><span class="cnt0" id="c_title"></span></div></div>
-    <div class="fr" style="align-items:flex-start"><label style="padding-top:6px"><i>*</i>弹窗文案</label><div class="ctl"><textarea class="inp" id="f_msg" maxlength="200" placeholder="支持变量 {amount}（奖励金额）" oninput="pvUpd()">${a.msg||''}</textarea><span class="cnt0" id="c_msg"></span><span class="err" id="e_msg" style="width:auto"></span></div></div>
-    <div class="fr"><label>按钮文案</label><div class="ctl"><input class="inp" id="f_btn" maxlength="20" value="${a.btn||''}" placeholder="手动默认 Claim / 自动默认 OK" oninput="pvUpd()"><span class="cnt0" id="c_btn"></span></div></div>
-    <div class="fr"><label></label><div class="ctl note">全部梯度共用一套弹窗；{amount} 替换为各档奖励金额（两位小数）；前台语言 English；标题 / 按钮留空用默认</div></div>
-   </div><div class="pprev"><div class="note" style="margin-bottom:8px">实时预览（H5） · <select id="pvTier" onchange="pvUpd()" style="font-size:12px"></select></div><div class="pv"><div class="pop" id="pvPop"></div></div></div></div>
+   <div class="fr"><label>弹窗文案</label><div class="ctl"><input class="inp" style="width:420px" id="f_msg" value="${esc(a.msg||'')}"><span class="note">沿用现网，支持 {amount}，全部梯度共用，{amount} 带入各档金额</span><span class="err" id="e_msg" style="width:auto"></span></div></div>
+   <div class="fr"><label></label><div class="ctl"><div class="p2note">二期：前台弹窗配置（弹窗图片 / 标题 / 多行文案 / 按钮文案后台可配 + 实时预览）本期不做，见 PRD「分期」</div></div></div>
   </div>
   <button class="btn solid fsave" onclick="saveForm(${id||0})">保存</button>`;
   _fid=id||0; _tiers=(a.tiers||[{no:1,name:'',amt:'',flow:'',budget:'',list:0,claimed:0,used:0}]).map(t=>({...t})); renderTiers();
@@ -361,14 +357,15 @@ function renderTiers(){
 function tierSum(){const el=$('#tsum');if(!el)return;const total=+$('#f_budget').value||0,sum=_tiers.reduce((x,t)=>x+(+t.budget||0),0);
   el.innerHTML=`<span>梯度数 <b>${_tiers.length}</b></span><span>梯度预算合计 <b class="${sum>total?'bad':''}">₱${fmt(sum)}</b> / 活动总预算 ₱${fmt(total)}</span>${sum>total?'<span class="bad">梯度预算合计超过活动总预算，不能保存</span>':''}`}
 function impT(i){const n=[420,260,90,150,80][i%5];_tiers[i].list=n;renderTiers();toast(`档 ${i+1} 导入成功：有效 ${n} 行，BatchId 已生成`)}
-function popHTML(a,extra){
+const PHASE2=false; // 二期才启用弹窗图片 / 标题 / 按钮文案配置
+function popHTML(a,extra){ if(!PHASE2) a={...a,title:'',img:'',btn:''};
   const msg=(a.msg||'').split('{amount}').join(fmt(a.amt||0));
   const btn=a.btn||(a.claim==='auto'?'OK':'Claim');
   return `${a.img?`<div class="img" style="background-image:url('${a.img}')"></div>`:''}${extra||''}${a.title?`<div class="ttl">${esc(a.title)}</div>`:''}<div class="amt">₱${fmt(a.amt||0)}</div><div class="msg">${esc(msg)}</div><button class="cta">${esc(btn)}</button>`;
 }
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}
 function pvImg(inp){const f=inp.files[0];if(!f)return;if(f.size>1048576){toast('图片超过 1MB');return}const r=new FileReader();r.onload=()=>{_img=r.result;pvUpd()};r.readAsDataURL(f)}
-function pvUpd(){const el=$('#pvPop');if(!el)return;
+function pvUpd(){const el=$('#pvPop');if(!el||!$('#f_title'))return;
   const g=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value;
   const pi=Math.min(+(($('#pvTier')||{}).value||0),_tiers.length-1);const a={title:$('#f_title').value,msg:$('#f_msg').value,btn:$('#f_btn').value,img:_img,amt:+((_tiers[pi]||{}).amt)||0,claim:g('claim')};
   const sel=$('#pvTier');if(sel){const v=sel.value;sel.innerHTML=_tiers.map((t,i)=>`<option value="${i}">档 ${i+1}${t.name?' · '+t.name:''}</option>`).join('');sel.value=Math.min(+v||0,_tiers.length-1)}
@@ -382,7 +379,7 @@ function saveForm(id){
   if(tsum>tot){$('#e_tier').textContent='梯度预算合计超过活动总预算';return}
   if(!$('#f_msg').value.trim()){$('#e_msg').textContent='请输入弹窗文案';return}
   const g=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value;
-  const data={name,start:$('#f_start').value||'2026-12-01 00:00:00',end:$('#f_end').value||'2026-12-31 23:59:59',budget:+$('#f_budget').value||0,sort:+$('#f_sort').value||0,claim:g('claim')||'manual',kyc:g('kyc'),dep:g('dep'),pos:g('pos'),all:g('all'),msg:$('#f_msg').value,title:$('#f_title').value.trim(),btn:$('#f_btn').value.trim(),img:_img,tiers:_tiers.map((t,i)=>({...t,no:i+1,amt:+t.amt,flow:+t.flow,budget:+t.budget}))};
+  const data={name,start:$('#f_start').value||'2026-12-01 00:00:00',end:$('#f_end').value||'2026-12-31 23:59:59',budget:+$('#f_budget').value||0,sort:+$('#f_sort').value||0,claim:g('claim')||'manual',kyc:g('kyc'),dep:g('dep'),pos:g('pos'),all:g('all'),msg:$('#f_msg').value,tiers:_tiers.map((t,i)=>({...t,no:i+1,amt:+t.amt,flow:+t.flow,budget:+t.budget}))};
   const on=$('#f_on').classList.contains('on');
   let a=id?acts.find(x=>x.id===id):null;
   const fin=x=>{x.list=x.tiers.reduce((s,t)=>s+t.list,0)-(INTRA[x.id]||[]).reduce((s,o)=>s+o[2],0);x.used=x.tiers.reduce((s,t)=>s+t.used,0);x.claimed=x.tiers.reduce((s,t)=>s+t.claimed,0)};
@@ -472,7 +469,8 @@ $('#verBtn').onclick=()=>{dlg(`<div class="dh">原型 v2.0 · 方案 B 梯度模
  <li><b>梯度校验（新）</b>：金额 &gt; 0、梯度预算 ≥ 金额、每档必须导入名单、梯度预算合计 ≤ 活动总预算；至少 1 档；有领取记录的档不能删除。档间名单重叠只提示不拦截。</li>
  <li><b>领取（新）</b>：同一会员在多档名单里，每档各领一次、各弹一次；领取同时扣梯度预算和活动总预算；某档预算用完只停该档。</li>
  <li><b>列表 / 统计（新）</b>：列表加「梯度」列可展开各档；统计按活动 → 梯度汇总，新增「同活动多档领取人数」；明细加梯度列。</li>
- <li>保留方案 A：多活动同时开启、开启前重叠确认（加档间重叠）、弹出顺序、操作日志、前台弹窗配置（全梯度共用，{amount} 带入各档金额）。</li>
+ <li>保留方案 A：多活动同时开启、开启前重叠确认（加档间重叠）、弹出顺序、操作日志、现网单行「弹窗文案」（全梯度共用，{amount} 带入各档金额）。</li>
+ <li><b>二期（12-04 定）</b>：前台弹窗配置（弹窗图片 / 标题 / 多行文案 / 按钮文案 + 实时预览）移到二期，本期弹窗只用「弹窗文案」，标题、按钮按现网样式。</li>
 </ul><p><b>已定（12-03）</b>：多档每档可领；梯度单独配名单 + 金额、流水倍数、梯度预算。</p>
 <p><b>待确认</b>：方案 A / B 最终取哪套；最多 10 档是否够；梯度名称是否展示到前台；手动领取类关闭未领是否再弹；触发时机；埋点通道。</p>
 <p class="note">PRD：<a href="https://claude.ai/artifact/8k7YV34Z3wZWQa5bdZT7hk" target="_blank">方案 B · 梯度模式 PRD v2.0</a>。列表 1201–1242 取自 QA 后台截图，1243 / 1244 的梯度与统计为示例数据。</p></div>`);$('#dlg').style.width='680px'};

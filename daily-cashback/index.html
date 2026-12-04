@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>789bingo 次日返水与投注奖励活动（1.5%+2%）原型 v2.2</title>
+<title>789bingo 次日返水与投注奖励活动（1.5%+2%）原型 v2.4.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",Nunito,sans-serif;background:#EEF0F4;color:#1F2430}
@@ -54,7 +54,7 @@ button{font:inherit;cursor:pointer}
 .htabs>div{flex:0 0 56px;height:58px;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#4A5262;gap:3px}
 .htabs>div span{width:24px;height:24px;border-radius:8px;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:900}
 .htabs>div.on{background:linear-gradient(#34D399,#047857);color:#fff}
-.htiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.htiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
 .htiles>div{height:58px;border-radius:10px;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 8px;cursor:pointer;line-height:1.1}.htiles b{font-size:15px;font-weight:900}.htiles small{font-size:8.5px;font-weight:800}
 .hmarq{margin-top:10px;background:#fff;border-radius:16px;padding:7px 12px;font-size:11.5px;color:#4A5262;overflow:hidden;white-space:nowrap}.hmarq span{display:inline-block;animation:mq 14s linear infinite}@keyframes mq{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
 .hsec{font-weight:800;font-size:15px;margin:14px 0 8px;display:flex}.hsec a{margin-left:auto;font-size:12px;color:#6B7480;font-weight:600}
@@ -71,6 +71,10 @@ button{font:inherit;cursor:pointer}
 .catp-i{position:relative;width:58px;background:#FFF8E1;border:0;border-radius:8px;padding:3px 2px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center}
 .catp-i img,.catp-i i{width:40px;height:40px;border-radius:8px;object-fit:contain;display:block}
 .catp-i span{font-size:8.5px;font-weight:800;color:#fff;background:#C62828;border-radius:6px;padding:0 4px;margin-top:2px;white-space:nowrap}
+#p2b{pointer-events:none}#p2a .pvphone .scr{pointer-events:none}
+#p2v .catp-i span{padding:0 3px;width:54px;box-sizing:border-box;text-align:center}
+.afit{display:block;max-width:100%;min-width:0;overflow:hidden;white-space:nowrap}.htiles .afit{width:100%}.afit>bdi{display:inline-block;white-space:nowrap;transform-origin:center;vertical-align:top}
+.hg-tag .afit{max-width:58px}
 .catp-i.me{outline:2px solid #E8253A}.catp-i em{position:absolute;top:-4px;right:-4px;background:#E8253A;color:#fff;font-size:9px;font-style:normal;border-radius:8px;padding:0 4px}
 .catp-x{background:#C62828;color:#fff;border:0;border-radius:6px;font-size:9px;font-weight:800;padding:2px 6px;cursor:pointer}
 .widget{position:absolute;right:6px;bottom:150px;width:74px;text-align:center;cursor:pointer;z-index:3;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
@@ -297,8 +301,8 @@ td.ops{min-width:190px;max-width:220px}td.ops a.lk{display:inline-block;white-sp
 .clog-ft{margin-top:10px;font-size:12px;color:#6B7480}
 </style>
 
-<div class="top"><b>789bingo · 次日返水与投注奖励活动（1.5%+2%）原型</b><span class="ver">v2.2</span><span class="note" style="color:#aab">示例数据，非线上配置 · 时间均为 GMT+8</span>
-<div class="tabs"><button class="on" data-v="front">前台 H5 / APP</button><button data-v="admin">运营后台</button><button data-v="pig">小金猪（游戏内）</button><button data-v="log">更新日志</button></div></div>
+<div class="top"><b>789bingo · 次日返水与投注奖励活动（1.5%+2%）原型</b><span class="ver">v2.4.1</span><span class="note" style="color:#aab">示例数据，非线上配置 · 时间均为 GMT+8</span>
+<div class="tabs"><button class="on" data-v="front">前台 H5 / APP</button><button data-v="admin">运营后台</button><button data-v="pig">小金猪（游戏内）</button><button data-v="p2">二期需求</button><button data-v="log">更新日志</button></div></div>
 
 <div id="front">
   <div class="side">
@@ -311,7 +315,7 @@ td.ops{min-width:190px;max-width:220px}td.ops a.lk{display:inline-block;white-sp
     <h4>Bet Bonus 演示（今日投注）</h4>
     <div class="seg"><button onclick="bbAdd(500)">+₱500</button><button onclick="bbAdd(1000)">+₱1,000</button><button onclick="bbAdd(5000)">+₱5,000</button><button onclick="bbAdd(0)">清零</button></div>
     <div class="note" style="margin-bottom:6px">原型演示：后台改动即时反映到前台与右侧预览，刷新恢复默认。21 岁提示弹窗未模拟。业务规则以 PRD 为准。</div>
-    <div class="note">PRD：<a href="https://claude.ai/artifact/526VHHDfeci3Nkq8GicCcP" target="_blank">次日返水与投注奖励活动 PRD v2.2</a></div>
+    <div class="note">PRD：<a href="https://claude.ai/artifact/526VHHDfeci3Nkq8GicCcP" target="_blank">次日返水与投注奖励活动 PRD v2.4.1</a></div>
   </div>
   <div class="phone"><div class="scr" id="scr"></div></div>
 </div>
@@ -589,6 +593,16 @@ window.pgSync=()=>{pig.hidden=!(st.on&&S.assets.piggy.on);if(pig.hidden)closeShe
 seg('pg_segOn',v=>{st.on=v==='1';pgSync()});
 
 })();</script></div>
+<div id="p2v" style="display:none;padding:20px 24px">
+  <div style="max-width:1280px;margin:0 auto">
+    <div class="sec"><div class="sec-h"><span class="no">1</span>Selected Games 角标配置<span class="sec-r note">后台「活动配置 › ③ Selected Games」· 右侧为前台游戏页</span></div><div id="p2a"></div></div>
+    <div class="sec"><div class="sec-h"><span class="no">2</span>活动别名角标字号自适应<span class="sec-r note">前台首页：快捷入口、Hot Games 角标、小猫挂件入口</span></div>
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+        <div style="width:260px;font-size:13px"><div class="note" style="margin-bottom:6px">演示用：切换活动别名</div><div class="ptabs2" id="segAlias" style="flex-direction:column;align-items:stretch"><button class="on" onclick="demoAlias(this,'1.5%+2%')">1.5%+2%</button><button onclick="demoAlias(this,'1.5%CASHBACK')">1.5%CASHBACK</button><button onclick="demoAlias(this,'WWWWWWWWWWWW')">WWWWWWWWWWWW（12 个宽字符）</button></div></div>
+        <div class="pvphone" style="height:700px;width:360px"><div class="scr" id="p2b"></div></div>
+      </div></div>
+  </div>
+</div>
 <div id="clog"><div class="clog"><div class="clog-top"><b>更新日志</b><span>按时间倒序，点击展开 / 收起</span></div><div id="clogList"></div></div></div>
 
 <script>
@@ -624,7 +638,7 @@ function defaults(){return{
   assets:{piggy:{on:true},pop:{on:true,freq:'daily',img:'assets/popup.webp'},rw:{img:'assets/model.webp',ribbon:'Congratulations !',title:'DAILY CASHBACK BONUS!'},rb:{img:'assets/model.webp',ribbon:'Congratulations !',title:'DAILY BET BONUS!'},wid:{on:true,label:'1.5%+2%',img:'assets/gift.webp'},banner:{img:'assets/banner.webp'}},
   rulesHtml:'<p><strong style="color:#7B2CF0">Get cashback on your daily bets — every day.</strong> Play your favourite Slot, Casino, Arcade, Poker, Fishing and Bingo games and receive part of your valid bets back the next day.</p><ul><li>Cashback is calculated on your valid bets for each category from 00:00 to 23:59:59 (PHT).</li><li><b>Standard players</b>: the tier you reach in a category applies to that whole day\'s bets in that category.</li><li>Selected Games use their own rate instead of the Category rate.</li></ul>', logs:[{t:'11-17 10:12',op:'ops_kim',m:'活动配置',a:'修改返水等级',d:'T4 Slot 0.55% → 0.6%'}],
   budget:{cap:2000000,used:1512880.36,adds:[]},
-  featured:[{name:'Hot Slots',cat:'slot',rate:1.5,games:['Super Ace','Fortune Gems','Money Coming','Boxing King'],w:[1,5,10,10]}],
+  featured:[{name:'Hot Slots',cat:'slot',rate:1.5,tagText:'',tagC1:'#FF2D55',tagC2:'#FF7A1A',gc:{},games:['Super Ace','Fortune Gems','Money Coming','Boxing King'],w:[1,5,10,10]}],
   cfg:{minBet:0,cap:Infinity,expireH:null,turnover:1,settle:'03:00',pay:'10:00',claim:'auto',kyc:'无需 KYC',budget:2000000,on:true},
   bets:{std:{slot:12850,casino:3200,arcade:980,poker:0,fishing:2400,bingo:650,feat0:4200,feat1:1800},
         vip:{slot:186000,casino:52000,arcade:6400,poker:12000,fishing:8800,bingo:3100,feat0:42000,feat1:16000},
@@ -675,6 +689,10 @@ function calc(u){
 const avail=u=>r2(S.history[u].filter(h=>h.s==='a').reduce((a,h)=>a+h.amt,0));
 function icon(c){return c.img?`<div class="ic" style="background:#fff url('${c.img}') center/cover"></div>`:`<div class="ic" style="background:${c.c}">${c.n[0]}</div>`}
 function goLink(u){flash('跳转：'+u+'（原型）')}
+function fitAlias(){document.querySelectorAll('#p2v .afit').forEach(o=>{const i=o.firstElementChild;if(!i)return;i.style.transform='';i.style.margin='';i.style.width='';i.style.overflow='';i.style.textOverflow='';const W=o.clientWidth,w=i.scrollWidth;if(!W||!w)return;const fs=parseFloat(getComputedStyle(i).fontSize)||11;const min=6/fs;let s=Math.min(1,W/w),ww=w;if(s<min){s=min;ww=W/s;i.style.width=ww+'px';i.style.overflow='hidden';i.style.textOverflow='ellipsis'}if(s<1){i.style.transform='scale('+s+')';const d=ww*(1-s)/2;i.style.margin='0 '+(-d)+'px'}})}
+let fitQ=0;new MutationObserver(m=>{if(m.some(x=>x.type==='childList')){cancelAnimationFrame(fitQ);fitQ=requestAnimationFrame(fitAlias)}}).observe(document.documentElement,{childList:true,subtree:true});
+function demoAlias(b,v){S.assets.wid.label=v;document.querySelectorAll('#segAlias button').forEach(x=>x.classList.toggle('on',x===b));render();p2render()}
+function p2render(){const v=document.getElementById('p2v');if(!v||v.style.display!=='block')return;P2=true;try{if(S.sel.on===false)S.sel.on=true;document.getElementById('p2a').innerHTML=cSelected();const co=catOpen,pp=popup;catOpen=true;popup=null;document.getElementById('p2b').innerHTML=home();catOpen=co;popup=pp}finally{P2=false}}
 function render(){
   const el=document.getElementById('scr'); let h='';
   if(view==='home') h=home(); else if(view==='act') h=act(); else if(view==='hist') h=hist(); else if(view==='feat') h=featPage(); else if(view==='rules') h=rules(); else if(view==='detail') h=detail();
@@ -691,10 +709,10 @@ function home(){
   <div class="body hbody">
   <div class="hban"><div class="hban-track" style="transform:translateX(-${hb*100}%)"><img src="${A().banner.img}" alt="Daily Cashback" onclick="go('act')"><div class="hban-ph" style="background:linear-gradient(120deg,#0F766E,#34D399)">SMASH THE GOLDEN EGG<small>（现网其他 Banner 示意）</small></div><div class="hban-ph" style="background:linear-gradient(120deg,#1E3A8A,#60A5FA)">DEPOSIT &amp; SPIN<small>（现网其他 Banner 示意）</small></div></div></div><div class="hdots">${[0,1,2].map((x,i)=>`<i class="${i===hb?'on':''}" onclick="hb=${i};render()"></i>`).join('')}</div>
   <div class="htabs">${[['Hot','#F97316'],...ACATS().map(c=>[c.n,c.c])].map((t,i)=>`<div class="${i===0?'on':''}"><span style="background:${t[1]}">${t[0][0]}</span>${t[0]}</div>`).join('')}</div>
-  <div class="htiles">${tiles.map(t=>`<div style="background:linear-gradient(135deg,${t[2]},${t[3]})" ${t[4]?`onclick="${t[4]}"`:''}><b>${t[0]}</b><small>${t[1]}</small></div>`).join('')}</div>
+  <div class="htiles">${tiles.map(t=>`<div style="background:linear-gradient(135deg,${t[2]},${t[3]})" ${t[4]?`onclick="${t[4]}"`:''}>${P2?`<b class="afit"><bdi>${t[0]}</bdi></b>`:`<b>${t[0]}</b>`}<small>${t[1]}</small></div>`).join('')}</div>
   <div class="hmarq"><span>Welcome to 789bingo.com! Daily Cashback up to 1.5% on Slots — claim it every day.</span></div>
   <div class="hsec">Recent Games</div><div class="hrecent">${games.map(g=>`<div style="background:linear-gradient(135deg,${g[2]},${g[3]})">${g[0].split(' ').map(x=>x[0]).join('')}</div>`).join('')}</div>
-  <div class="hsec">Hot Games<a>More ›</a></div><div class="hgames">${games.map(g=>`<div><div class="hg-img" style="background:linear-gradient(135deg,${g[2]},${g[3]})"><span class="hg-tag">${A().wid.label}<br>Cashback</span>${g[0]}</div><p>${g[0]}</p></div>`).join('')}</div>
+  <div class="hsec">Hot Games<a>More ›</a></div><div class="hgames">${games.map(g=>`<div><div class="hg-img" style="background:linear-gradient(135deg,${g[2]},${g[3]})"><span class="hg-tag">${P2?`<b class="afit"><bdi>${A().wid.label}</bdi></b>`:A().wid.label+'<br>'}Cashback</span>${g[0]}</div><p>${g[0]}</p></div>`).join('')}</div>
   </div>
   <div class="hnav"><div class="on"><i></i>Home</div><div><i></i>Chat</div><div class="promo"><i></i>Promo</div><div><i></i>Wallet</div><div><i></i>Account</div></div>
   ${popup?'':catWidget()}`;
@@ -703,7 +721,7 @@ let hb=0, catOpen=false;
 function catWidget(){
   if(!catOpen) return `<button class="catw" onclick="catOpen=true;render()" aria-label="打开活动挂件（现网小猫挂件）"><span class="cat-face">🐱</span><span class="cat-hat"></span></button>`;
   const items=[...(S.cfg.on?[{img:A().wid.img,t:A().wid.label,on:"catOpen=false;go('act')",me:1}]:[]),{ph:'linear-gradient(135deg,#F59E0B,#EF4444)',t:'Invite Now'},{ph:'linear-gradient(135deg,#EC4899,#F97316)',t:'Lucky Spin',dot:1},{ph:'linear-gradient(135deg,#8B5CF6,#06B6D4)',t:'42D 13:45:17'}];
-  return `<div class="catp"><div class="catp-h">JOIN NOW</div>${items.map(i=>`<button class="catp-i ${i.me?'me':''}" ${i.on?`onclick="${i.on}"`:''}>${i.img?`<img src="${i.img}" alt="">`:`<i style="background:${i.ph}"></i>`}${i.dot?'<em>1</em>':''}<span>${i.t}</span></button>`).join('')}<button class="catp-x" onclick="catOpen=false;render()">Hide ⌃</button></div>`}
+  return `<div class="catp"><div class="catp-h">JOIN NOW</div>${items.map(i=>`<button class="catp-i ${i.me?'me':''}" ${i.on?`onclick="${i.on}"`:''}>${i.img?`<img src="${i.img}" alt="">`:`<i style="background:${i.ph}"></i>`}${i.dot?'<em>1</em>':''}<span>${i.me&&P2?`<b class="afit"><bdi>${i.t}</bdi></b>`:i.t}</span></button>`).join('')}<button class="catp-x" onclick="catOpen=false;render()">Hide ⌃</button></div>`}
 function maxRate(){let m=0;S.tiers.forEach(t=>CATS.forEach(c=>m=Math.max(m,t.r[c.k])));CATS.forEach(c=>m=Math.max(m,S.vip[c.k]));S.featured.forEach(f=>m=Math.max(m,f.rate));return m}
 function act(){
   const c=calc(user), a=avail(user), isNew=user==='new';
@@ -777,7 +795,7 @@ function featPage(){
   const hs=t=>[...t].reduce((a,c)=>a+c.charCodeAt(0),0);
   return `<div class="fp-bar"><button class="fp-back" onclick="go('act')">‹</button><div class="fp-t">${f.name} ${f.rate}% RETURN</div></div><div class="body fp">
   <div class="fp-cnt">${order.length} games available to play</div>
-  <div class="fp-grid">${order.map(o=>{const p=pal[hs(o.g)%pal.length];return `<div class="fp-g"><div class="fp-img" style="background:linear-gradient(150deg,${p[0]},${p[1]})"><span class="fp-tag">${f.rate}% Cashback</span><b>${o.g}</b></div><p>${o.g}</p><button onclick="toast='Opening ${o.g.replace(/'/g,"\\'")}…';render();setTimeout(()=>{toast='';render()},1500)">Play</button></div>`}).join('')||'<div class="note" style="grid-column:1/-1;text-align:center">No games yet</div>'}</div></div>`;
+  <div class="fp-grid">${order.map(o=>{const p=pal[hs(o.g)%pal.length];return `<div class="fp-g"><div class="fp-img" style="background:linear-gradient(150deg,${p[0]},${p[1]})">${P2?`<span class="fp-tag" style="background:linear-gradient(90deg,${tagCol(f,o.g)[0]},${tagCol(f,o.g)[1]})">${f.tagText||f.rate+'% Cashback'}</span>`:`<span class="fp-tag">${f.rate}% Cashback</span>`}<b>${o.g}</b></div><p>${o.g}</p><button onclick="toast='Opening ${o.g.replace(/'/g,"\\'")}…';render();setTimeout(()=>{toast='';render()},1500)">Play</button></div>`}).join('')||'<div class="note" style="grid-column:1/-1;text-align:center">No games yet</div>'}</div></div>`;
 }
 function rules(){
   const bbR=M().bb?`<div class="card"><div style="font-weight:800;font-size:13px;margin-bottom:4px;color:#0E7C6B">Daily Bet Bonus rules</div><ol style="margin-top:0"><li>Your valid bets on eligible games from 00:00 to 23:59 each day are added up. Bets on other games don't count.</li><li>Reach a tier to get its reward: ${S.bb.tiers.map(t=>'≥ '+pesoI(t[0])+' → '+pesoI(t[1])).join(', ')}.</li><li>You only get the reward of the highest tier you reach (not added up).</li><li>One reward per day.</li>${S.bb.kyc==='需要 KYC'?'<li>Only KYC-verified players are eligible.</li>':''}<li>Rewards are calculated at ${S.bb.settleAt} (PHT) and sent to your balance starting from ${S.bb.autoAt} the next day.</li><li>Rewards need 1x wagering before withdrawal.</li></ol></div>`:'';
@@ -854,7 +872,7 @@ function tg(on,onClick,a,b){return `<span class="tg"><button class="${on?'on':''
 function arender(){const a=curAct();
   document.getElementById('ptabs').innerHTML=pg==='list'?'':`<div class="subhd"><a class="lk" onclick="${pg==='config'&&cfgMode!=='view'?'cfgCancel()':"goPg('list')"}">‹ 活动列表</a><span>/</span>${pg==='config'&&cfgMode==='new'?'<b>新建活动</b>':`${a.id} ${a.name}<span>/</span><b>${PGS[pg][0]}${pg==='config'&&cfgMode==='view'?'（只读）':''}</b>`}${pg==='config'?'<span class="pv-note">前台当前预览 →</span>':''}</div>`;
   document.getElementById('apage').innerHTML=PGS[pg][1]();
-  pvPaint();
+  pvPaint();p2render();
   const bar=document.getElementById('pubbar'); if(bar) bar.className='pubbar'+(pubDirty?' dirty':'');
   {const al=[M().cb&&S.budget.used/S.budget.cap>=0.7?'Cashback':'',M().bb&&S.bb.used/S.bb.budget>=0.7?'Bet Bonus':''].filter(Boolean);document.getElementById('alarm').textContent='预算告警 '+al.length+(al.length?'（'+al.join(' · ')+'）':'');}
 }
@@ -971,6 +989,19 @@ function delCat(i){if(!confirm(`删除分类「${CATS[i].n}」？其 ${CATS[i].g
 function mvCat(i,d){const t=CATS[i];CATS[i]=CATS[i+d];CATS[i+d]=t;selCat=i+d;mark();arender()}
 function addGame(g){CATS.forEach(c=>c.games=c.games.filter(x=>x!==g));CATS[selCat].games.push(g);S.featured.forEach(f=>{if(f.cat!==CATS[selCat].k){const j=f.games.indexOf(g);if(j>=0){f.games.splice(j,1);f.w.splice(j,1)}}});mark();arender()}
 function rmGame(g){CATS[selCat].games=CATS[selCat].games.filter(x=>x!==g);S.featured.forEach(f=>{const j=f.games.indexOf(g);if(j>=0){f.games.splice(j,1);f.w.splice(j,1)}});mark();arender()}
+const TAGPAL=['#FF2D55','#FF7A1A','#F5B800','#17B794','#0E7C6B','#2A6FDB','#7B2CF0','#D21740','#1F2430'];
+function setTagC(k,c){S.featured[selG][k]=c;mark();arender()}
+const tagCol=(f,g)=>{const o=(f.gc||{})[g];return o?o:[f.tagC1||'#FF2D55',f.tagC2||'#FF7A1A']};
+let gcEd=null;
+function openGc(g){const f=S.featured[selG];gcEd={g,c:tagCol(f,g).slice()};drawGc()}
+function drawGc(){const f=S.featured[selG],e=gcEd;const row=(i)=>`<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span style="width:36px;color:#4A5262">${i?'结束':'起始'}</span>${TAGPAL.map(c=>`<span title="${c}" onclick="gcEd.c[${i}]='${c}';drawGc()" style="width:20px;height:20px;border-radius:4px;background:${c};cursor:pointer;box-sizing:border-box;border:2px solid ${e.c[i].toUpperCase()===c?'#1F2430':'transparent'}"></span>`).join('')}<input type="color" value="${e.c[i]}" onchange="gcEd.c[${i}]=this.value.toUpperCase();drawGc()" style="width:28px;height:22px;padding:0;border:1px solid #CBD1DA;border-radius:4px;background:none"></div>`;
+  document.getElementById('modal').innerHTML=`<div class="mbg"><div class="mbox" style="width:440px"><div style="display:flex;align-items:center"><h3 style="margin:0">角标颜色 · ${e.g}</h3><span style="margin-left:auto;cursor:pointer;font-size:18px;color:#9AA1AD" onclick="gcEd=null;document.getElementById('modal').innerHTML=''">×</span></div><div style="margin:14px 0 4px">${row(0)}${row(1)}<div style="display:flex;align-items:center;gap:6px"><span style="width:36px;color:#4A5262">预览</span><span style="display:inline-block;min-width:96px;text-align:center;background:linear-gradient(90deg,${e.c[0]},${e.c[1]});color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:4px">${f.tagText||f.rate+'% Cashback'}</span></div></div><div class="foot" style="justify-content:flex-end;margin-top:14px"><button class="ab" style="margin-right:auto" onclick="saveGc(true)">恢复默认</button><button class="ab" onclick="gcEd=null;document.getElementById('modal').innerHTML=''">取消</button><button class="ab p" onclick="saveGc(false)">确定</button></div></div></div>`}
+function saveGc(reset){const f=S.featured[selG];f.gc=f.gc||{};if(reset)delete f.gc[gcEd.g];else f.gc[gcEd.g]=gcEd.c.slice();log('活动配置','Selected Games 角标颜色',gcEd.g+(reset?' 恢复默认':' '+gcEd.c.join(' → ')));gcEd=null;document.getElementById('modal').innerHTML='';mark();arender()}
+let P2=false;
+function p2SelRows(f){return `  <label>角标显示内容</label><div><input value="${(f.tagText||'').replace(/"/g,'&quot;')}" maxlength="17" placeholder="${f.rate}% Cashback" style="width:200px" onchange="S.featured[${selG}].tagText=this.value.trim();mark();arender()"><span class="h">≤ 17 字符</span></div>
+  <label>默认角标颜色</label><div style="display:flex;flex-direction:column;gap:6px">${['tagC1','tagC2'].map((k,i)=>`<div style="display:flex;align-items:center;gap:6px"><span style="width:36px;color:#4A5262">${i?'结束':'起始'}</span>${TAGPAL.map(c=>`<span title="${c}" onclick="setTagC('${k}','${c}')" style="width:20px;height:20px;border-radius:4px;background:${c};cursor:pointer;box-sizing:border-box;border:2px solid ${(f[k]||'').toUpperCase()===c?'#1F2430':'transparent'}"></span>`).join('')}<input type="color" value="${f[k]}" onchange="setTagC('${k}',this.value.toUpperCase())" style="width:28px;height:22px;padding:0;border:1px solid #CBD1DA;border-radius:4px;background:none"></div>`).join('')}<div style="display:flex;align-items:center;gap:8px"><span style="width:36px;color:#4A5262">预览</span><span style="display:inline-block;min-width:96px;text-align:center;background:linear-gradient(90deg,${f.tagC1},${f.tagC2});color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:4px">${f.tagText||f.rate+'% Cashback'}</span></div></div>`}
+function p2SelTable(f){return `<table class="at" style="max-width:560px"><tr><th>排序</th><th>游戏</th><th>角标颜色</th><th>操作</th></tr>${(()=>{const o=selOrder(f);return o.map((x,k)=>{const c=tagCol(f,x.g),own=!!(f.gc||{})[x.g];return `<tr><td>${k+1}</td><td>${x.g}</td><td style="white-space:nowrap"><span style="display:inline-block;min-width:90px;text-align:center;background:linear-gradient(90deg,${c[0]},${c[1]});color:#fff;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:4px;vertical-align:middle">${f.tagText||f.rate+'% Cashback'}</span> <span class="note">${own?'自定义':'默认'}</span></td><td style="white-space:nowrap"><button class="ab" onclick="openGc('${x.g.replace(/'/g,"\\'")}')">设置颜色</button>${k>0?`<button class="ab" onclick="mvSel(${k},-1)">↑</button>`:''}</td></tr>`}).join('')})()||'<tr><td colspan="4" class="note">未选游戏</td></tr>'}</table></div>`}
+function p1SelTable(f){return `<table class="at" style="max-width:420px"><tr><th>排序</th><th>游戏</th><th>操作</th></tr>${(()=>{const o=selOrder(f);return o.map((x,k)=>`<tr><td>${k+1}</td><td>${x.g}</td><td>${k>0?`<button class="ab" onclick="mvSel(${k},-1)">↑</button>`:''}</td></tr>`).join('')})()||'<tr><td colspan="3" class="note">未选游戏</td></tr>'}</table></div>`}
 function cSelected(){
   if(!S.sel.on) return `<div class="tip warn">Selected Games 已关闭：前台活动页不展示 Selected Games 区块，比例表不展示精选行；组内游戏按其所属 Category 的档位比例计算。组配置保留，重新开启后恢复。</div>`;
   if(selG>=S.featured.length) selG=0;
@@ -985,8 +1016,9 @@ function cSelected(){
   <label><i>*</i> 组名</label><div><input value="${f.name}" maxlength="20" onchange="S.featured[${selG}].name=this.value;mark();arender()"><span class="h">≤ 20 字，不重名，前台直接显示</span></div>
   <label>类型</label><div><b>${cat.n}</b> <span class="chip n">固定</span><span class="h">Selected Games 只支持 Slot 类型，不可切换</span></div>
   <label><i>*</i> 比例</label><div><input class="rin ${rateCls(f.rate)} ${low?'bad':''}" value="${f.rate}" onchange="S.featured[${selG}].rate=+this.value;mark();arender()"> %<span class="h">须高于「${cat.n}」普通玩家最高档 ${maxStd}%${low?'（当前不满足，不可发布）':''}</span></div>
+${P2?p2SelRows(f):''}
   <label><i>*</i> 游戏</label><div><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span class="note">已选 ${f.games.length} 款（选入的游戏自动从 Category 的 Slot 中剔除）</span><button class="ab p" onclick="openGamePick('sel')">选择厂商与游戏</button></div>${(()=>{const vend={};f.games.forEach(g=>{const v=(LIB.find(x=>x[0]===g)||[])[1]||'—';(vend[v]=vend[v]||[]).push(g)});return f.games.length?Object.keys(vend).map(v=>`<div class="gsel"><div class="gsel-v">${v} <span>${vend[v].length}</span></div><div class="gsel-l">${vend[v].map(g=>`<span class="gchip">${g}<b title="移出" onclick="togSelGame('${g.replace(/'/g,"\\'")}',false)">×</b></span>`).join('')}</div></div>`).join(''):'<div class="tip warn">还没有选择游戏</div>'})()}</div>
-  <label style="align-self:start;padding-top:8px">排序</label><div style="display:flex;gap:16px;align-items:flex-start"><div style="flex:1;min-width:0"><table class="at" style="max-width:420px"><tr><th>排序</th><th>游戏</th><th>操作</th></tr>${(()=>{const o=selOrder(f);return o.map((x,k)=>`<tr><td>${k+1}</td><td>${x.g}</td><td>${k>0?`<button class="ab" onclick="mvSel(${k},-1)">↑</button>`:''}</td></tr>`).join('')})()||'<tr><td colspan="3" class="note">未选游戏</td></tr>'}</table><div class="note" style="margin-top:6px">与 Category 配置一致，点 ↑ 调整顺序；前台游戏页按此顺序显示，改完右侧预览即时更新。</div></div>
+  <label style="align-self:start;padding-top:8px">排序</label><div style="display:flex;gap:16px;align-items:flex-start"><div style="flex:1;min-width:0">${P2?p2SelTable(f):p1SelTable(f)}
   <div style="width:300px;flex-shrink:0"><div class="note" style="margin-bottom:4px">前台游戏页预览（Selected Games › 点卡片进入）</div><div class="pvphone" style="height:520px"><div class="scr">${(()=>{const k=[view,featIdx];featIdx=selG;const h=featPage();[view,featIdx]=k;return h})()}</div></div></div></div>
   <label>有效期</label><div class="note">同活动时间</div>
 </div>`;
@@ -1131,8 +1163,14 @@ function aRecords(){
 }
 
 
-document.querySelectorAll('.top .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.top .tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById('front').style.display=b.dataset.v==='front'?'flex':'none';document.getElementById('admin').style.display=b.dataset.v==='admin'?'block':'none';document.getElementById('clog').style.display=b.dataset.v==='log'?'block':'none';document.getElementById('pigv').style.display=b.dataset.v==='pig'?'block':'none';if(b.dataset.v==='pig'&&window.pgSync)pgSync();if(b.dataset.v==='front')render();else if(b.dataset.v==='admin')arender()});
+document.querySelectorAll('.top .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.top .tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById('front').style.display=b.dataset.v==='front'?'flex':'none';document.getElementById('admin').style.display=b.dataset.v==='admin'?'block':'none';document.getElementById('clog').style.display=b.dataset.v==='log'?'block':'none';document.getElementById('p2v').style.display=b.dataset.v==='p2'?'block':'none';if(b.dataset.v==='p2')p2render();document.getElementById('pigv').style.display=b.dataset.v==='pig'?'block':'none';if(b.dataset.v==='pig'&&window.pgSync)pgSync();if(b.dataset.v==='front')render();else if(b.dataset.v==='admin')arender()});
 const CLOG=[
+  {v:'v2.4.1',d:'2026-12-04',sum:'二期需求移到「二期需求」页签',
+   sec:[['说明修正',['修改原型结构：二期需求（Selected Games 角标配置、活动别名角标字号自适应）移到顶部「二期需求」页签，前台 / 后台页签只保留一期内容。']]]},
+  {v:'v2.4',d:'2026-12-04',sum:'活动别名角标字号自适应',
+   sec:[['用户侧',['新增活动别名角标字号自适应（小猫挂件入口、首页快捷入口、Hot Games 角标）：放不下时自动缩小，最小 6px，仍放不下显示省略号；H5 与 APP 一致。']]]},
+  {v:'v2.3',d:'2026-12-04',sum:'Selected Games 角标可配置显示内容与颜色',
+   sec:[['后台',['新增「③ Selected Games › 角标显示内容」：选填，≤ 17 字符，不填时显示「比例% Cashback」。','新增「③ Selected Games › 默认角标颜色」：起始色、结束色可选，渐变显示。','新增排序表「角标颜色」列：可按游戏单独设置角标颜色，未设置的使用默认角标颜色。']]]},
   {v:'v2.2',d:'2026-11-28',sum:'游戏选择弹窗新增搜索',
    sec:[['后台',['新增游戏选择弹窗的搜索功能（Category、Selected Games、Bet Bonus 参与活动游戏）。']]]},
   {v:'v2.1',d:'2026-11-26',sum:'新增小金猪功能（游戏内）',

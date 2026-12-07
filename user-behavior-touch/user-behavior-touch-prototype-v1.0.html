@@ -477,8 +477,8 @@ var rules=[
 var stasks=[],ptasks=[];
 function normRule(r){
   r.smsTask=r.smsTask||'';r.pushTask=r.pushTask||'';
-  if(r.sms){var id='S'+(stasks.length+1);stasks.push({id:id,name:r.name+' · 短信',text:r.sms,api:'auto',on:true});r.smsTask=id}
-  if(r.push&&r.push.t){var pid='P'+(ptasks.length+1);ptasks.push({id:pid,name:r.name+' · Push',title:r.push.t,text:r.push.b,link:'act',api:'EL',on:true});r.pushTask=pid}
+  if(r.sms){var id='S'+(stasks.length+1);stasks.push({id:id,name:r.name,rid:r.id,text:r.sms,api:'auto',on:true});r.smsTask=id}
+  if(r.push&&r.push.t){var pid='P'+(ptasks.length+1);ptasks.push({id:pid,name:r.name,rid:r.id,title:r.push.t,text:r.push.b,link:'act',api:'EL',on:true});r.pushTask=pid}
   delete r.sms;delete r.push;return r;
 }
 rules.forEach(normRule);
@@ -731,7 +731,7 @@ function bindAdmin(){
     [].forEach.call(q('[data-te]'),function(b){b.onclick=function(){openTask(kd,+b.dataset.te,false)}});
     [].forEach.call(q('[data-tc]'),function(b){b.onclick=function(){
       var list=kd==='sms'?stasks:ptasks,o=list[+b.dataset.tc],c=JSON.parse(JSON.stringify(o));
-      c.id=(kd==='sms'?'S':'P')+(list.length+1);c.name+='（副本）';c.on=false;list.push(c);log('复制'+(kd==='sms'?'短信':'Push')+'任务',o.id+' → '+c.id);renderAdmin();toast('已复制，默认停用');
+      c.id=(kd==='sms'?'S':'P')+(list.length+1);c.on=false;list.push(c);log('复制'+(kd==='sms'?'短信':'Push')+'任务',o.id+' → '+c.id);renderAdmin();toast('已复制，默认停用');
     }});
     [].forEach.call(q('[data-tsw]'),function(b){b.onclick=function(){
       var list=kd==='sms'?stasks:ptasks,t=list[+b.dataset.tsw];
@@ -796,7 +796,7 @@ function openTask(kind,i,isNew){
   var opt=function(arr,v){return arr.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+o[1]+'</option>'}).join('')};
   var sopt=function(arr,v){return arr.map(function(o){return '<option value="'+o+'"'+(o===v?' selected':'')+'>'+o+'</option>'}).join('')};var c0=d.cfg;
   dr.innerHTML='<header><b>'+(isNew?'新增'+nm+'任务':'编辑'+nm+'任务 '+d.id)+'</b><button type="button" id="dX" aria-label="关闭">×</button></header><div class="dmain"><div class="dbody">'
-   +'<fieldset><legend>① 任务名称</legend><div class="f"><span class="req">任务名称</span><div><input type="text" id="tName" value="'+esc(d.name)+'" maxlength="40"><small>编号 '+d.id+'，规则里按名称选择。</small></div></div></fieldset>'
+   +'<fieldset><legend>① 任务名称</legend><div class="f"><span class="req">任务名称</span><div><select id="tName"><option value="">请选择已配置的任务</option>'+rules.map(function(r){return '<option value="'+r.id+'"'+(r.id===d.rid?' selected':'')+'>'+r.id+' '+esc(r.name)+'</option>'}).join('')+'</select><small>编号 '+d.id+'。任务名称只能从「引导任务列表」里已配置的任务中选择，不能自己新建名称。</small></div></div></fieldset>'
    +'<fieldset><legend>② 任务配置文字（English，{reward} 自动替换为规则关联活动的奖励）</legend>'
    +(isS?'<div class="f"><span class="req">短信内容</span><div><textarea id="tText" maxlength="300" style="min-height:90px">'+esc(d.text)+'</textarea><small id="tN"></small></div></div>'
         :'<div class="f"><span class="req">Push 标题</span><div><input type="text" id="tTitle" value="'+esc(d.title)+'" maxlength="40"></div></div><div class="f"><span class="req">Push 内容</span><div><textarea id="tText" maxlength="100">'+esc(d.text)+'</textarea></div></div><div class="f"><span>点击跳转</span><div><select id="tLink">'+opt(Object.keys(LINKS).map(function(k){return [k,LINKS[k]]}),d.link)+'</select><small>走推送 deeplink 路由表，不在表里的落首页。</small></div></div>')
@@ -838,9 +838,9 @@ function openTask(kind,i,isNew){
   var close=function(){dr.classList.remove('on');tEd=null;renderAdmin()};
   $('#dX').onclick=$('#dCancel').onclick=close;
   $('#dSave').onclick=function(){
-    var cf=apiNow(),nk=$('#aKey').value.trim(),n={name:$('#tName').value.trim(),text:$('#tText').value.trim(),cfg:{url:cf.url,method:cf.method,auth:cf.auth,key:nk?'••••'+nk.slice(-4):d.cfg.key,sender:cf.sender,body:cf.body,timeout:cf.timeout,retry:cf.retry}},e='';
+    var cf=apiNow(),nk=$('#aKey').value.trim(),n={rid:$('#tName').value,name:($('#tName').value?rules.filter(function(r){return r.id===$('#tName').value})[0].name:''),text:$('#tText').value.trim(),cfg:{url:cf.url,method:cf.method,auth:cf.auth,key:nk?'••••'+nk.slice(-4):d.cfg.key,sender:cf.sender,body:cf.body,timeout:cf.timeout,retry:cf.retry}},e='';
     if(!isS){n.title=$('#tTitle').value.trim();n.link=$('#tLink').value}
-    if(!n.name)e='请填写任务名称';
+    if(!n.rid)e='请选择任务名称（只能从已配置的任务中选）';
     else if(isS&&!n.text)e='请填写短信内容';
     else if(isS&&n.text.length>300)e='短信内容不能超过 300 字符';
     else if(isS&&!/STOP/i.test(n.text))e='短信需带 STOP 退订提示（如 Reply STOP to opt out）';

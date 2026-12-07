@@ -286,7 +286,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
 <div class="doc">
   <div class="panel">
     <h2>系统定位</h2>
-    <p class="bd" style="margin:0">营销系统，玩家看不到。运营在后台按「用户身份、用户行为、时间」等维度配置触达规则；规则命中后，用玩家收到的短信、Push 或活动弹窗触达，活动弹窗指向对应的活动，奖励、流水和有效期以活动自己的配置为准。</p>
+    <p class="bd" style="margin:0">营销系统，玩家看不到。运营在后台按「用户身份、用户行为、时间」等维度配置触达规则；规则命中后，用玩家收到的短信、Push 或引导弹窗触达，引导弹窗指向对应的活动，奖励、流水和有效期以活动自己的配置为准。</p>
   </div>
   <div class="panel">
     <h2>条件配置层（V1.0：用户行为触达管理）</h2>
@@ -380,7 +380,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
       <li>弹窗底图与艺术字体：底图规格（尺寸 / 格式 / 大小上限、是否多语言版本、文字安全区）、艺术字体文件的来源和授权；字体由前端 H5 / iOS / Android / Flutter 如何加载（随包还是 CDN，需要字体子集），没加载成功时的兜底字体；文字过长时的处理（换行 / 缩小 / 截断）。</li><li>短信 / Push 任务：第三方接口的真实清单、地址和鉴权方式；密钥如何存储（加密、仅可重置、不在页面回显）；是否要送达回执 / 回调；失败后是否切换备用供应商；短信 Smart 号段表和计费口径；Push 未授权、token 失效时的处理；Push 点击跳转的 deeplink 路由表。</li><li>是否还需要按渠道 / 代理线、KYC、名单导入等维度圈人（V1.0 已去掉人群标签，这些需要另行加条件）。</li><li>渠道：App Android 下级渠道的真实清单（Google Play、官网 APK、VIVO、Infinix 等）；老包没有上报渠道的怎么归类；H5 与 App 是否分端配置内容和跳转。</li>
       <li>是否要支持「做了某事后触发」（如首存成功后发感谢）、累计充值金额 / 投注门槛等更多条件。</li>
       <li>同一玩家同时命中多条规则的优先级；与首充转盘、登录送彩金、白名单转盘、次日返水等现网活动的互斥关系。</li>
-      <li>活动弹窗是否进统一弹窗队列：建议 J1（游客）排在游客转盘后，J2 排在新用户 / 首充转盘（<code>turntable</code>）之后、活动弹窗（<code>activity</code>）之前；需前端确认并同步 <code>docs/modal-queue-system.html</code>。</li>
+      <li>引导弹窗是否进统一弹窗队列：建议 J1（游客）排在游客转盘后，J2 排在新用户 / 首充转盘（<code>turntable</code>）之后、活动弹窗（<code>activity</code>）之前；需前端确认并同步 <code>docs/modal-queue-system.html</code>。</li>
       <li>弹窗素材是整图还是文字模板；按钮跳转沿用弹窗中心跳转目标库（活动详情 / 充值页）。</li>
       <li>活动结束或被关闭后，已排队未触达的玩家如何处理（原型默认不再触达）。</li>
       <li>短信账号（Smart / M360 分流）、Push 未授权、无手机号怎么处理（原型默认跳过该渠道，不补发其他渠道）。</li>
@@ -396,7 +396,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
       <tr><td>高</td><td>合规</td><td>短信 / Push 营销触达的授权与退订（STOP）</td><td>只发给已授权玩家；短信末尾带退订提示</td></tr>
       <tr><td>中</td><td>稳定性</td><td>弹窗叠加白屏（-3442）</td><td>必须进统一弹窗队列，串行弹出</td></tr>
       <tr><td>中</td><td>稳定性</td><td>定时扫描大量玩家，撞上 20:00 投注高峰</td><td>按事件延迟队列触发，不做全量扫描</td></tr>
-      <tr><td>中</td><td>多端一致性</td><td>H5、iOS、Android、Flutter 各自实现活动弹窗</td><td>按端拆子任务，逐端验收</td></tr>
+      <tr><td>中</td><td>多端一致性</td><td>H5、iOS、Android、Flutter 各自实现引导弹窗</td><td>按端拆子任务，逐端验收</td></tr>
       <tr><td>中</td><td>多端一致性</td><td>后台配置的艺术字体需要各端加载字体文件，加载失败会退回系统字体，效果与后台预览不一致</td><td>字体随包或 CDN 预加载；各端逐一对照后台预览验收</td></tr>
       <tr><td>高</td><td>安全</td><td>第三方接口密钥在后台配置，泄露可被冒发短信 / Push</td><td>密钥加密存储，页面只显示末 4 位，只能更换不能查看；修改写操作日志；按权限码控制</td></tr>
       <tr><td>中</td><td>稳定性</td><td>第三方接口超时 / 失败导致漏发或重复发</td><td>超时与重试可配；请求带唯一号保证幂等；失败写触达记录并告警</td></tr>
@@ -449,7 +449,7 @@ function popHTML(p,r,btnId){
    +'<button class="pc" type="button"'+(btnId?' id="'+btnId+'"':'')+' style="'+st(p.cs,'background:'+p.cs.bg+';')+'">'+esc(p.c||'OK')+'</button></div>';
 }
 var FREQ={each:'每次进入首页',daily:'每天一次',once:'仅一次'};
-var CH=[['popup','活动弹窗','p'],['sms','短信','s'],['push','Push','']];
+var CH=[['popup','引导弹窗','p'],['sms','短信','s'],['push','Push','']];
 
 var acts=[
  {id:'A0',name:'新用户转盘（现网）',type:'转盘',rw:'a free spin',cn:'免费转盘 1 次',wager:0,on:true,end:'长期'},
@@ -695,7 +695,7 @@ function renderAdmin(){
      +'<div class="f"><span class="req">免打扰时段</span><div class="row"><input type="time" id="gQs" value="'+glob.qs+'" style="width:120px"> 至 <input type="time" id="gQe" value="'+glob.qe+'" style="width:120px"><small style="flex-basis:100%">GMT+8，时段内的短信 / Push 延后到结束时刻发送。</small></div></div>'
      +'<div class="f"><span class="req">每人每天上限</span><div><input type="number" id="gCap" value="'+glob.cap+'" min="1" max="5" style="width:100px"> 条<small>短信与 Push 合计；超出的顺延到次日。</small></div></div></fieldset>'
      +'<fieldset><legend>弹窗与通道（只读）</legend>'
-     +'<div class="f"><span>活动弹窗</span><div>进统一弹窗队列，串行弹出，不与 21+ / 协议弹窗叠加<small>队列位置待前端确认（见「白板解读与待确认」第 6 条）。</small></div></div>'
+     +'<div class="f"><span>引导弹窗</span><div>进统一弹窗队列，串行弹出，不与 21+ / 协议弹窗叠加<small>队列位置待前端确认（见「白板解读与待确认」第 6 条）。</small></div></div>'
      +'<div class="f"><span>短信</span><div>营销短信：Smart 号段走 Smart 账号，其余走 M360<small>沿用现网分流，需带 STOP 退订提示。</small></div></div>'
      +'<div class="f"><span>Push</span><div>EngageLab（Android / iOS / PWA）<small>仅发给已授权玩家。</small></div></div></fieldset>'
      +'<button class="btn pri" type="button" id="gSave">保存</button>';
@@ -948,7 +948,7 @@ function pushHTML(t,b,r){return '<div class="lock"><small>Push</small><div class
 function smsHTML(t,r){var x=fill(t,r);return '<div class="sms"><div class="m">SMS · '+x.length+' 字符</div><div class="b">'+esc(x)+'</div></div>'}
 function previewBox(r){
   var h='<h4>界面效果 · '+r.id+' '+esc(r.name)+'</h4><div style="max-height:70vh;overflow:auto;display:grid;gap:12px">';
-  if(r.ch.popup)h+='<div><div class="empty" style="margin-bottom:4px">活动弹窗（300px 宽示意）</div><div class="ppw" style="width:300px;margin:0 auto">'+popHTML(r.pop,r)+'</div></div>';
+  if(r.ch.popup)h+='<div><div class="empty" style="margin-bottom:4px">引导弹窗（300px 宽示意）</div><div class="ppw" style="width:300px;margin:0 auto">'+popHTML(r.pop,r)+'</div></div>';
   if(r.ch.push&&pushOf(r).t)h+='<div>'+pushHTML(pushOf(r).t,pushOf(r).b,r)+'</div>';
   if(r.ch.sms&&smsTextOf(r))h+='<div>'+smsHTML(smsTextOf(r),r)+'</div>';
   if(!r.ch.popup&&!r.ch.push&&!r.ch.sms)h+='<div class="empty">该规则没有勾选触达方式。</div>';
@@ -970,7 +970,7 @@ function updatePreview(){
   var pv=editing.pv||'pop',rr={act:$('#eAct').value},h=sumHtml()+'<div class="row" style="margin-bottom:10px">'+[['pop','弹窗'],['push','Push'],['sms','短信']].map(function(t){return '<button type="button" class="ptab" data-pv="'+t[0]+'" aria-pressed="'+(pv===t[0])+'">'+t[1]+'</button>'}).join('')+'<span class="empty">界面效果（示意）</span></div>';
   if(pv==='pop'){
     var on=document.querySelector('[data-ch="popup"]').checked,a=aOf(rr.act);
-    h+=(on?'':'<div class="warn" style="margin:0 0 8px">未勾选「活动弹窗」，保存后玩家不会看到弹窗。</div>')+'<div class="ppw">'+popHTML(readPop(),rr)+'</div><div class="empty" style="margin-top:6px">按钮跳转：'+(a?'活动详情 · '+esc(a.name):'未关联活动')+'</div>';
+    h+=(on?'':'<div class="warn" style="margin:0 0 8px">未勾选「引导弹窗」，保存后玩家不会看到弹窗。</div>')+'<div class="ppw">'+popHTML(readPop(),rr)+'</div><div class="empty" style="margin-top:6px">按钮跳转：'+(a?'活动详情 · '+esc(a.name):'未关联活动')+'</div>';
   }else if(pv==='push'){
     var pt=pTask($('#ePtask').value);h+=pt?pushHTML(pt.title,pt.text,rr):'<div class="empty">还没选择 Push 任务。</div>';
   }else{
@@ -1110,7 +1110,7 @@ function openEdit(i,isNew){
     else if(!n.tw.s||!n.tw.e||n.tw.e<n.tw.s)e='每日触发时段必填，结束时间不能早于开始时间';
     else if(!n.ch.popup&&!n.ch.sms&&!n.ch.push)e='至少选择一种触达方式';
     else if(!n.chn.length)e='请至少选择一个生效终端';
-    else if(n.ch.popup&&!n.act)e='活动弹窗必须关联一个活动';
+    else if(n.ch.popup&&!n.act)e='引导弹窗必须关联一个活动';
     else if(n.ch.popup&&(!$('#ePt').value.trim()||!$('#ePc').value.trim()))e='勾选了弹窗，请填写弹窗标题和按钮文字';
     else if(n.ch.sms&&!$('#eStask').value)e='勾选了短信，请选择短信任务';
     else if(n.ch.push&&!$('#ePtask').value)e='勾选了 Push，请选择 Push 任务';

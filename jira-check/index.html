@@ -132,6 +132,7 @@ ROWS.forEach(r=>{
   r.sc=TEST.includes(r.status)?'s-test':PAUSE.includes(r.status)?'s-pause':(r.status==='待办'||r.status==='待设计')?'s-todo':'s-dev';
 });
 const CHK={none:'未核对',ok:'已确认',diff:'有出入',close:'建议关闭'};
+const dk=k=>k.startsWith('无单-')?'NJ-'+k.slice(3):k;const fromDk=id=>id.startsWith('NJ-')?'无单-'+id.slice(3):id;
 const RMAP=Object.fromEntries(ROWS.map(r=>[r.key,r]));
 const EF={rep:'报告人',asg:'经办人',title:'需求名称'};
 const ev=(r,f)=>{const e=edits[r.key];return e&&typeof e[f]==='string'&&e[f]?e[f]:r[f]};
@@ -241,7 +242,7 @@ async function saveEdit(key,f,v){
   const doc={rep:prev.rep||'',asg:prev.asg||'',title:prev.title||'',by:myId,at};
   if(has)edits[key]=doc;else delete edits[key];
   render();
-  try{if(has)await db.collection('edits').doc(key).set(doc);else await db.collection('edits').doc(key).delete()}
+  try{if(has)await db.collection('edits').doc(dk(key)).set(doc);else await db.collection('edits').doc(dk(key)).delete()}
   catch(e){$('conn').textContent='修改未保存：'+(e&&e.code||'未知错误')+'。你可能只有查看权限。';$('conn').className='conn bad'}
 }
 $('tb').addEventListener('click',e=>{
@@ -267,7 +268,7 @@ async function save(key,patch){
   const myId=me?await me.id():null;
   const prev=checks[key]||{};
   const body={state:prev.state||'none',note:prev.note||'',...patch,by:myId,at:new Date(Date.now()+8*3600e3).toISOString().slice(0,16)};
-  try{await db.collection('checks').doc(key).set(body)}catch(e){$('conn').textContent='保存失败：'+(e&&e.code||'未知错误')+'。你可能只有查看权限。';$('conn').className='conn bad'}
+  try{await db.collection('checks').doc(dk(key)).set(body)}catch(e){$('conn').textContent='保存失败：'+(e&&e.code||'未知错误')+'。你可能只有查看权限。';$('conn').className='conn bad'}
 }
 $('tb').addEventListener('change',e=>{
   const t=e.target;
@@ -304,7 +305,7 @@ render();
   const timer=setTimeout(()=>{$('conn').textContent='共享核对数据暂时连不上，显示的可能不是最新。'},10000);
   db.collection('checks').onSnapshot(snap=>{
     if(!snap.metadata.fromCache){clearTimeout(timer)}
-    const n={};snap.docs.forEach(d=>{n[d.id]=d.data()});checks=n;
+    const n={};snap.docs.forEach(d=>{n[fromDk(d.id)]=d.data()});checks=n;
     const done=Object.values(n).filter(x=>x.state&&x.state!=='none').length;
     $('conn').className='conn';
     $('conn').textContent=canWrite?`共享核对已连接，已核对 ${done} 单。改动自动保存，其他人实时可见。`:`共享核对已连接（你是只读权限），已核对 ${done} 单。`;
@@ -312,7 +313,7 @@ render();
     render();
   },err=>{clearTimeout(timer);$('conn').textContent='共享核对数据出错：'+(err&&err.code||'')+'，请刷新页面。';$('conn').className='conn bad'});
   db.collection('edits').onSnapshot(snap=>{
-    const n={};snap.docs.forEach(d=>{const x=d.data();if(x&&typeof x==='object')n[d.id]=x});edits=n;
+    const n={};snap.docs.forEach(d=>{const x=d.data();if(x&&typeof x==='object')n[fromDk(d.id)]=x});edits=n;
     const a=document.activeElement;if(editing||(a&&a.dataset&&a.dataset.note!==undefined))return;
     render();
   },err=>{});

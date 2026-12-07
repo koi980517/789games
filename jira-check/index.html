@@ -88,10 +88,18 @@ td.chk select.c-close{border-color:var(--warn);color:var(--warn)}
 .ms-pop .n{margin-left:auto;color:var(--muted);font-family:var(--mono);font-size:11px}
 .ms-act{display:flex;gap:6px;padding:2px 2px 6px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .ms-act button{padding:3px 8px!important;font-size:12px}
+td.ed{cursor:pointer}td.ed:hover{background:var(--accent-soft)!important}
+.flag.mod{background:var(--accent-soft);color:var(--accent)}
+.orig{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4}
+.edbox{display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-width:150px}
+.edbox input{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--accent);border-radius:5px;padding:4px 6px;min-width:0;flex:1 1 110px}
+.edbox button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:5px;padding:3px 7px;cursor:pointer}
+.edbox button.pri{border-color:var(--accent);color:var(--accent)}
 </style>
 <div class="wrap">
 <h1>Jira 未完成单核对表</h1>
-<p class="sub">报告人 Koi / Johnny / Joshua / Kei 的全部未完成单（已排除 完成、关闭），Jira 快照时间 <b id="snap"></b>（每天 11:00、18:00 前后自动更新）；另含还没建 Jira 单的需求 <span id="nj"></span>（单号「无单-xx」，项目/状态为「未建单」）。JQL：<code>reporter in (Koi, johnnny, joshua, Kei) AND status not in (完成, 关闭)</code>。右侧「核对」「备注」所有打开此页的人共享，改动实时同步。</p>
+<p class="sub">报告人 Koi / Johnny / Joshua / Kei 的全部未完成单（已排除 完成、关闭），Jira 快照时间 <b id="snap"></b>（每天 11:00、18:00 前后自动更新）；另含还没建 Jira 单的需求 <span id="nj"></span>（单号「无单-xx」，项目/状态为「未建单」）。JQL：<code>reporter in (Koi, johnnny, joshua, Kei) AND status not in (完成, 关闭)</code>。右侧「核对」「备注」所有打开此页的人共享，改动实时同步。<b>报告人、经办人、标题（需求名称）可点击直接修改</b>：只改本表显示，不会同步到 Jira；改过的标「已改」并显示原值，可一键还原。</p>
+<datalist id="plist"></datalist>
 <details class="rep" id="repBox"><summary id="repSum">每日报告</summary><div class="rep-body"><div class="rep-hd"><label for="repSel">报告时间</label> <select id="repSel"></select></div><div id="repOut"></div></div></details>
 <div class="stats" id="stats"></div>
 <div class="bar">
@@ -124,7 +132,11 @@ ROWS.forEach(r=>{
   r.sc=TEST.includes(r.status)?'s-test':PAUSE.includes(r.status)?'s-pause':(r.status==='待办'||r.status==='待设计')?'s-todo':'s-dev';
 });
 const CHK={none:'未核对',ok:'已确认',diff:'有出入',close:'建议关闭'};
-let checks={};let db=null;let me=null;let canWrite=true;let quick='';
+const RMAP=Object.fromEntries(ROWS.map(r=>[r.key,r]));
+const EF={rep:'报告人',asg:'经办人',title:'需求名称'};
+const ev=(r,f)=>{const e=edits[r.key];return e&&typeof e[f]==='string'&&e[f]?e[f]:r[f]};
+const isMod=(r,f)=>{const e=edits[r.key];return !!(e&&typeof e[f]==='string'&&e[f]&&e[f]!==r[f])};
+let checks={};let edits={};let editing=null;let db=null;let me=null;let canWrite=true;let quick='';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fill(sel,vals){vals.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)})}
@@ -154,8 +166,8 @@ function stats(){
 $('stats').addEventListener('click',e=>{const b=e.target.closest('.stat');if(!b)return;quick=b.dataset.q;render()});
 function match(r){
   const q=$('q').value.trim().toLowerCase();
-  if(q&&!(r.key+' '+r.title+' '+r.asg+' '+r.parent).toLowerCase().includes(q))return false;
-  const rs=MR.sel();if(rs.length&&!rs.includes(r.rep))return false;
+  if(q&&!(r.key+' '+ev(r,'title')+' '+r.title+' '+ev(r,'asg')+' '+ev(r,'rep')+' '+r.parent).toLowerCase().includes(q))return false;
+  const rs=MR.sel();if(rs.length&&!rs.includes(ev(r,'rep')))return false;
   const ps=MP.sel();if(ps.length&&!ps.includes(r.proj))return false;
   const ss=MS.sel();if(ss.length&&!ss.includes(r.status))return false;
   if(!$('fSub').checked&&r.parent)return false;
@@ -175,7 +187,7 @@ function render(){
   stats();
   document.querySelectorAll('#hdr th').forEach(th=>th.classList.toggle('sorted',th.dataset.k===sortK));
   let rows=ROWS.filter(match);
-  if(sortK){rows=rows.slice().sort((a,b)=>{let x=a[sortK],y=b[sortK];if(sortK==='pri'){x=PRI[x]??9;y=PRI[y]??9}if(sortK==='chk'){x=checks[a.key]?.state||'none';y=checks[b.key]?.state||'none'}return (x>y?1:x<y?-1:0)*sortD})}
+  if(sortK){rows=rows.slice().sort((a,b)=>{let x=EF[sortK]?ev(a,sortK):a[sortK],y=EF[sortK]?ev(b,sortK):b[sortK];if(sortK==='pri'){x=PRI[x]??9;y=PRI[y]??9}if(sortK==='chk'){x=checks[a.key]?.state||'none';y=checks[b.key]?.state||'none'}return (x>y?1:x<y?-1:0)*sortD})}
   $('count').textContent=`显示 ${rows.length} / ${ROWS.length} 单`;
   if(!rows.length){$('tb').innerHTML=`<tr><td colspan="13" class="empty">没有符合筛选的单</td></tr>`;return}
   const dis=(db&&canWrite)?'':' disabled';
@@ -187,8 +199,8 @@ function render(){
 <td class="k">${r.nojira?`<span class="flag none" style="margin:0">${esc(r.key)}</span>`:`<a href="https://jira.bbops.ph/browse/${esc(r.key)}" target="_blank" rel="noopener">${esc(r.key)}</a>`}</td>
 <td>${esc(r.proj)}</td><td style="white-space:nowrap">${esc(r.type)}</td>
 <td><span class="pill ${r.sc}">${esc(r.status)}</span></td>
-<td class="pri-${esc(r.pri)}">${esc(r.pri)}</td><td>${esc(r.rep)}</td><td>${esc(r.asg)}</td>
-<td class="t">${r.parent?`<span class="par">↳ ${esc(r.parent)}</span> `:''}${esc(r.title)}</td>
+<td class="pri-${esc(r.pri)}">${esc(r.pri)}</td>${edCell(r,'rep')}${edCell(r,'asg')}
+${edCell(r,'title')}
 <td class="d">${esc(r.created.slice(5))}</td><td class="d">${esc(r.updated.slice(5))}</td>
 <td class="d">${r.due?esc(r.due):'—'}${flags}</td>
 <td class="chk"><select data-key="${esc(r.key)}" class="c-${st}" aria-label="${esc(r.key)} 核对状态"${dis}>${opts}</select><div class="who" data-who="${esc(r.key)}"></div></td>
@@ -196,6 +208,52 @@ function render(){
 </tr>`}).join('');
   fillWho();
 }
+function edCell(r,f){
+  const cls=f==='title'?'t':'';
+  const par=f==='title'&&r.parent?`<span class="par">↳ ${esc(r.parent)}</span> `:'';
+  const canEd=db&&canWrite;
+  if(editing&&editing.key===r.key&&editing.f===f){
+    return `<td class="${cls}">${par}<div class="edbox"><input data-edin value="${esc(editing.val)}" maxlength="${f==='title'?300:40}" aria-label="${esc(r.key)} ${EF[f]}"${f==='title'?'':' list="plist"'}><button type="button" class="pri" data-act="save">保存</button><button type="button" data-act="cancel">取消</button>${isMod(r,f)?'<button type="button" data-act="reset">还原</button>':''}</div></td>`;
+  }
+  const m=isMod(r,f);const e=edits[r.key]||{};
+  const tip=canEd?`点击修改${EF[f]}`:'只读';
+  return `<td class="${cls}${canEd?' ed':''}" data-ed="${f}" data-ek="${esc(r.key)}" title="${tip}">${par}${esc(ev(r,f))}${m?` <span class="flag mod">已改</span><div class="orig">原：${esc(r[f]||'空')}${typeof e.at==='string'?' · '+esc(e.at.slice(5).replace('T',' ')):''}</div>`:''}</td>`;
+}
+function startEdit(key,f){
+  if(editing)commitEdit();
+  const r=RMAP[key];if(!r)return;
+  editing={key,f,val:ev(r,f)};render();
+  const i=$('tb').querySelector('[data-edin]');if(i){i.focus();i.select()}
+}
+function commitEdit(){
+  if(!editing)return;const {key,f,val}=editing;editing=null;
+  const r=RMAP[key];const v=String(val||'').trim().slice(0,f==='title'?300:40);
+  if(v!==ev(r,f))saveEdit(key,f,v===r[f]?'':v);
+  render();
+}
+async function saveEdit(key,f,v){
+  if(!db)return;
+  const prev=Object.assign({},edits[key]||{});
+  if(v)prev[f]=v;else delete prev[f];
+  const has=['rep','asg','title'].some(k=>typeof prev[k]==='string'&&prev[k]);
+  const myId=me?await me.id():null;
+  const at=new Date(Date.now()+8*3600e3).toISOString().slice(0,16);
+  const doc={rep:prev.rep||'',asg:prev.asg||'',title:prev.title||'',by:myId,at};
+  if(has)edits[key]=doc;else delete edits[key];
+  render();
+  try{if(has)await db.collection('edits').doc(key).set(doc);else await db.collection('edits').doc(key).delete()}
+  catch(e){$('conn').textContent='修改未保存：'+(e&&e.code||'未知错误')+'。你可能只有查看权限。';$('conn').className='conn bad'}
+}
+$('tb').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');
+  if(b&&editing){const a=b.dataset.act;if(a==='save')commitEdit();else if(a==='cancel'){editing=null;render()}else if(a==='reset'){const {key,f}=editing;editing=null;saveEdit(key,f,'')}return}
+  if(e.target.closest('a,select,input,button'))return;
+  const td=e.target.closest('[data-ed]');
+  if(td&&db&&canWrite)startEdit(td.dataset.ek,td.dataset.ed);
+});
+$('tb').addEventListener('input',e=>{if(e.target.dataset.edin!==undefined&&editing)editing.val=e.target.value});
+$('tb').addEventListener('keydown',e=>{if(e.target.dataset.edin===undefined||!editing)return;if(e.key==='Enter'){e.preventDefault();commitEdit()}else if(e.key==='Escape'){editing=null;render()}});
+(()=>{const s=new Set(['Koi','Joshua','Kei','Johnny']);ROWS.forEach(r=>{if(r.asg&&r.asg!=='未指派')s.add(r.asg)});$('plist').innerHTML=[...s].map(n=>`<option value="${esc(n)}"></option>`).join('')})();
 async function fillWho(){
   if(!me)return;
   const ids=[...new Set(Object.values(checks).map(c=>c.by).filter(Boolean))];
@@ -250,9 +308,14 @@ render();
     const done=Object.values(n).filter(x=>x.state&&x.state!=='none').length;
     $('conn').className='conn';
     $('conn').textContent=canWrite?`共享核对已连接，已核对 ${done} 单。改动自动保存，其他人实时可见。`:`共享核对已连接（你是只读权限），已核对 ${done} 单。`;
-    const a=document.activeElement;if(a&&a.dataset&&a.dataset.note!==undefined){stats();return}
+    const a=document.activeElement;if(editing||(a&&a.dataset&&a.dataset.note!==undefined)){stats();return}
     render();
   },err=>{clearTimeout(timer);$('conn').textContent='共享核对数据出错：'+(err&&err.code||'')+'，请刷新页面。';$('conn').className='conn bad'});
+  db.collection('edits').onSnapshot(snap=>{
+    const n={};snap.docs.forEach(d=>{const x=d.data();if(x&&typeof x==='object')n[d.id]=x});edits=n;
+    const a=document.activeElement;if(editing||(a&&a.dataset&&a.dataset.note!==undefined))return;
+    render();
+  },err=>{});
 })();
 </script>
 

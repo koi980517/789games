@@ -226,7 +226,6 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
         <button role="tab" data-a="acts" aria-selected="false">关联活动</button>
         <button role="tab" data-a="log" aria-selected="false">触达记录</button>
         <button role="tab" data-a="fun" aria-selected="false">触发漏斗</button>
-        <button role="tab" data-a="glob" aria-selected="false">全局设置</button>
         <button role="tab" data-a="ops" aria-selected="false">操作日志</button>
       </div>
       <div class="a-pane" id="aPane"></div>
@@ -340,7 +339,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
       <li>跨天：当日存款次数、当日在线时间按 GMT+8 重新计算。</li>
       <li>多端登录：同一账号 H5、App 同时在线时，避免重复下发相同任务。</li>
       <li>弹窗冲突：统一进现有弹窗队列，支付、KYC、安全验证等关键流程不被营销弹窗打断。</li>
-      <li>频率控制：全局触达上限、免打扰时间（已在「全局设置」）、任务冷却时间。</li>
+      <li>频率控制：全局触达上限、免打扰时间（默认 22:00–09:00 GMT+8，后台不单独配置）、任务冷却时间。</li>
       <li>责任博彩：自我排除、冷静期、未成年人、风险限制用户不收到博彩营销触达；不利用高频充值、长时间在线等风险行为刺激继续充值。玩家效果页可用「风控状态」模拟。</li>
       <li>站点隔离：789games、789bingo 及后续新站的任务配置、触达记录、开关独立管理，底层引擎复用。</li>
     </ul>
@@ -511,25 +510,25 @@ function reqPreview(api,vars){
 var glob={on:true,qs:'22:00',qe:'09:00',cap:1};
 var ops=[{t:'2026-12-03 10:12:41',u:'operator01',a:'新增规则',d:'J1–J6 按白板初始化（示例）'}];
 var sim={idt:'guest',cum:0,day:0,online:10,pageN:'home',page:0,daily:10,evt:'reg',evEl:10,time:'14:30',push:1,phone:1,chn:'h5-android',risk:0,done:'',dismissed:false};
-var editing=null,aTab='rules',funSel='all';
+var editing=null,aTab='rules',funSel='J1';
 var DONE_R={J1:.42,J2:.38,J3:.35,J4:.3,J5:.28,J6:.25};
 var FSTEP=['满足条件（命中）','资格校验通过','已下发','已展示 / 送达','已点击','任务达成（完成）'];
 var FWHY=['等待期间身份或存款数据变化、关联活动已结束、风控限制、任务已达成','免打扰延后、触达频控、被更高优先级任务占用、未授权 Push / 无手机号','玩家离开前未展示、弹窗队列冲突、短信 / Push 未送达','玩家关闭弹窗或忽略，没有点击','点击后没有完成存款 / 注册等目标'];
 function funnelOf(r){var h=r.stat[0],sh=r.stat[1],c=r.stat[2];return [h,Math.round(h*.97),Math.max(sh,Math.round(h*.92)),sh,c,Math.round(c*(DONE_R[r.id]||.3))]}
 function pct(a,b){return b?(a/b*100).toFixed(1)+'%':'—'}
 function funHtml(){
-  var sel=funSel==='all'?null:rules.filter(function(r){return r.id===funSel})[0];
+  var sel=rules.filter(function(r){return r.id===funSel})[0]||rules[0];funSel=sel.id;
   var f=[0,0,0,0,0,0];
-  (sel?[sel]:rules).forEach(function(r){var x=funnelOf(r);for(var i=0;i<6;i++)f[i]+=x[i]});
+  [sel].forEach(function(r){var x=funnelOf(r);for(var i=0;i<6;i++)f[i]+=x[i]});
   var cols=['#1f7a68','#2a8c78','#39a088','#55b39b','#7bc6b2','#a3d8c9'];
   var h='<div class="a-tip">按「触发层级」看每个任务从命中到完成的漏斗：每一层是上一层的子集，层与层之间的流失原因见右侧。完成度 = 任务达成人数 ÷ 命中人数。示例数据，非线上记录；各层统计口径和满意度口径待确认。</div>'
-   +'<div class="row" style="margin-bottom:10px"><label>任务 <select id="funSel"><option value="all">全部任务</option>'+rules.map(function(r){return '<option value="'+r.id+'"'+(r.id===funSel?' selected':'')+'>'+r.id+' '+esc(r.name)+'</option>'}).join('')+'</select></label><span class="empty">统计周期：近 7 天（GMT+8，示例）</span></div>'
+   +'<div class="row" style="margin-bottom:10px"><label>任务 <select id="funSel">'+rules.map(function(r){return '<option value="'+r.id+'"'+(r.id===funSel?' selected':'')+'>'+r.id+' '+esc(r.name)+'</option>'}).join('')+'</select></label><span class="empty">统计周期：近 7 天（GMT+8，示例）</span></div>'
    +'<div class="tw"><table class="t" style="min-width:860px"><tr><th style="width:170px">触发层级</th><th>人数</th><th style="width:90px">较上一层</th><th style="width:90px">占命中</th><th style="width:300px">主要流失原因（示例）</th></tr>'
    +FSTEP.map(function(n,i){
       var w=f[0]?Math.max(4,Math.round(f[i]/f[0]*100)):0;
       return '<tr><td><b>'+(i+1)+' · '+n+'</b></td><td><div style="display:flex;justify-content:center"><div style="width:'+w+'%;min-width:44px;background:'+cols[i]+';color:#fff;text-align:center;border-radius:4px;padding:5px 0;font-weight:700">'+f[i].toLocaleString()+'</div></div></td><td>'+(i?pct(f[i],f[i-1]):'—')+'</td><td>'+pct(f[i],f[0])+'</td><td><small>'+(i?'流失 '+(f[i-1]-f[i]).toLocaleString()+'：'+FWHY[i-1]:'条件全部满足的人数')+'</small></td></tr>';
     }).join('')+'</table></div>'
-   +'<div class="sec" style="margin-top:14px">功能满意度 / 完成度（'+(sel?sel.id+' '+esc(sel.name):'全部任务')+'）</div>'
+   +'<div class="sec" style="margin-top:14px">功能满意度 / 完成度（'+sel.id+' '+esc(sel.name)+'）</div>'
    +'<div class="tiles"><div class="tile"><b>'+pct(f[3],f[2])+'</b><span>展示率（展示 ÷ 下发）</span></div><div class="tile"><b>'+pct(f[4],f[3])+'</b><span>点击率（点击 ÷ 展示）</span></div><div class="tile"><b>'+pct(f[5],f[4])+'</b><span>点击转化率（完成 ÷ 点击）</span></div><div class="tile"><b>'+pct(f[5],f[0])+'</b><span>完成度（完成 ÷ 命中）</span></div><div class="tile"><b>'+pct(f[3]-f[4],f[3])+'</b><span>忽略 / 关闭率（示意）</span></div><div class="tile"><b>0.6%</b><span>短信退订 / Push 关闭通知率（示例）</span></div></div>'
    +'<div class="sec" style="margin-top:14px">各任务对比</div>'
    +'<table class="t" style="min-width:900px"><tr><th>任务</th><th>命中</th><th>下发</th><th>展示</th><th>点击</th><th>完成</th><th>展示率</th><th>点击率</th><th>完成度</th></tr>'
@@ -932,8 +931,8 @@ function styleHtml(d){
    +'<div class="f"><span>弹窗底图</span><div><input type="file" id="eImg" accept="image/png,image/jpeg,image/webp"><div id="eImgMsg"></div><div class="imgbox" id="eImgBox"></div><small>jpg / png / webp，≤800KB，建议 3:4（如 600×800）。</small></div></div></fieldset>';
 }
 function readPop(){
-  var y=editing.sty;
-  return {t:$('#ePt').value,b:$('#ePb').value,c:$('#ePc').value,f:'each',img:editing.img||'',ts:y.ts,bs:y.bs,cs:y.cs,pos:y.pos};
+  var y=editing.sty,fo=$('#ePfont')?$('#ePfont').value:y.ts.f,wf=function(o){return {f:fo,c:o.c,s:o.s,bg:o.bg}};
+  return {t:$('#ePt').value,b:$('#ePb').value,c:$('#ePc').value,f:'each',img:editing.img||'',ts:wf(y.ts),bs:wf(y.bs),cs:wf(y.cs),pos:y.pos};
 }
 function updatePreview(){
   var box=$('#dPrev');if(!box||!editing)return;
@@ -987,6 +986,7 @@ function openEdit(i,isNew){
   +'<div class="f"><span>弹窗标题</span><div><input type="text" id="ePt" value="'+esc(d.pop.t)+'" maxlength="40"><small>English，{reward} 自动替换为活动奖励</small></div></div>'
   +'<div class="f"><span>弹窗正文</span><div><textarea id="ePb" maxlength="120">'+esc(d.pop.b)+'</textarea></div></div>'
   +'<div class="f"><span>按钮文字</span><div><input type="text" id="ePc" value="'+esc(d.pop.c)+'" maxlength="20"><small>按钮固定跳转到关联活动详情。</small></div></div>'
+  +'<div class="f"><span>选择字库</span><div>'+fsel('ePfont',d.pop.ts.f)+'<small>从后台「字体库」里选艺术字体，作用于弹窗标题、正文和按钮；选「系统默认」则不用艺术字体。</small></div></div>'
   +'<div class="f"><span>短信任务</span><div><select id="eStask"><option value="">请选择</option>'+stasks.map(function(t){return '<option value="'+t.id+'"'+(t.id===d.smsTask?' selected':'')+'>'+t.id+' '+esc(t.name)+(t.on?'':'（已停用）')+'</option>'}).join('')+'</select><small>勾选「短信」时必选；文案和第三方接口在「短信任务」里配置。</small></div></div>'
   +'<div class="f"><span>Push 任务</span><div><select id="ePtask"><option value="">请选择</option>'+ptasks.map(function(t){return '<option value="'+t.id+'"'+(t.id===d.pushTask?' selected':'')+'>'+t.id+' '+esc(t.name)+(t.on?'':'（已停用）')+'</option>'}).join('')+'</select><small>勾选「Push」时必选；文案和第三方接口在「Push 任务」里配置。</small></div></div></fieldset>'
   +styleHtml(d)

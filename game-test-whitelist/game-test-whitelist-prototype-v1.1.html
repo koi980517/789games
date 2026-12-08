@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>【789games】游戏测试白名单跳转 原型 v1.1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1f2937;background:#f3f5f9}
+a{color:#1d4ed8;cursor:pointer;text-decoration:none}
+button{font-family:inherit}
+.tabs{display:flex;gap:4px;background:#0b3a8c;padding:8px 16px 0;align-items:flex-end;flex-wrap:wrap}
+.tabs .ver{color:#fff;font-weight:700;margin-right:16px;padding-bottom:8px}
+.tab{padding:9px 16px;border:0;background:#1e4fb0;color:#dbe7ff;border-radius:8px 8px 0 0;cursor:pointer;font-size:14px}
+.tab.on{background:#f3f5f9;color:#0b3a8c;font-weight:700}
+.view{display:none}.view.on{display:block}
+.top{height:44px;background:#0b3a8c;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:13px}
+.top b{font-size:15px}
+.qa{background:#fbbf24;color:#1f2937;padding:2px 8px;border-radius:4px;font-weight:600;margin-left:12px}
+.shell{display:flex;min-height:560px}
+.side{width:190px;background:#fff;border-right:1px solid #e5e7eb;padding:12px 0;font-size:14px;flex:none}
+.side div{padding:9px 20px;color:#4b5563}
+.side .sub{padding-left:36px}
+.side .act{background:#e0ecff;color:#1d4ed8;font-weight:600}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#1677ff;margin-left:6px}
+.main{flex:1;padding:18px 24px;min-width:0}
+.crumb{font-size:13px;color:#6b7280}
+.h{display:flex;justify-content:space-between;align-items:center;margin:10px 0 12px}
+.h h2{margin:0;font-size:20px}
+.btn{padding:8px 16px;border-radius:6px;border:1px solid #1d4ed8;background:#fff;color:#1d4ed8;cursor:pointer;font-size:14px}
+.btn.p{background:#1d4ed8;color:#fff}
+.btn.g{background:#16a34a;border-color:#16a34a;color:#fff}
+.note{background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:10px 14px;font-size:13px;color:#1e3a8a;margin-bottom:12px;line-height:1.6}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:#f9fafb;text-align:left;padding:11px 14px;color:#374151;border-bottom:1px solid #e5e7eb}
+td{padding:12px 14px;border-bottom:1px solid #f1f5f9}
+.sw{width:44px;height:26px;border-radius:13px;border:0;cursor:pointer;position:relative;background:#9ca3af;vertical-align:middle}
+.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:#16a34a}.sw.on i{left:21px}
+.mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:9}
+.mask.on{display:flex}
+.dlg{width:460px;max-width:92vw;background:#fff;border-radius:10px;padding:24px}
+.dlg h3{margin:0 0 10px;font-size:17px}
+.dlg p{font-size:14px;color:#374151;line-height:1.6;margin:0 0 20px}
+.dlg .r{display:flex;justify-content:flex-end;gap:10px}
+.form{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.fcard{flex:1;min-width:520px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:22px 26px}
+.side2{width:290px;display:flex;flex-direction:column;gap:12px}
+.box{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;font-size:13px;line-height:1.7;color:#374151}
+.box.b{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}
+.sec{font-size:15px;font-weight:700;margin:24px 0 12px;border-left:4px solid #1d4ed8;padding-left:10px}
+.sec:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:130px 1fr;gap:14px 0;align-items:center;font-size:14px;margin-bottom:14px}
+.row label{text-align:right;color:#4b5563;padding-right:14px}
+.inp{padding:8px 12px;border:1px solid #d1d5db;border-radius:6px;background:#fff;max-width:100%}
+.hint{font-size:12px;color:#6b7280;margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px 14px}
+.kpi small{font-size:12px;color:#6b7280}.kpi div{font-size:24px;font-weight:700;margin-top:4px}
+.stage{display:flex;gap:28px;padding:24px;flex-wrap:wrap;align-items:flex-start}
+.phone{width:390px;height:844px;flex:none;background:#eefaf5;border-radius:28px;border:8px solid #111827;overflow:hidden}
+.phone .bar{height:84px;background:linear-gradient(90deg,#14b8a6,#1e3a8a);color:#fff;display:flex;align-items:flex-end;padding:0 18px 12px;font-weight:700;font-size:18px}
+.pbody{padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gc{border:0;padding:0;background:#fff;border-radius:12px;overflow:hidden;text-align:left;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.gc .img{height:110px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px}
+.gc .t{padding:8px 10px;font-size:13px;font-weight:600}
+.ctrl{flex:1;min-width:300px;max-width:460px;display:flex;flex-direction:column;gap:14px}
+.ctrl .box{padding:16px 18px}
+.ctrl h4{margin:0 0 10px;font-size:15px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.seg button{padding:8px 14px;border-radius:6px;border:1px solid #1d4ed8;background:#fff;color:#1d4ed8;cursor:pointer;font-size:13px}
+.seg button.on{background:#1d4ed8;color:#fff}
+.ck{display:flex;gap:8px}.ck b{width:16px}.ok{color:#15803d}.no{color:#b91c1c}
+.res{margin-top:10px;padding:10px 12px;border-radius:8px;font-weight:600}
+.dbg{margin-top:14px;padding:10px 12px;background:#fff7ed;border:1px dashed #f59e0b;border-radius:8px;font-size:12px;line-height:1.6;color:#92400e;word-break:break-all}
+.chg td:first-child{white-space:nowrap;font-weight:600}
+</style>
+</head>
+<body>
+<div class="tabs">
+  <span class="ver">游戏测试 · 白名单跳转 v1.1</span>
+  <button class="tab on" data-t="v-list">B1 配置列表</button>
+  <button class="tab" data-t="v-edit">B2 新增/编辑</button>
+  <button class="tab" data-t="v-stat">B3 每日统计</button>
+  <button class="tab" data-t="v-app">F1 App 前台</button>
+  <button class="tab" data-t="v-chg">改动说明</button>
+</div>
+
+<!-- B1 -->
+<div class="view on" id="v-list">
+  <div class="top"><b>789games 管理后台</b><span>2026-12-08 GMT+8<span class="qa">QA 环境</span></span></div>
+  <div class="shell">
+    <div class="side"><div>活动中心</div><div>会员管理</div><div style="font-weight:600;color:#111827">游戏管理</div><div class="sub">游戏列表</div><div class="sub act">游戏测试<span class="dot"></span></div><div>报表中心</div></div>
+    <div class="main">
+      <div class="crumb">游戏管理 / 游戏测试</div>
+      <div class="h"><h2>游戏测试配置</h2><div style="display:flex;gap:10px"><button class="btn" data-go="v-stat">每日统计</button><button class="btn p" data-go="v-edit">新增配置</button></div></div>
+      <div class="note">App 端白名单用户进入该游戏时使用「游戏 B 链接」，其他用户仍进入游戏 A。配置与白名单只能新增，后台无删除功能。示例数据，非线上配置。</div>
+      <div class="card"><table>
+        <tr><th>配置 ID</th><th>游戏（游戏 A）</th><th>游戏 B 跳转链接</th><th>白名单人数</th><th>功能开关</th><th>更新时间（GMT+8）</th><th>操作</th></tr>
+        <tr><td>1</td><td>Lucky Slots（示例）</td><td style="color:#4b5563;word-break:break-all">https://games.example.com/launch/lucky-slots-v2?channel=test</td><td>120</td><td><button class="sw on" data-id="1" aria-label="切换开关"><i></i></button> <span id="lb1">开启</span></td><td style="color:#6b7280">2026-12-08 17:40:12</td><td><a data-go="v-edit">编辑</a> &nbsp;<a data-go="v-stat">统计</a> &nbsp;<a>日志</a></td></tr>
+        <tr><td>2</td><td>Dragon Spin（示例）</td><td style="color:#4b5563;word-break:break-all">https://games.example.com/launch/dragon-spin-beta</td><td>35</td><td><button class="sw" data-id="2" aria-label="切换开关"><i></i></button> <span id="lb2">关闭</span></td><td style="color:#6b7280">2026-12-07 11:05:49</td><td><a data-go="v-edit">编辑</a> &nbsp;<a data-go="v-stat">统计</a> &nbsp;<a>日志</a></td></tr>
+      </table></div>
+      <div class="hint" style="margin-top:10px">操作列无「删除」；如需删除，需由后端在后台之外处理。</div>
+    </div>
+  </div>
+</div>
+
+<!-- B2 -->
+<div class="view" id="v-edit">
+  <div class="top"><b>789games 管理后台</b><span>2026-12-08 GMT+8<span class="qa">QA 环境</span></span></div>
+  <div class="main" style="max-width:1280px">
+    <div class="crumb">游戏管理 / 游戏测试 / 编辑配置</div>
+    <button class="btn g" data-go="v-list" style="margin:10px 0">返回</button>
+    <div class="form">
+      <div class="fcard">
+        <div class="sec">基础</div>
+        <div class="row"><label><span style="color:#dc2626">*</span> 游戏（游戏 A）</label><div><div class="inp" style="width:320px">Lucky Slots（示例）</div><div class="hint">一个配置只对应一个游戏；同一游戏只允许一条开启的配置</div></div></div>
+        <div class="row"><label>功能开关</label><div><button class="sw" id="ed-sw" aria-label="功能开关"><i></i></button> <span id="ed-lb">关闭</span> <span class="hint" style="display:inline;margin-left:8px">新建默认关闭</span></div></div>
+        <div class="row"><label>适用端</label><div>App（iOS + Android） <span class="hint" style="display:inline;margin-left:8px">本期固定，H5 / PC 不生效</span></div></div>
+        <div class="sec">跳转链接</div>
+        <div class="row"><label><span style="color:#dc2626">*</span> 游戏 B 链接</label><div><div class="inp" style="width:520px">https://games.example.com/launch/lucky-slots-v2?channel=test</div><div class="hint">白名单用户进入时使用；需为合法 URL，保存前二次确认；链接异常不会自动回退游戏 A</div></div></div>
+        <div class="sec">白名单</div>
+        <div class="row"><label>导入方式</label><div><label style="padding:0;margin-right:18px"><input type="radio" name="m" checked> 手机号</label><label style="padding:0"><input type="radio" name="m"> 用户 ID</label><span class="hint" style="display:inline;margin-left:12px">两种都支持，CSV 首行为表头</span></div></div>
+        <div class="row"><label>白名单导入</label><div><span class="inp">选择文件</span> &nbsp;<a>模板下载</a><div class="hint">仅追加，与已有名单合并，不覆盖；沿用现有导入限制</div></div></div>
+        <div class="row"><label>已导入名单</label><div><a>已导入文件下载</a><span class="hint" style="display:inline;margin-left:8px">当前 120 人；无删除 / 清空入口</span></div></div>
+        <div class="note" style="background:#f8fafc;border-color:#e2e8f0;color:#374151"><b>上次导入结果（示例）</b><br>总行数 50 · 有效 48 · 无效 1 · 文件内重复 1 · 新增 45 · 已存在 3 · BatchId：B20261208001</div>
+        <button class="btn p" id="save">保存</button>
+      </div>
+      <div class="side2">
+        <div class="box b"><b>只增不减</b><br>配置列表、白名单名单后台均只能新增。不提供删除、清空、覆盖导入；删除只能由后端处理。误加人员后台无法单独移除，紧急时关闭开关即可全员回到游戏 A。</div>
+        <div class="box"><b>保存前二次确认</b><br>将向 App 白名单用户下发新的游戏链接：游戏 Lucky Slots（示例）；白名单 120 人；开关：关闭。</div>
+        <div class="box"><b>操作日志</b><br>记录开关、链接修改（旧值 → 新值）、每次导入（BatchId、新增人数）、操作人、时间。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- B3 -->
+<div class="view" id="v-stat">
+  <div class="top"><b>789games 管理后台</b><span>2026-12-08 GMT+8<span class="qa">QA 环境</span></span></div>
+  <div class="main" style="max-width:1280px">
+    <div class="crumb">游戏管理 / 游戏测试 / 每日统计</div>
+    <div class="h"><h2>每日命中统计</h2><button class="btn g" data-go="v-list">返回</button></div>
+    <div style="display:flex;gap:12px;align-items:center;font-size:14px;margin-bottom:14px;flex-wrap:wrap"><span>游戏</span><span class="inp" style="width:180px">Lucky Slots（示例）</span><span>日期</span><span class="inp">2026-12-02 ~ 2026-12-08</span><button class="btn p">查询</button></div>
+    <div class="kpis"><div class="kpi"><small>区间命中游戏 B 人数（去重）</small><div>86</div></div><div class="kpi"><small>区间命中游戏 B 次数</small><div>1,342</div></div><div class="kpi"><small>区间游戏 A 进入人数（去重）</small><div>4,918</div></div><div class="kpi"><small>白名单人数</small><div>120</div></div></div>
+    <div class="card"><table>
+      <tr><th>日期（GMT+8）</th><th>命中游戏 B 人数</th><th>命中游戏 B 次数</th><th>游戏 A 进入人数</th><th>B 次数 / 总次数</th></tr>
+      <tr><td>2026-12-08</td><td>41</td><td>236</td><td>1105</td><td>17.6%</td></tr>
+      <tr><td>2026-12-07</td><td>52</td><td>318</td><td>1190</td><td>21.1%</td></tr>
+      <tr><td>2026-12-06</td><td>49</td><td>301</td><td>1012</td><td>22.9%</td></tr>
+      <tr><td>2026-12-05</td><td>38</td><td>187</td><td>864</td><td>17.8%</td></tr>
+      <tr><td>2026-12-04</td><td>30</td><td>164</td><td>421</td><td>28.0%</td></tr>
+      <tr><td>2026-12-03</td><td>22</td><td>96</td><td>226</td><td>29.8%</td></tr>
+      <tr><td>2026-12-02</td><td>18</td><td>40</td><td>100</td><td>28.6%</td></tr>
+    </table></div>
+    <div class="hint" style="margin-top:10px">示例数据，非线上数据。人数按用户 ID 当日去重，合计按区间整体去重；按 GMT+8 00:00 归日；仅统计 App 端。</div>
+  </div>
+</div>
+
+<!-- F1 -->
+<div class="view" id="v-app">
+  <div class="stage">
+    <div class="phone">
+      <div class="bar">789games</div>
+      <div class="pbody" id="lobby">
+        <div style="font-size:15px;font-weight:700;margin-bottom:12px">Slots</div>
+        <div class="grid2">
+          <button class="gc" id="enter" aria-label="进入游戏 Lucky Slots"><div class="img" style="background:linear-gradient(135deg,#f59e0b,#dc2626)">LUCKY</div><div class="t">Lucky Slots</div></button>
+          <div class="gc"><div class="img" style="background:linear-gradient(135deg,#6366f1,#0ea5e9)"></div><div class="t">Other Game</div></div>
+        </div>
+        <div class="hint" style="margin-top:14px">点击 Lucky Slots：入口、图标与现网完全一致，前台没有任何新增页面或文案。</div>
+      </div>
+      <div class="pbody" id="game" style="display:none">
+        <div id="gbox" style="height:360px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:8px"><div id="gname" style="font-size:26px;font-weight:800"></div><div style="font-size:13px;opacity:.9">游戏已打开</div></div>
+        <div class="dbg">原型调试条（真实前台不显示）：<br><span id="gurl"></span></div>
+        <button class="btn g" id="back" style="margin-top:14px;border-radius:20px">返回大厅</button>
+      </div>
+    </div>
+    <div class="ctrl">
+      <div class="box"><h4>模拟条件</h4>
+        用户<div class="seg" data-k="user"><button data-v="wl" class="on">白名单用户</button><button data-v="other">非白名单用户</button></div>
+        端<div class="seg" data-k="plat"><button data-v="ios" class="on">App iOS</button><button data-v="android">App Android</button><button data-v="h5">H5</button></div>
+        后台配置<div class="seg" data-k="sw"><button data-v="1" class="on">开关开启</button><button data-v="0">开关关闭</button></div>
+        <div class="seg" data-k="link"><button data-v="1" class="on">已配游戏 B 链接</button><button data-v="0">未配游戏 B 链接</button></div>
+      </div>
+      <div class="box"><h4>后端判定</h4><div id="checks"></div><div class="res" id="res"></div></div>
+      <div class="box b">前台规则：仅 App（iOS / Android）生效；H5 / PC 一律游戏 A；入口、图标、跳转资源不变；开关开 + App + 命中白名单 + 已配游戏 B 链接 → 游戏 B，否则游戏 A；游戏 B 链接异常不自动回退。</div>
+    </div>
+  </div>
+</div>
+
+<!-- 改动说明 -->
+<div class="view" id="v-chg">
+  <div class="main" style="max-width:980px;margin:0 auto">
+    <div class="h"><h2>改动说明（相对现网）</h2></div>
+    <div class="card"><table class="chg">
+      <tr><th>位置</th><th>改动</th></tr>
+      <tr><td>后台·游戏管理</td><td>新增「游戏测试」页（暂定菜单位置，待确认）：配置列表、新增 / 编辑、每日统计。</td></tr>
+      <tr><td>后台·配置</td><td>一个配置对应一个游戏：游戏 A、游戏 B 链接、白名单、功能开关（默认关闭，二次确认，写日志）。</td></tr>
+      <tr><td>后台·名单</td><td>手机号或用户 ID 导入，只追加；配置列表与名单后台均无删除功能，删除仅后端处理。</td></tr>
+      <tr><td>后端·进入游戏</td><td>按开关 + 端 + 白名单 + 链接是否已配，返回游戏 A 或游戏 B 链接；字段不变，仅 URL 值不同；链接异常不自动回退。</td></tr>
+      <tr><td>前台 App</td><td>无任何改动：入口、图标、跳转资源不变；仅 iOS / Android 生效，H5 / PC 走游戏 A。</td></tr>
+      <tr><td>订单 / 平台侧</td><td>游戏 A、B 完全一致，不拆分。</td></tr>
+      <tr><td>统计</td><td>新增按日统计：命中游戏 B 人数、次数，游戏 A 进入人数，GMT+8 归日。</td></tr>
+    </table></div>
+    <div class="hint" style="margin-top:10px">蓝点 = 与现网差异。示例数据，非线上配置。</div>
+  </div>
+</div>
+
+<div class="mask" id="mask"><div class="dlg"><h3 id="mt"></h3><p id="mp"></p><div class="r"><button class="btn" id="mc">取消</button><button class="btn p" id="mo">确认</button></div></div></div>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  function show(id){$$('.view').forEach(function(v){v.classList.toggle('on',v.id===id)});$$('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.t===id)});window.scrollTo(0,0)}
+  $$('.tab').forEach(function(t){t.onclick=function(){show(t.dataset.t)}});
+  $$('[data-go]').forEach(function(a){a.onclick=function(){show(a.dataset.go)}});
+  // 弹窗
+  var cb=null;
+  function ask(t,p,fn){$('#mt').textContent=t;$('#mp').textContent=p;cb=fn;$('#mask').classList.add('on')}
+  $('#mc').onclick=function(){$('#mask').classList.remove('on')};
+  $('#mo').onclick=function(){$('#mask').classList.remove('on');if(cb)cb()};
+  // B1 开关
+  $$('.sw[data-id]').forEach(function(b){b.onclick=function(){
+    var on=b.classList.contains('on');
+    ask(on?'确认关闭？':'确认开启？',on?'关闭后，所有用户（含白名单用户）进入该游戏都使用游戏 A 链接，即时生效。':'开启后，App 端白名单用户进入该游戏将使用游戏 B 链接，其他用户不受影响，即时生效。',function(){
+      b.classList.toggle('on');$('#lb'+b.dataset.id).textContent=b.classList.contains('on')?'开启':'关闭';
+    })}});
+  // B2
+  $('#ed-sw').onclick=function(){var s=$('#ed-sw');s.classList.toggle('on');$('#ed-lb').textContent=s.classList.contains('on')?'开启':'关闭'};
+  $('#save').onclick=function(){ask('保存配置？','将向 App 白名单用户下发新的游戏链接：游戏 Lucky Slots（示例），白名单 120 人，开关：'+($('#ed-sw').classList.contains('on')?'开启':'关闭')+'。',function(){show('v-list')})};
+  // F1
+  var st={user:'wl',plat:'ios',sw:'1',link:'1'};
+  var A='https://games.example.com/launch/lucky-slots',B='https://games.example.com/launch/lucky-slots-v2?channel=test';
+  var hit=false;
+  function calc(){
+    var isApp=st.plat!=='h5',wl=st.user==='wl';
+    hit=st.sw==='1'&&st.link==='1'&&isApp&&wl;
+    var rows=[[st.sw==='1','功能开关：'+(st.sw==='1'?'开启':'关闭')],[st.link==='1','游戏 B 链接：'+(st.link==='1'?'已配置':'未配置')],[isApp,'端：'+(st.plat==='ios'?'App iOS':st.plat==='android'?'App Android':'H5（本期不生效）')],[wl,'用户：'+(wl?'在白名单内':'不在白名单')]];
+    $('#checks').innerHTML=rows.map(function(r){return '<div class="ck"><b class="'+(r[0]?'ok':'no')+'">'+(r[0]?'✓':'✗')+'</b><span>'+r[1]+'</span></div>'}).join('');
+    var res=$('#res');res.textContent='结果：'+(hit?'返回游戏 B 链接':'返回游戏 A 链接');res.style.background=hit?'#dbeafe':'#e5e7eb';
+    $('#lobby').style.display='block';$('#game').style.display='none';
+  }
+  $$('.seg').forEach(function(sg){$$('button',sg).forEach(function(b){b.onclick=function(){
+    $$('button',sg).forEach(function(x){x.classList.toggle('on',x===b)});st[sg.dataset.k]=b.dataset.v;calc()}})});
+  $('#enter').onclick=function(){
+    $('#lobby').style.display='none';$('#game').style.display='block';
+    $('#gname').textContent=hit?'Lucky Slots · B':'Lucky Slots · A';
+    $('#gbox').style.background=hit?'linear-gradient(135deg,#2563eb,#7c3aed)':'linear-gradient(135deg,#f59e0b,#dc2626)';
+    $('#gurl').textContent=hit?B:A};
+  $('#back').onclick=function(){$('#lobby').style.display='block';$('#game').style.display='none'};
+  calc();
+  if(location.hash){var m={'#list':'v-list','#edit':'v-edit','#stat':'v-stat','#app':'v-app','#chg':'v-chg'}[location.hash];if(m)show(m)}
+})();
+</script>
+</body>
+</html>

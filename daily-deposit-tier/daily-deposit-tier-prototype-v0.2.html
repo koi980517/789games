@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>每日首存奖金 · 按前一日输赢分档 + 充值解锁转盘 原型 v0.2</title>
+<title>每日首存奖金 · 按前一日输赢分档 + 充值解锁转盘 原型 v0.3</title>
 <meta name="claude:search" content="An interactive prototype workbench for a daily first-deposit bonus whose rate or amount depends on the player's net win or loss the previous day. One tab shows the mobile deposit page with a simulator, one shows the operator back-office tier configuration with a bonus calculator and live editing, one lists rules and open questions. Light mint mobile theme and a blue admin shell. Also called tiered daily deposit bonus or yesterday result based reload bonus.">
 <style>
 :root{--ink:#16352d;--sub:#6b7f78;--g1:#2fa36d;--g2:#17804f;--line:#dfe9e4;--blue:#3d8fd8;--bar:#1d6cae}
@@ -25,7 +25,7 @@ button{font-family:inherit;cursor:pointer}
 .view{display:none}.view.on{display:block}
 </style>
 <div class="top">
-  <h1>【789games】每日首存奖金（按前一日输赢分档）+ 充值解锁转盘</h1><span class="ver">原型 v0.2</span>
+  <h1>【789games】每日首存奖金（按前一日输赢分档）+ 充值解锁转盘</h1><span class="ver">原型 v0.3</span>
   <span class="note">示例数据，非线上配置 · 时间均为 GMT+8 · 玩家端与后台共用一份配置</span>
   <div class="tabs"><button class="on" data-v="player">玩家端 H5</button><button data-v="admin">运营后台</button><button data-v="rules">规则与待确认</button></div>
 </div>
@@ -70,21 +70,15 @@ button{font-family:inherit;cursor:pointer}
 .tl{display:flex;gap:0;font-size:11px;color:var(--sub);margin-top:6px}.tl div{flex:1;text-align:center;border-top:3px solid #cfe0d8;padding-top:4px}.tl div.on{border-color:var(--g1);color:var(--ink);font-weight:700}
 .home-b{height:90px;border-radius:14px;background:linear-gradient(135deg,#2fa36d,#124a79);color:#fff;display:flex;align-items:center;padding:0 16px;font-weight:800;margin-bottom:12px}
 .games{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.games div{height:88px;border-radius:12px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;color:#9bb;font-size:11px}
-.wpop{position:absolute;inset:0;background:rgba(10,30,28,.72);display:none;align-items:flex-start;justify-content:center;z-index:12;overflow:hidden}.wpop.on{display:flex}
-.wbox{position:relative;width:100%;padding:6px 0 0;text-align:center}
-.wbox .conf{position:absolute;width:7px;height:12px;border-radius:2px;opacity:.85}
-.wtitle{display:block;width:300px;height:132px;margin:0 auto -6px;position:relative;z-index:3}
-.wst{position:relative;width:350px;margin:0 auto}
-.wst svg{display:block;width:100%;height:auto;overflow:visible}
-#wrot{transition:transform 4.2s cubic-bezier(.12,.7,.1,1);transform-origin:200px 200px}
-.wst.lk #wrot{filter:saturate(.55) brightness(.92)}
-.wspin{position:absolute;left:50%;top:45.5%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:5px solid #f3b53c;background:radial-gradient(circle at 40% 30%,#5fd36a,#1f8a3a 70%);box-shadow:0 0 0 3px #a85c0a,0 4px 8px rgba(0,0,0,.45),inset 0 2px 4px rgba(255,255,255,.5);color:#fff;font-weight:900;font-size:19px;letter-spacing:.5px;font-family:"Arial Rounded MT Bold","Baloo 2",Impact,sans-serif;text-shadow:-1.5px -1.5px 0 #0e5a1e,1.5px -1.5px 0 #0e5a1e,-1.5px 1.5px 0 #0e5a1e,1.5px 1.5px 0 #0e5a1e;z-index:4}
-.wspin:disabled{filter:grayscale(.7);opacity:.85}
-.whint{position:relative;z-index:5;margin:-34px 24px 8px;color:#fff;font-weight:800;font-size:13px;line-height:1.35;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-.whint b{color:#ffe27a}
-.wpill{position:relative;z-index:5;display:block;margin:0 auto;width:300px;height:46px;border:0;border-radius:23px;background:linear-gradient(#ff6aa5,#e0245e 60%,#c1124a);box-shadow:0 0 0 3px #fff,0 4px 10px rgba(0,0,0,.4),inset 0 2px 3px rgba(255,255,255,.5);color:#fff;font-weight:900;font-size:15px;letter-spacing:.3px;font-family:"Arial Rounded MT Bold","Baloo 2",Impact,sans-serif;text-shadow:0 1px 2px rgba(120,0,40,.7)}
-.wpill .n{display:inline-block;min-width:22px;padding:0 5px;margin-left:4px;border-radius:5px;background:#fff;color:#2a2ae0;font-size:17px;line-height:22px;border:2px solid #7a7aff}
-.wclose{position:relative;z-index:5;margin:14px auto 0;width:38px;height:38px;border-radius:50%;border:2.5px solid #fff;background:rgba(255,255,255,.12);color:#fff;font-size:22px;line-height:30px;display:block}
+.wpop{position:absolute;inset:0;background:#0b1a18;display:none;flex-direction:column;z-index:12;overflow:hidden}.wpop.on{display:flex}
+.wimg{position:relative;width:100%;flex:none}.wimg img{display:block;width:100%;height:auto;user-select:none}
+.wimg .hs{position:absolute;border:0;background:transparent;border-radius:50%;transform:translate(-50%,-50%)}
+.wimg .hs-spin{left:52%;top:56%;width:17%;aspect-ratio:1}
+.wimg .hs-x{left:52%;top:95.9%;width:11%;aspect-ratio:1}
+.wimg .hs:disabled{cursor:not-allowed}
+.wcap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px 20px;text-align:center;color:#fff}
+.wc-t{font-size:14px;font-weight:700;line-height:1.4}.wc-t b{color:#ffe27a}.wc-s{font-size:12px;opacity:.8}
+.wc-b{border:0;border-radius:22px;padding:10px 34px;background:linear-gradient(#ff6aa5,#e0245e 60%,#c1124a);color:#fff;font-weight:900;font-size:15px}
 .modal .spinbox{display:none;margin:8px 0;padding:8px;border-radius:10px;background:#fff4d6;color:#7a4a00;font-weight:800}
 .sim .btn2{border:1px solid #cfe0d8;background:#fff;border-radius:8px;padding:6px 12px;margin-right:6px}
 </style>
@@ -147,6 +141,7 @@ table.t td{padding:7px 8px;border:1px solid #e3e3e8;vertical-align:middle}
 table.t tr.cur td{background:#fff4d6}
 .lk{color:var(--blue);background:none;border:0;padding:0 6px}
 .btn{border:0;background:var(--blue);color:#fff;border-radius:3px;padding:6px 16px}
+.new{color:#17804f;font-weight:700}.tg{background:#eef2f5;border:1px solid #d5dde3;border-radius:3px;padding:1px 6px;font-size:12px}.rows select,.rows input{padding:3px 5px;border:1px solid #ccc;border-radius:3px;font-size:12px}.rows td{white-space:nowrap}label{white-space:nowrap}
 .btn.o{background:#fff;color:var(--blue);border:1px solid var(--blue)}.btn.r{background:#de1818}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:1100px){.two,.fg{grid-template-columns:1fr}}
@@ -171,44 +166,65 @@ table.t tr.cur td{background:#fff4d6}
       <div class="ptabs"><button class="on" data-p="cfg">梯度配置</button><button data-p="rec">发放记录</button></div>
       <div class="a-body">
         <div id="p-cfg">
-          <div class="acard"><h4>基础设置</h4>
+          <div class="acard"><h4>活动展示开关</h4>
             <div class="fg">
-              <div class="f"><span>活动开关</span><button class="sw on" id="c-en"></button><span class="u">默认关闭；即时生效，二次确认、写日志</span></div>
-              <div class="f"><span>活动时间</span><input type="text" value="2026-12-10 00:00:00 ~ 长期"></div>
-              <div class="f"><span>参与人群</span><span class="u" style="width:auto;text-align:left">累计成功充值 ≥ 1 笔、且今日之前注册的用户（新用户走首充计划）</span></div>
-              <div class="f"><span>每日次数</span><span class="u" style="width:auto;text-align:left">每人每天 1 次，当日 23:59:59 过期，不累计</span></div>
-              <div class="f"><span>昨日统计范围</span><select id="c-scope"><option>全部游戏</option><option>仅 Slot + Casino</option><option>指定游戏（弹窗选择）</option></select></div>
-              <div class="f"><span>快照时点</span><span class="u" style="width:auto;text-align:left">每日 00:05 跑批生成昨日净输赢快照；当天不变</span></div>
-              <div class="f"><span>奖金稽核范围</span><select><option>全部游戏</option><option>仅 Slot</option></select></div>
-              <div class="f"><span>流水含本金</span><select><option>含本金 + 奖金</option><option>仅奖金</option></select></div>
+              <div class="f"><span>活动展示开关</span><button class="sw on" id="c-en"></button><span class="u">控制未登录用户是否能看到活动入口；默认关闭，即时生效，二次确认、写日志</span></div>
             </div>
-            <div class="hint">昨日净输赢 = 昨日总派彩 − 总投注（用户视角）。&lt; 0 为输，&gt; 0 为赢；昨日无投注、未达最低门槛、或没有快照 → 基础档。</div>
           </div>
-          <div class="acard"><h4>充值解锁转盘（现有用户）</h4>
+          <div class="acard"><h4>基础配置</h4>
+            <div class="fg">
+              <div class="f"><span><b class="bad">*</b> 活动名称</span><input type="text" value="每日首存奖金（按昨日输赢）"></div>
+              <div class="f"><span>活动开始时间</span><input type="text" value="2026-12-10 00:00:00"></div>
+              <div class="f"><span>活动结束时间</span><input type="text" value="" placeholder="留空 = 长期"></div>
+              <div class="f"><span>领取方式</span><label><input type="radio" name="rcv" checked> 手动领取</label><label><input type="radio" name="rcv" disabled> 自动发放</label><span class="u">首存达标后点击领取</span></div>
+              <div class="f"><span>是否需要KYC</span><label><input type="radio" name="kyc"> 是</label><label><input type="radio" name="kyc" checked> 否</label></div>
+              <div class="f"><span>是否需要有过充值记录</span><label><input type="radio" name="hdep" checked> 是</label><label><input type="radio" name="hdep"> 否</label><span class="u">现有用户（累计充值 ≥ 1 笔）</span></div>
+            </div>
+          </div>
+          <div class="acard"><h4>范围配置</h4>
+            <div class="fg">
+              <div class="f"><span>人群范围</span><span class="u" style="width:auto">用户充值次数</span><select style="max-width:70px"><option>≥</option><option>=</option></select><input type="number" value="1" style="max-width:70px;flex:none"></div>
+              <div class="f"><span>充值渠道</span><span class="tg">MannyPay ×</span><span class="tg">PayMongo ×</span><span class="tg">PayCools ×</span></div>
+              <div class="f"><span class="new">昨日统计范围</span><select id="c-scope"><option>全部游戏</option><option>仅 Slot + Casino</option><option>指定游戏（弹窗选择）</option></select></div>
+              <div class="f"><span class="new">快照时点</span><span class="u" style="width:auto;text-align:left">每日 00:05 跑批生成昨日净输赢快照；当天不变</span></div>
+            </div>
+            <div class="hint">昨日净输赢 = 昨日总派彩 − 总投注（用户视角）。&lt; 0 为输，&gt; 0 为赢；昨日无投注、未达最低门槛、或没有快照 → 基础档。<span class="new">绿色标题为本次新增项</span>，其余沿用现网老用户转盘配置。</div>
+          </div>
+          <div class="acard"><h4>奖励配置</h4>
+            <div class="f" style="margin-bottom:10px"><span>奖池总预算额度</span><input type="number" id="c-bt"><span class="u">₱（现网字段 = 总预算上限）</span></div>
+            <div class="hint" style="margin:0 0 8px"><span class="new">新增「昨日输赢档」维度</span>：每行 = 昨日输赢档 + 昨日净额门槛 + 最低首存 + 固定奖金 + 稽核倍数；转盘盘面点「转盘格」编辑（每档 8 格 + 概率）。同类档位门槛须严格递增，每类最多 6 档。</div>
+            <table class="t rows" id="t-rows"></table>
+            <div style="margin-top:10px"><button class="btn o" id="add-loss">＋ 新增输方档</button> <button class="btn o" id="add-win">＋ 新增赢方档</button></div>
+            <div class="row" style="margin-top:12px;display:flex;align-items:center;gap:8px;font-size:13px">测算：用户当日首存 <input type="number" id="c-calc" value="1000" style="width:100px;padding:4px 6px;border:1px solid #ccc;border-radius:3px"> ₱ ，「可得奖金」列即时更新</div>
+            <div class="hint">修改只影响之后生成的快照，已发奖励不变。基础档 = 昨日无投注 / 输赢未达最低门槛（即现网每日首充）。现网的「首次 / 非首次」与「充值金额区间」本期不拆，见待确认。</div>
+          </div>
+          <div class="acard"><h4>白名单奖励档位</h4>
+            <div class="f"><span>白名单导入</span><button class="btn o" disabled>导入</button><button class="btn o" disabled>模板下载</button><span class="u">沿用现网；白名单用户不走昨日输赢分档，本期不改</span></div>
+          </div>
+          <div class="acard"><h4>奖励提现</h4>
+            <div class="fg">
+              <div class="f"><span>提现所需流水倍数</span><span class="u" style="width:auto;text-align:left">按命中档位的「稽核」倍数（见奖励配置表）</span></div>
+              <div class="f"><span>稽核流水是否包含本金（充值金额）</span><label><input type="radio" name="kb" checked> 是</label><label><input type="radio" name="kb"> 否</label></div>
+              <div class="f"><span>稽核流水是否包含奖金（奖励金额）</span><label><input type="radio" name="kj" checked> 是</label><label><input type="radio" name="kj"> 否</label></div>
+              <div class="f"><span>奖金稽核范围</span><select><option>全部游戏</option><option>仅 Slot</option></select></div>
+            </div>
+          </div>
+          <div class="acard"><h4>充值解锁转盘（现有用户）<span class="new" style="margin-left:8px">新增</span></h4>
             <div class="fg">
               <div class="f"><span>转盘开关</span><button class="sw on" id="c-wen"></button><span class="u">默认关闭；关闭后首页不弹转盘</span></div>
-              <div class="f"><span>解锁条件</span><span class="u" style="width:auto;text-align:left">今日成功充值 ≥</span><input type="number" id="c-wmin" style="max-width:90px;flex:none"><span class="u">₱（充值到账后解锁）</span></div>
-              <div class="f"><span>每日转盘次数</span><input type="number" id="c-wper" min="1" style="max-width:70px;flex:none"><span class="u">次 / 天，GMT+8 00:00 重置，不累计</span></div>
+              <div class="f"><span>解锁条件</span><span class="u" style="width:auto;text-align:left">今日成功充值 ≥</span><input type="number" id="c-wmin" style="max-width:90px;flex:none"><span class="u">₱</span></div>
+              <div class="f"><span>每日转盘次数</span><input type="number" id="c-wper" min="1" style="max-width:70px;flex:none"><span class="u">次 / 天，GMT+8 00:00 重置</span></div>
               <div class="f"><span>首页弹出时机</span><select id="c-wpop"><option value="every">每次进入首页都弹，直到转完</option><option value="once">每天首次进入首页弹 1 次</option></select></div>
-              <div class="f"><span>转盘档位</span><span class="u" style="width:auto;text-align:left">与下方梯度同一套档位（取昨日输赢快照），每档一个 8 格盘面</span></div>
-              <div class="f"><span>未解锁文案</span><span class="u" style="width:auto;text-align:left">Complete a deposit of ₱{N} or more today to get 1 free spin!</span></div>
             </div>
-            <div class="hint">弹窗对象：今日之前注册、累计成功充值 ≥ 1 笔的现有用户；新用户走新用户转盘，不弹。未解锁时盘面置灰带锁，点「Deposit now」跳充值页；充值成功后弹「Spin now」，转盘可用。奖励到账稽核倍数沿用命中档。</div>
+            <div class="hint">弹窗对象：今日之前注册、累计成功充值 ≥ 1 笔的现有用户。未解锁时点「Deposit now」跳充值页；充值成功后可转。奖励稽核倍数沿用命中档。</div>
           </div>
-          <div class="acard"><h4>梯度配置</h4>
-            <div class="two">
-              <div><b>输方梯度</b>（昨日净输 ≥ 门槛，取最高档）<button class="btn o" data-add="loss" style="float:right">＋ 新增档位</button><table class="t" id="t-loss" style="margin-top:8px"></table></div>
-              <div><b>赢方梯度</b>（昨日净赢 ≥ 门槛，取最高档）<button class="btn o" data-add="win" style="float:right">＋ 新增档位</button><table class="t" id="t-win" style="margin-top:8px"></table></div>
-            </div>
-            <div style="margin-top:14px"><b>基础档</b>（昨日无投注 / 输赢未达最低门槛，即现网每日首充）<table class="t" id="t-base" style="margin-top:8px"></table></div>
-            <div class="row" style="margin-top:12px;display:flex;align-items:center;gap:8px;font-size:13px">测算：用户当日首存 <input type="number" id="c-calc" value="1000" style="width:100px;padding:4px 6px;border:1px solid #ccc;border-radius:3px"> ₱ ，表中「可得奖金」列即时更新
-            </div>
-            <div class="hint">每档配「固定金额」+ 最低首存额 + 稽核倍数，首存达标即发固定金额。每类最多 6 档，门槛严格递增且 &gt; 0。修改只影响之后生成的快照，已发奖励不变。</div>
+          <div class="acard"><h4>活动文案配置</h4>
+            <div class="f"><label><input type="checkbox" checked> 奖励弹窗文案</label><input type="text" value="Get ₱ {bonus} From Daily Deposit Bonus" style="flex:1"></div>
+            <div class="f" style="margin-top:8px"><label><input type="checkbox" checked> 转盘未解锁文案</label><input type="text" value="Complete a deposit of ₱ {minDep} or more today to get 1 free spin!" style="flex:1"></div>
           </div>
           <div class="two">
             <div class="acard"><h4>预算与告警</h4>
               <div class="f"><span>日预算上限</span><input type="number" id="c-bd"><span class="u">₱</span></div>
-              <div class="f" style="margin-top:8px"><span>总预算上限</span><input type="number" id="c-bt"><span class="u">₱</span></div>
               <div class="f" style="margin-top:8px"><span>告警阈值</span><input type="number" id="c-ba" style="max-width:70px;flex:none"><span class="u">%（接入顶部「预算告警」）</span></div>
               <div style="margin-top:10px;font-size:13px">总预算已用 <b id="b-used"></b> / <span id="b-tot"></span>（<span id="b-pct"></span>）</div>
               <div class="bar"><i id="b-bar"></i></div>
@@ -330,59 +346,20 @@ function drawHome(){$('#p-ttl').textContent='789 Games';
   $('#p-back').style.visibility='hidden';$('#h-dep').onclick=()=>{screen='deposit';drawPlayer()}}
 $('#p-back').onclick=()=>{if(screen==='deposit'){screen='home';drawPlayer();autoPop()}};
 const COL={base:['#2fa36d','#d7f3e6','#fff','#16352d'],loss:['#e5631b','#ffe3a3','#fff','#7a4a00'],win:['#632f81','#e6d9f5','#fff','#3a1d4d']};
-function wheelSVG(t){const R=136;
-  let h='<svg id="wheel" viewBox="0 0 400 440"><defs>'
-  +'<radialGradient id="gR" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#ff6a45"/><stop offset="1" stop-color="#c81e12"/></radialGradient>'
-  +'<radialGradient id="gY" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#ffe777"/><stop offset="1" stop-color="#ffb300"/></radialGradient>'
-  +'<linearGradient id="gO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc23a"/><stop offset="1" stop-color="#d8700e"/></linearGradient>'
-  +'<linearGradient id="gW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a0662f"/><stop offset="1" stop-color="#5e3513"/></linearGradient></defs>';
-  // pedestal + coin piles (static)
-  h+='<path d="M92 392 Q200 352 308 392 L326 436 L74 436Z" fill="url(#gW)" stroke="#3b1f0a" stroke-width="3"/><path d="M110 404 Q200 372 290 404" fill="none" stroke="#c98a4a" stroke-width="3" opacity=".7"/>';
-  [[62,420],[78,426],[92,416],[338,420],[322,426],[308,416],[50,430],[350,430]].forEach(([x,y])=>{h+=`<ellipse cx="${x}" cy="${y}" rx="16" ry="7" fill="#ffd23a" stroke="#a85c0a" stroke-width="2"/><ellipse cx="${x}" cy="${y-4}" rx="16" ry="7" fill="#ffe27a" stroke="#a85c0a" stroke-width="2"/>`});
-  h+='<g transform="translate(200 200)">';
-  // wreath
-  h+='<circle r="182" fill="none" stroke="#1b7d34" stroke-width="38"/>';
-  for(let i=0;i<44;i++){const a=i*360/44;h+=`<ellipse transform="rotate(${a}) translate(0 -182) rotate(${i%2?28:-28})" rx="17" ry="7" fill="${['#2aa04a','#146b2a','#3bbf5c'][i%3]}" stroke="#0e5a1e" stroke-width=".8"/>`}
-  for(let i=0;i<16;i++){const a=(i*22.5+11)*Math.PI/180,x=182*Math.sin(a),y=-182*Math.cos(a);h+=i%2?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7.5" fill="#fff" stroke="#cfd8dc" stroke-width="1.5"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#d92a1c" stroke="#7a0f08" stroke-width="1.5"/>`}
-  // orange ring + bulbs
-  h+='<circle r="152" fill="none" stroke="url(#gO)" stroke-width="30"/><circle r="167" fill="none" stroke="#8a3d05" stroke-width="3"/><circle r="137" fill="none" stroke="#8a3d05" stroke-width="3"/>';
-  for(let i=0;i<20;i++){const a=i*18*Math.PI/180,x=152*Math.sin(a),y=-152*Math.cos(a);h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="rgba(255,240,150,.55)"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="#fff6b0" stroke="#e59a00" stroke-width="1.5"/>`}
-  h+='</g>';
-  // rotating sectors
-  h+='<g id="wrot" style="transform:rotate('+wrot+'deg)"><g transform="translate(200 200)">';
-  t.slots.forEach((x,i)=>{const a0=i*Math.PI/4,a1=(i+1)*Math.PI/4,P=a=>[R*Math.sin(a),-R*Math.cos(a)],[x0,y0]=P(a0),[x1,y1]=P(a1),mid=i*45+22.5;
-    h+=`<path d="M0 0L${x0.toFixed(2)} ${y0.toFixed(2)}A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="url(#${i%2?'gR':'gY'})" stroke="#fff3c0" stroke-width="2"/>`;
-    h+=`<g transform="rotate(${mid})"><g transform="translate(0 -58)"><ellipse rx="11" ry="9" fill="#ffd23a" stroke="#a85c0a" stroke-width="2"/><ellipse cy="-3" rx="11" ry="9" fill="#ffe27a" stroke="#a85c0a" stroke-width="2"/><text y="2" text-anchor="middle" font-size="10" font-weight="900" fill="#a85c0a" transform="translate(0 -3)">₱</text></g>`
-      +`<text transform="translate(0 -104) rotate(-90)" y="7" text-anchor="middle" font-size="21" font-weight="900" font-family="Arial Rounded MT Bold,Baloo 2,Impact,sans-serif" fill="#fff" stroke="${i%2?'#7a0f08':'#9a5200'}" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">₱${x.a}</text></g>`});
-  h+='</g></g>';
-  // pointer + bow (static)
-  h+='<polygon points="186,70 214,70 200,100" fill="#ffd23a" stroke="#8a3d05" stroke-width="3" stroke-linejoin="round"/>';
-  h+='<g transform="translate(200 14)"><path d="M0 0C-30 -30 -58 -8 -36 14C-22 26 -8 12 0 0Z" fill="#d92a1c" stroke="#7a0f08" stroke-width="2.5"/><path d="M0 0C30 -30 58 -8 36 14C22 26 8 12 0 0Z" fill="#d92a1c" stroke="#7a0f08" stroke-width="2.5"/><path d="M-4 6L-22 42L-10 35L0 50L10 35L22 42L4 6Z" fill="#b81c10" stroke="#7a0f08" stroke-width="2.5" stroke-linejoin="round"/><circle r="12" fill="#ef3b2c" stroke="#7a0f08" stroke-width="2.5"/></g>';
-  return h+'</svg>'}
-const TITLE_SVG='<svg class="wtitle" viewBox="0 0 300 132"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff27a"/><stop offset=".55" stop-color="#ffc21a"/><stop offset="1" stop-color="#f08a00"/></linearGradient></defs>'
- +'<g font-family="Arial Rounded MT Bold,Baloo 2,Impact,sans-serif" font-weight="900" text-anchor="middle" paint-order="stroke" stroke-linejoin="round">'
- +'<text x="150" y="36" font-size="30" fill="#8be83a" stroke="#1f6b1a" stroke-width="7">New Player</text>'
- +'<text x="150" y="84" font-size="52" fill="url(#tg)" stroke="#9a4a00" stroke-width="9">Welcome</text>'
- +'<text x="150" y="128" font-size="52" fill="url(#tg)" stroke="#9a4a00" stroke-width="9">Bonus</text></g>'
- +'<g><circle cx="28" cy="100" r="6" fill="#d92a1c" stroke="#7a0f08" stroke-width="1.5"/><ellipse cx="18" cy="108" rx="12" ry="5" transform="rotate(-25 18 108)" fill="#2aa04a" stroke="#0e5a1e"/><circle cx="272" cy="100" r="6" fill="#d92a1c" stroke="#7a0f08" stroke-width="1.5"/><ellipse cx="282" cy="108" rx="12" ry="5" transform="rotate(25 282 108)" fill="#2aa04a" stroke="#0e5a1e"/></g></svg>';
-const CONF=[[24,60,'#ff4d6d',20],[330,48,'#ffd23a',-30],[40,200,'#4dd2ff',45],[336,230,'#ff4d6d',-15],[18,330,'#ffd23a',10],[346,360,'#7cdc3c',60],[60,470,'#4dd2ff',-40],[312,480,'#ffd23a',25]];
 function autoPop(){if(screen!=='home'||!wheelCan())return;if(cfg.wheel.pop==='once'&&wst.shown&&wst.earned<=wst.used)return;openWheel()}
 function openWheel(){if(!wheelCan()){return}wst.shown=true;wrot=0;renderWheel();$('#wpop').classList.add('on')}
 function renderWheel(res){const t=match(sim.net,sim.nobet),left=wst.earned-wst.used,locked=left<=0&&res===undefined;
-  const msg=res!==undefined?`<div class="whint">You won <b style="font-size:22px">${fmt(res)}</b><br><span style="font-weight:600;font-size:11px">Bonus needs ${t.mult}x wagering.</span></div>`
-   :locked?`<div class="whint">Complete a deposit of <b>${fmt(cfg.wheel.minDep)}</b> or more today<br>to get <b>${cfg.wheel.per} free spin${cfg.wheel.per>1?'s':''}</b>!</div>`
-   :`<div class="whint">Deposit complete ✓ Tap <b>SPIN</b> to win!</div>`;
-  const pill=res!==undefined?`<button class="wpill" id="w-ok">PLAY NOW</button>`:locked?`<button class="wpill" id="w-dep">DEPOSIT NOW</button>`:`<button class="wpill" id="w-pill">REMAINING SPINS <span class="n">${left}</span></button>`;
-  $('#wpop').innerHTML=`<div class="wbox">${CONF.map(c=>`<i class="conf" style="left:${c[0]}px;top:${c[1]}px;background:${c[2]};transform:rotate(${c[3]}deg)"></i>`).join('')}${TITLE_SVG}
-   <div class="wst ${locked?'lk':''}">${wheelSVG(t)}<button class="wspin" id="w-go" ${locked||wspin||res!==undefined?'disabled':''}>${locked?'🔒':'SPIN'}</button></div>${msg}${pill}<button class="wclose" id="w-x">×</button></div>`;
+  const cap=res!==undefined?`<div class="wc-t">You won <b>${fmt(res)}</b></div><div class="wc-s">Bonus needs ${t.mult}x wagering.</div><button class="wc-b" id="w-ok">Play now</button>`
+   :locked?`<div class="wc-t">Complete a deposit of <b>${fmt(cfg.wheel.minDep)}</b> or more today to get <b>${cfg.wheel.per} free spin${cfg.wheel.per>1?'s':''}</b>!</div><button class="wc-b" id="w-dep">Deposit now</button>`
+   :`<div class="wc-t">Deposit complete ✓ Tap <b>SPIN</b></div>`;
+  $('#wpop').innerHTML=`<div class="wimg"><img src="welcome-bonus-wheel.webp" alt="New Player Welcome Bonus" draggable="false"><button class="hs hs-spin" id="w-go" ${locked||wspin||res!==undefined?'disabled':''} aria-label="SPIN"></button><button class="hs hs-x" id="w-x" aria-label="Close"></button></div><div class="wcap">${cap}</div>`;
   $('#w-x').onclick=()=>{if(!wspin)$('#wpop').classList.remove('on')};
   if($('#w-dep'))$('#w-dep').onclick=()=>{$('#wpop').classList.remove('on');screen='deposit';drawPlayer()};
   if($('#w-ok'))$('#w-ok').onclick=()=>{$('#wpop').classList.remove('on');drawPlayer()};
   if($('#w-go'))$('#w-go').onclick=wspinGo}
 function wpick(t){const tot=t.slots.reduce((a,x)=>a+(+x.p||0),0);let r=Math.random()*tot,a=0;for(let i=0;i<8;i++){a+=+t.slots[i].p;if(r<a)return i}return 7}
 function wspinGo(){if(wspin||wst.earned-wst.used<=0)return;const t=match(sim.net,sim.nobet),i=wpick(t);wspin=true;wst.used++;$('#w-go').disabled=true;
-  const tgt=360-(i*45+22.5),cur=((wrot%360)+360)%360;wrot+=1800+((tgt-cur)+360)%360;$('#wrot').style.transform=`rotate(${wrot}deg)`;
-  setTimeout(()=>{wspin=false;const a=t.slots[i].a;bal+=a;cfg.used+=a;records.unshift({kind:'转盘',t:gmt8(),u:String(88220000+uid++),net:sim.nobet?0:sim.net,tier:t.name,dep:wst.lastDep,bonus:a,mult:t.mult});renderWheel(a);renderSim();renderAdmin(false)},4400)}
+  setTimeout(()=>{wspin=false;const a=t.slots[i].a;bal+=a;cfg.used+=a;records.unshift({kind:'转盘',t:gmt8(),u:String(88220000+uid++),net:sim.nobet?0:sim.net,tier:t.name,dep:wst.lastDep,bonus:a,mult:t.mult});renderWheel(a);renderSim();renderAdmin(false)},700)}
 $('#s-home').onclick=()=>{screen='home';drawPlayer();if(wheelCan())openWheel();else toast('今日转盘已用完 / 活动关闭 / 新用户，不弹')};
 $('#s-wr').onclick=()=>{wst={earned:0,used:0,shown:false,lastDep:0};sim.done=false;$('#s-done').checked=false;$('#wpop').classList.remove('on');screen='home';drawPlayer();autoPop()};
 function syncNet(v){sim.net=Math.max(-20000,Math.min(20000,+v||0));$('#s-net').value=sim.net;$('#s-netn').value=sim.net;drawPlayer();renderSim();renderAdmin(false)}
@@ -398,10 +375,14 @@ function renderSim(){const t=match(sim.net,sim.nobet);const sw=$('#s-w');if(sw)s
 
 /* admin */
 function tierRow(t){return `<tr class="${t.id===match(sim.net,sim.nobet).id?'cur':''}"><td><span class="pill ${t.type}">${t.name}</span></td><td>${t.type==='base'?'其他':'≥ '+fmt(t.min)}</td><td>${rewardTxt(t)}</td><td>${fmt(bonus(t,calc))}</td><td>${t.mult}x</td><td>${fmt(t.slots.reduce((a,x)=>a+x.a*x.p/100,0).toFixed(2))} / ${fmt(Math.max(...t.slots.map(x=>x.a)))}</td><td><button class="lk" data-e="${t.id}">编辑</button></td></tr>`}
+function renderRows(){const rows=[base(),...byType('loss'),...byType('win')],hit=match(sim.net,sim.nobet).id;
+  $('#t-rows').innerHTML='<tr><th>档位</th><th>昨日输赢档</th><th>昨日净额 ≥</th><th>最低首存</th><th>固定奖金</th><th>稽核</th><th>可得奖金（按测算）</th><th>转盘 期望 / 最高</th><th>操作</th></tr>'+rows.map(t=>{const b=t.type==='base';return `<tr class="${t.id===hit?'cur':''}"><td><span class="pill ${t.type}">${t.name}</span></td><td>${b?'基础（其他）':`<select data-id="${t.id}" data-k="type"><option value="loss"${t.type==='loss'?' selected':''}>输方</option><option value="win"${t.type==='win'?' selected':''}>赢方</option></select>`}</td><td>${b?'—':`<input type="number" data-id="${t.id}" data-k="min" value="${t.min}" style="width:80px">`}</td><td><input type="number" data-id="${t.id}" data-k="minDep" value="${t.minDep}" style="width:70px"></td><td><input type="number" data-id="${t.id}" data-k="cap" value="${t.cap}" style="width:70px"></td><td><input type="number" step="0.5" data-id="${t.id}" data-k="mult" value="${t.mult}" style="width:50px">x</td><td>${fmt(bonus(t,calc))}</td><td>${fmt(t.slots.reduce((a,x)=>a+x.a*x.p/100,0).toFixed(2))} / ${fmt(Math.max(...t.slots.map(x=>x.a)))}</td><td><button class="lk" data-e="${t.id}">转盘格</button>${b?'':` <button class="lk" data-del="${t.id}" style="color:#de1818">删除</button>`}</td></tr>`}).join('');
+  $$('#t-rows [data-e]').forEach(x=>x.onclick=()=>openDrawer(x.dataset.e));
+  $$('#t-rows [data-del]').forEach(x=>x.onclick=()=>{const t=cfg.tiers.find(y=>y.id===x.dataset.del);if(!x.dataset.c){x.dataset.c=1;x.textContent='确认删除';return}cfg.tiers=cfg.tiers.filter(y=>y!==t);renumber();renderRows();renderSim();drawPlayer();validate();toast('已删除档位')});
+  $$('#t-rows input,#t-rows select').forEach(x=>x.oninput=x.onchange=()=>{const t=cfg.tiers.find(y=>y.id===x.dataset.id),k=x.dataset.k;t[k]=k==='type'?x.value:(+x.value||0);if(k==='type'){renumber();renderRows()}renderSim();drawPlayer();validate()})}
+function renumber(){['loss','win'].forEach(ty=>byType(ty).forEach((t,i)=>t.name=(ty==='loss'?'输方 L':'赢方 W')+(i+1)))}
 function renderAdmin(full=true){
-  const head='<tr><th>档位</th><th>昨日条件</th><th>奖励</th><th>可得奖金（按测算首存）</th><th>稽核</th><th>转盘 期望 / 最高</th><th>操作</th></tr>';
-  $('#t-loss').innerHTML=head+byType('loss').map(tierRow).join('');$('#t-win').innerHTML=head+byType('win').map(tierRow).join('');$('#t-base').innerHTML=head+tierRow(base());
-  $$('[data-e]').forEach(b=>b.onclick=()=>openDrawer(b.dataset.e));
+  if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#t-rows')))renderRows();
   $('#b-used').textContent=fmt(cfg.used);$('#b-tot').textContent=fmt(cfg.bt);const pc=cfg.used/cfg.bt*100;$('#b-pct').textContent=pc.toFixed(1)+'%';$('#b-bar').style.width=Math.min(100,pc)+'%';$('#b-bar').style.background=pc>=cfg.ba?'#de1818':'#3d8fd8';
   if(full){$('#c-en').classList.toggle('on',cfg.enabled);$('#c-bd').value=cfg.bd;$('#c-bt').value=cfg.bt;$('#c-ba').value=cfg.ba;$('#c-scope').value=cfg.scope;$('#c-wen').classList.toggle('on',cfg.wheel.enabled);$('#c-wmin').value=cfg.wheel.minDep;$('#c-wper').value=cfg.wheel.per;$('#c-wpop').value=cfg.wheel.pop}
   renderRec();validate()}
@@ -419,7 +400,7 @@ $('#c-wmin').oninput=e=>{cfg.wheel.minDep=+e.target.value||0;drawPlayer();if($('
 $('#c-wper').oninput=e=>{cfg.wheel.per=Math.max(1,+e.target.value||1);drawPlayer()};
 $('#c-wpop').onchange=e=>cfg.wheel.pop=e.target.value;
 $('#c-calc').oninput=e=>{calc=+e.target.value||0;renderAdmin(false)};
-$$('[data-add]').forEach(b=>b.onclick=()=>{const ty=b.dataset.add,l=byType(ty);if(l.length>=6)return toast('每个类型最多 6 档');const last=l[l.length-1],n=JSON.parse(JSON.stringify(last));n.id=ty[0]+Date.now();n.name=(ty==='loss'?'输方 L':'赢方 W')+(l.length+1);n.min=last.min*2;cfg.tiers.push(n);renderAdmin(false);renderSim();drawPlayer();openDrawer(n.id)});
+[['#add-loss','loss'],['#add-win','win']].forEach(([sel,ty])=>$(sel).onclick=()=>{const l=byType(ty);if(l.length>=6)return toast('每个类型最多 6 档');const last=l[l.length-1],n=JSON.parse(JSON.stringify(last));n.id=ty[0]+Date.now();n.min=last.min*2;cfg.tiers.push(n);renumber();renderRows();renderSim();drawPlayer();openDrawer(n.id)});
 $('#pub').onclick=()=>{const e=validate();if(e.length)return toast('校验未通过：'+e[0]);openDlg(`<h4 style="margin:0 0 10px">保存并发布？</h4><div class="hint">发布 ${byType('loss').length} 个输方档、${byType('win').length} 个赢方档 + 基础档。修改只影响之后生成的昨日快照，已发奖励不变。<br>日预算 ${fmt(cfg.bd)}，总预算 ${fmt(cfg.bt)}，告警 ${cfg.ba}%。</div>`,()=>toast('已发布（原型示意）'))};
 $('#rst').onclick=()=>{cfg=defaults();renderAdmin();renderSim();drawPlayer();toast('已恢复默认示例')};
 function renderRec(){$('#t-rec').innerHTML='<tr><th>时间（GMT+8）</th><th>类型</th><th>用户ID</th><th>昨日净输赢</th><th>命中档位</th><th>触发充值额</th><th>奖金</th><th>稽核</th></tr>'+records.slice(0,30).map((r,i)=>`<tr${i<1&&r.u.startsWith('8822')?' class="cur"':''}><td>${r.t}</td><td>${r.kind}</td><td>${r.u}</td><td>${r.net>0?'+':''}${fmt(r.net)}</td><td>${r.tier}</td><td>${fmt(r.dep)}</td><td>${fmt(r.bonus)}</td><td>${r.mult}x</td></tr>`).join('')}

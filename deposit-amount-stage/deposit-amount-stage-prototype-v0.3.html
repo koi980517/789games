@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>充值金额设置（首充 / 非首充）原型 v0.3</title>
+<meta name="claude:search" content="交互原型：先还原后台「在线支付配置」的编辑弹窗，再在最小金额、最大金额下面加入首充用户和非首充用户（已完成首充）各自的金额范围与快捷金额。玩家端可切换用户阶段和渠道，查看占位符、快捷金额置灰和校验提示。类似支付后台配置加手机充值页的工作台。">
+<style>
+:root{--bg:#f3f6f9;--card:#fff;--ink:#1d2733;--mute:#6b7785;--line:#e2e8ee;--pri:#13a88a;--bad:#d64545;--blue:#1f5fbf;--tl:#1e8a7a}
+@media(prefers-color-scheme:dark){:root{--bg:#141a21;--card:#1d252e;--ink:#e8edf2;--mute:#9aa7b4;--line:#2d3844}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header b{font-size:16px}.tag{font-size:12px;padding:2px 8px;border-radius:10px;background:#e6f6f2;color:#0b7a64}
+nav{display:flex;gap:4px;padding:10px 20px 0;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:10px 16px;font-size:14px;color:var(--mute);border-bottom:2px solid transparent;cursor:pointer}
+nav button.on{color:var(--pri);border-color:var(--pri);font-weight:600}
+main{padding:20px;max-width:1180px;margin:auto}
+.pane{display:none}.pane.on{display:block}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.note{font-size:12px;color:var(--mute)}
+h3{margin:0 0 10px;font-size:15px}
+label{display:block;margin:10px 0 4px;color:var(--mute);font-size:12px}
+input[type=number],input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-size:14px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;border:0;padding:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--pri);color:#fff}
+.phone{width:340px;border:8px solid #222;border-radius:30px;background:#eaf7f3;overflow:hidden;color:#1d2733}
+.ph-top{background:linear-gradient(90deg,#13a88a,#1c5fa5);color:#fff;padding:14px;font-weight:600;text-align:center}
+.ph-body{padding:12px}
+.ch{display:flex;justify-content:space-between;align-items:center;background:#fff;border:2px solid transparent;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.ch.sel{border-color:#13a88a}.ch small{color:#6b7785}
+.amt{background:#fff;border-radius:10px;padding:10px 12px;margin:10px 0}
+.amt input{width:100%;border:0;border-bottom:1px solid #d5dde3;font-size:20px;padding:6px 0;background:transparent;color:#1d2733;outline:0}
+.amt .err{color:#d64545;font-size:12px;min-height:18px;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #13a88a;color:#0b7a64;background:#fff;border-radius:16px;padding:4px 10px;font-size:13px;cursor:pointer}
+.chip.off{border-color:#cfd6dc;color:#aab3bb;background:#f3f5f7;cursor:not-allowed}
+.go{width:100%;border:0;border-radius:22px;padding:11px;color:#fff;font-size:15px;background:linear-gradient(90deg,#13a88a,#0e7f9b);cursor:pointer;margin-top:6px}
+.ok{color:#0b7a64;font-size:12px;margin-top:6px;min-height:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mute);font-weight:500}
+.bad{color:var(--bad);font-weight:600}.mut{color:var(--mute)}
+.btn{border:0;background:var(--blue);color:#fff;padding:8px 18px;border-radius:5px;cursor:pointer}.btn.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.sticky{background:#fff7e0;border:1px solid #f0d890;color:#6a5200;padding:10px 12px;border-radius:6px;font-size:12.5px;margin:10px 0}
+.sticky.blue{background:#e8f0fc;border-color:#b9cdf0;color:#173e7a}
+.sticky.pink{background:#fde8ee;border-color:#f0b4c4;color:#7a1f3d}
+/* BO shell */
+.bo{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;color:#1d2733}
+.bo-top{background:#1e6b78;color:#fff;padding:8px 14px;font-size:13px;display:flex;gap:14px;align-items:center}
+.bo-top .env{background:#f0a030;color:#fff;border-radius:3px;padding:1px 8px;font-size:12px}.bo-user{margin-left:auto}
+.bo-stat{background:#1e6b78;color:#d6eef0;padding:6px 14px;font-size:12px;border-top:1px solid #2b7d8b}
+.bo-wrap{display:flex;min-height:520px}
+.bo-side{width:150px;background:#1e6b78;color:#e4f4f6;font-size:13px;padding:6px 0;flex:none}
+.bo-side div{padding:8px 14px}.bo-side .open{background:#185864;font-weight:600}.bo-side .sub{padding-left:28px;font-size:12.5px;color:#bfe0e4}.bo-side .cur{color:#fff;background:#13a88a33;font-weight:600}
+.bo-main{flex:1;padding:8px 14px;min-width:0;overflow:auto}
+.bo-bc{font-size:12px;color:#6b7785;padding:6px 0}
+.bo-tabs{display:flex;border-bottom:1px solid #e2e8ee;font-size:13px}.bo-tabs span{padding:9px 14px;color:#6b7785;cursor:pointer}.bo-tabs span.on{color:var(--tl);border-bottom:2px solid var(--tl);font-weight:600}
+.fakesel{border:1px solid #d8e2e2;padding:6px 14px;border-radius:4px;font-size:13px}
+.tl{background:var(--tl);color:#fff;border:0;border-radius:4px;padding:6px 16px;font-size:13px;cursor:pointer}
+.new{background:#fff7e0}th.new,td.new{background:#fff7e0}
+th.new em,.newtag{font-style:normal;font-size:10.5px;background:#e8a317;color:#fff;border-radius:8px;padding:0 6px;margin-left:4px}
+#legacy td a{color:var(--tl);cursor:pointer;margin-right:8px;font-size:12.5px}
+.st-on{color:#2e9a4a;background:#e8f6ec;padding:1px 8px;border-radius:3px;font-size:12px}.st-off{color:#d64545;background:#fde8e8;padding:1px 8px;border-radius:3px;font-size:12px}
+/* edit dialog (replica) */
+dialog.ed{border:0;border-radius:6px;padding:0;width:min(720px,94vw);max-height:92vh;overflow:auto;background:#fff;color:#1d2733;box-shadow:0 10px 40px #0004}
+.ed-in{padding:22px 28px 18px}
+.ed h2{font-size:19px;font-weight:500;margin:0 0 18px}
+.f{display:flex;align-items:center;margin:11px 0;font-size:13.5px}
+.f>.k{width:130px;text-align:right;padding-right:14px;color:#445;flex:none}.f>.k i{color:#e03e3e;font-style:normal;margin-right:3px}
+.f>.c{flex:1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.in{border:1px solid #cfe3e0;border-radius:5px;padding:7px 11px;font-size:13.5px;background:#fff;color:#1d2733;width:100%;min-height:34px}
+input.in{outline:0}input.in:focus{border-color:var(--tl)}
+.in.ro{color:#1d2733}.in.sm{width:190px}.in.dis{background:#fafcfc}
+.rd{display:inline-flex;align-items:center;gap:6px;margin-right:12px}.rd s{width:14px;height:14px;border:1px solid #c5d3d3;border-radius:50%;display:inline-block;text-decoration:none}.rd.on s{border:4px solid var(--tl);background:#fff}.rd.on{color:var(--tl);font-weight:600}
+.cb{display:inline-flex;align-items:center;gap:6px;margin-right:14px;min-width:120px}.cb s{width:14px;height:14px;border:1px solid #c5d3d3;border-radius:2px;display:inline-block;text-decoration:none}.cb.on s{background:var(--tl);border-color:var(--tl)}.cb.on{color:var(--tl);font-weight:600}
+.blue-btn{background:#409eff;color:#fff;border:0;border-radius:3px;padding:6px 18px;font-size:12px}
+.ed-bar{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.ed-bar button{padding:8px 18px;border-radius:4px;font-size:13px;cursor:pointer;border:1px solid #d8e2e2;background:#fff;color:#1d2733}.ed-bar .pri{background:var(--tl);border-color:var(--tl);color:#fff}
+.newblk{border:1.5px dashed #e8a317;border-radius:8px;background:#fffaf0;padding:6px 10px 10px;margin:14px 0}
+.newblk .ttl{font-size:12.5px;color:#a87000;font-weight:600;margin:4px 0 2px}
+.dash{color:#8a99a8}
+.err{color:#d64545;font-size:12px}
+.pv{font-size:12.5px;color:#0b6a5c;background:#e8f6f2;border-radius:5px;padding:6px 10px;margin:6px 0 2px 130px}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1d2733;color:#fff;padding:9px 18px;border-radius:6px;font-size:13px;display:none;z-index:99}
+
+.phone{width:330px;border:8px solid #222;border-radius:30px;background:#e6f9f1;overflow:hidden;color:#1d2733}
+.h5{padding:10px 8px 14px;max-height:760px;overflow:auto}
+.bal{background:linear-gradient(120deg,#1db8a0,#3b6fd6);border-radius:12px;padding:8px 12px 10px;color:#fff;margin-bottom:6px}
+.bal .lab{background:#f08030;border-radius:5px;padding:1px 8px;font-size:11px}.bv{font-size:22px;font-weight:700;margin-top:4px}
+.wt{display:flex;gap:8px;margin:6px 0 8px}.wt span{flex:1;text-align:center;padding:7px;border-radius:18px;background:#fde7d6;color:#d5524c;font-weight:700}.wt span.on{background:linear-gradient(90deg,#ff5a6a,#f0436a);color:#fff}
+.sec{background:#f3fff9;border:1px solid #d3efe3;border-radius:10px;padding:8px;margin-bottom:8px}
+.st{font-weight:700;font-size:13.5px;margin-bottom:6px}
+.pm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pm div{border:1px solid #cfe0da;border-radius:7px;background:#fff;padding:6px 4px;font-size:11.5px;display:flex;align-items:center;gap:4px;cursor:pointer;min-height:34px}
+.pm div i{width:18px;height:18px;border-radius:50%;background:#3b6fd6;color:#fff;font-style:normal;font-size:10px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.pm div.sel{border-color:#19b394;background:#dff7ef}
+.tk{display:flex;border-radius:7px;overflow:hidden;color:#fff}.tkl{background:linear-gradient(#27b8c2,#3a8fd6);padding:6px 8px;text-align:center;width:42%}.tkl small{display:block;font-size:9.5px}.tkl b{font-size:20px}
+.tkr{background:linear-gradient(120deg,#3f78e0,#5a6fe6);padding:6px 10px;flex:1;font-size:12px}.tkr b{font-size:15px}.tkr small{font-size:10px}
+.ai{display:flex;align-items:center;gap:6px;border:1.5px solid #ef6a5a;border-radius:8px;background:linear-gradient(90deg,#fff,#fff3ea);padding:2px 10px}
+.ai span{font-weight:700;color:#555}.ai input{border:0;outline:0;background:transparent;font-size:15px;padding:8px 0;width:100%;color:#1d2733}
+.err{color:#d64545;font-size:11.5px;min-height:16px;margin:3px 0}
+.qg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.qg .chip{position:relative;border:1px solid #dfe4e2;border-radius:8px;background:#fff;color:#2b3440;text-align:center;padding:10px 0 8px;font-size:15px;font-weight:700;cursor:pointer}
+.qg .chip.off{color:#b6bec5;background:#f0f2f3;cursor:not-allowed}.qg .chip.off .bd{opacity:.45}
+.bd{position:absolute;top:-4px;right:-3px;background:#f0366f;color:#fff;font-size:9px;border-radius:5px;padding:0 4px;font-weight:700}
+.hot{position:absolute;top:-4px;left:-3px;background:#f0543f;color:#fff;font-size:8.5px;border-radius:4px;padding:0 4px}
+.crown{position:absolute;top:-4px;left:-3px;background:#5b3fd6;color:#fff;font-size:9px;border-radius:4px;padding:0 5px}
+.sub{width:100%;border:3px solid #2f8a3c;border-radius:24px;padding:10px;color:#fff;font-size:15px;font-weight:700;background:linear-gradient(90deg,#8b6fe0,#43b9c4);cursor:pointer;margin-top:4px}
+.ok{color:#0b7a64;font-size:12px;margin-top:6px;min-height:16px}
+.ins{font-size:11.5px;color:#334;margin-top:10px;line-height:1.5}.ins u{color:#19b394}
+.ck{display:flex;gap:8px;align-items:center;cursor:pointer;color:#a87000;font-weight:600;font-size:13px;margin:0}.ck input{width:16px;height:16px;accent-color:#1e8a7a}
+.in:disabled{background:#f3f5f5;color:#aab;cursor:not-allowed}
+</style>
+</head>
+<body>
+<header><b>充值金额设置（首充 / 非首充）</b><span class="tag">原型 v0.3</span><span class="note">示例：渠道数据为 QA 测试值，商户号已隐藏；时间均为 GMT+8</span></header>
+<nav id="tabs">
+<button class="on" data-t="p2">运营后台（现网 + 新增）</button><button data-t="p1">玩家端</button><button data-t="p3">有效范围判定</button><button data-t="p4">取舍与待确认</button>
+</nav>
+<main>
+
+<section class="pane on" id="p2">
+<div class="sticky blue" style="margin-top:0"><b>读法</b>：外壳和「编辑在线支付配置」弹窗按现网截图还原（QA 后台「充值配置 › 在线支付配置」）。<b>橙色虚线框</b>和黄底列是本需求新增：在「最小金额 / 最大金额」下面，为<b>首充用户</b>和<b>非首充（已完成首充）用户</b>分别配置金额范围和快捷金额。点列表「编辑」打开弹窗；勾选后改新增字段再点「确 定」可在<b>玩家端</b>页签看到效果（只存在页面内存里，不会写入线上）。</div>
+<div class="bo">
+ <div class="bo-top"><span>当前时间：<b id="clock"></b></span><span class="env">QA环境</span><span class="bo-user">cs_koi</span></div>
+ <div class="bo-stat">在线人数 21 · 当日注册 43 · 实名认证-待处理 0 · 当日充值成功 57 · 充值 0 · 提款 0 · 提款超时(&gt;10分) 2 · 风控审核 0 · 预算告警 0</div>
+ <div class="bo-wrap">
+  <aside class="bo-side">
+   <div>个人中心</div><div>用户管理</div><div>财务管理</div><div>提现管理</div><div>数据报表</div><div>游戏管理</div>
+   <div class="open">充值配置</div>
+   <div class="sub">支付层级配置</div><div class="sub">充值方式配置</div><div class="sub">收款渠道切换</div><div class="sub cur">在线支付配置</div><div class="sub">银行支付配置</div><div class="sub">虚拟币支付</div><div class="sub">提款方式配置</div>
+  </aside>
+  <div class="bo-main">
+   <div class="bo-bc">位置 › 充值配置 › 在线支付配置</div>
+   <div class="bo-tabs"><span class="on">在线支付配置</span><span>支付渠道动态配置</span><span>支付渠道调整记录</span></div>
+   <div style="margin:10px 0"><span class="fakesel">All ▾</span> <button class="tl">搜索</button> <button class="tl">新增</button></div>
+   <table id="legacy"></table>
+   <div class="note" style="margin-top:6px">黄底两列为新增（把首充 / 非首充的范围直接显示在列表里，避免只能点「编辑」才能看到）。「编辑」的弹窗见下一步。</div>
+  </div>
+ </div>
+</div>
+<dialog id="edlg" class="ed"><div class="ed-in" id="edbody"></div></dialog>
+</section>
+
+<section class="pane" id="p1">
+<div class="row">
+ <div class="phone">
+  <div class="h5">
+   <div class="bal"><span class="lab">Available Balance 👁</span><div class="bv">₱ 56.00</div></div>
+   <div class="wt"><span class="on">Deposit</span><span>Withdraw</span></div>
+   <div class="sec">
+    <div class="st">Payment Method</div>
+    <div class="pm" id="chs"></div>
+   </div>
+   <div class="sec">
+    <div class="st">Promotions</div>
+    <div class="tk"><div class="tkl"><small>DAILY BONUS</small><b>30%</b></div><div class="tkr">Capped at <b>₱ 600</b><br><small>1.5x Turnover Of Deposited</small></div></div>
+   </div>
+   <div class="sec">
+    <div class="st">Deposit Amount</div>
+    <div class="ai"><span>₱</span><input id="amt" type="number" inputmode="numeric" placeholder=""></div>
+    <div class="err" id="err"></div>
+    <div class="qg" id="chips"></div>
+   </div>
+   <button class="sub" id="go">Submit</button>
+   <div class="ok" id="ok"></div>
+   <div class="ins"><b>Deposit Instructions:</b><br>1. Your payment is usually credited within 1–15 minutes after a successful transaction. You will receive an in-app notification once the payment has been credited.<br>2. If you need any assistance, please contact <u>Customer Support.</u></div>
+  </div>
+ </div>
+ <div style="flex:1;min-width:300px" class="card">
+  <h3>模拟条件</h3>
+  <label>用户阶段（累计成功充值笔数）</label>
+  <div class="seg" id="ut"><button class="on" data-v="A">首充用户（0 笔）</button><button data-v="B">非首充用户（已完成首充，≥1 笔）</button></div>
+  <label>说明</label>
+  <div class="note">左侧按 H5 现网「Wallet › Deposit」页面还原（2026-12-08 读取 qa.789node.com/user/walletbox?path=deposits）：渠道网格只显示已启用渠道，顺序与现网一致；Daily Bonus 30% 封顶 ₱600 的券决定快捷金额右上角的粉色赠送角标（金额 × 30%，最多 600）。范围取自后台各渠道配置——去「运营后台」页签编辑某渠道的首充 / 非首充范围后，回来切换阶段看变化。</div>
+  <div class="sticky blue"><b>W1</b> 占位符显示该渠道对本阶段的 <code>Limit 最小~最大</code>；<b>W2</b> 快捷金额 = 该渠道本阶段的档位（未配置用现网默认 9 档），范围外置灰，赠送角标照常按券计算；<b>W3</b> 提交校验沿用现网文案；<b>W4</b> 切换渠道即时刷新、快捷区不重排；<b>W5</b> 首笔充值成功后，下一次进入充值页即切换为非首充配置。</div>
+  <div class="sticky">服务端按同一规则再校验；前台以接口返回的 effectiveMin / effectiveMax / quickAmounts 渲染，不自行计算。</div>
+ </div>
+</div>
+</section>
+
+<section class="pane" id="p3">
+<div class="card"><h3>每个渠道、每个阶段的有效范围</h3>
+<table>
+<tr><th>该渠道本阶段配置</th><th>有效最小</th><th>有效最大</th><th>快捷金额</th></tr>
+<tr><td>最小、最大都留空</td><td>渠道最小金额</td><td>渠道最大金额</td><td>现网默认档位（留空时）</td></tr>
+<tr><td>只填最小</td><td>配置值</td><td>渠道最大金额</td><td>同上</td></tr>
+<tr><td>只填最大</td><td>渠道最小金额</td><td>配置值</td><td>同上</td></tr>
+<tr><td>最小、最大都填</td><td>配置值</td><td>配置值</td><td>配置档位</td></tr>
+</table>
+<p class="note">保存校验：渠道最小 ≤ 阶段最小 ≤ 阶段最大 ≤ 渠道最大；快捷金额每个都要落在该阶段有效范围内、整数、不重复、最多 9 个。阶段判定：进入充值页 / 提交订单时读主库，累计成功充值订单 =0 → 首充；≥1 → 非首充；第 1 笔支付中仍算首充；不读 Redis。成功订单不含后台加币、活动彩金、红包（后台补单待确认）。</p></div>
+<div class="card" style="margin-top:14px"><h3>算一下</h3>
+<label>渠道最小</label><input type="number" id="t1" value="100" style="max-width:160px">
+<label>渠道最大</label><input type="number" id="t2" value="7000" style="max-width:160px">
+<label>阶段最小（留空 = 同渠道）</label><input type="number" id="t3" value="500" style="max-width:160px">
+<label>阶段最大（留空 = 同渠道）</label><input type="number" id="t4" value="" style="max-width:160px">
+<div class="sticky blue" id="tres" style="margin-top:12px"></div></div>
+</section>
+
+<section class="pane" id="p4">
+<div class="sticky blue"><b>现网读取</b>：「编辑在线支付配置」弹窗按 Koi 提供的现网截图还原（支付类型 … 最小 / 最大金额、手续费、返利、流水倍数、币种、状态、通道模式、备注、账号 / 邮箱、层设置、排序、余额）。<b>现网弹窗里没有快捷金额字段</b>，快捷金额现有来源待核对；H5 前台充值页已于 2026-12-08 读取（见下）。</div>
+<div class="sticky"><b>本原型的取舍（v0.3 相对 v0.2）</b>：不再做独立的「充值金额设置」页签，改为直接放进现网「编辑在线支付配置」弹窗，<b>按渠道</b>分别配置首充 / 非首充的金额范围（最小、最大）和快捷金额；每个阶段有一个「勾选后生效」的复选框：不勾选使用原有配置，勾选后才应用下面的范围和快捷金额，留空项沿用现网。保存时校验必须落在渠道最小 ~ 最大之内，所以不会出现「渠道对某阶段不可用」。列表新增两列显示范围。</div>
+<div class="sticky pink"><b>待确认</b>：①按渠道配置会让配置量变大（渠道数 × 2 阶段），是否需要「应用到所有渠道」的批量入口 ②阶段范围是否允许超出渠道范围（目前不允许）③快捷金额现网来源 ④HOT / 赠送角标与自定义档位 ⑤后台补单算不算成功充值 ⑥「已完成首充」有无时间窗口 ⑦阶段判定接口异常时按哪个阶段 ⑧G / B 两站各自后台各一份，platformId ⑨主站 789play 是否共用 ⑩非在线支付方式（银行汇款、投注站等）是否适用 ⑪此原型的按渠道方案与 PRD v0.2 的「全平台一个值」不同，需先定方案再改 PRD。</div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+var LAYERS=["Default layer","Tier 1","Tier 2","Tier 3 (VIP)","Tier 4 (SVIP)","Tier 5 (SVIP)","Tier 6 (SVIP)","Tier 7 (SVIP)","Tier 8 (SVIP)"];
+function ch(id,n,t,min,max,on,layers,m,note,url){return{id:id,n:n,t:t,min:min,max:max,on:on,layers:layers,m:m,note:note,url:url||"（已隐藏）",A:{on:false,min:"",max:"",quick:[]},B:{on:false,min:"",max:"",quick:[]}}}
+var ALL=[0,1,2,3,4,5,6,7];
+var CH=[ch(15,"Gcash","PayMongo",51,10000000,1,[0,1],"paymongo_merchant_id","","https://api.paymongo.com"),
+ch(20,"GCash4","Traxion Pay",10,50000,0,[0],"traxion_merchant_id",""),
+ch(2,"GCASH2","GCASH",11,20000000,1,ALL,"gcash_merchant_id","GCASH 原生只能用 2"),
+ch(3,"Maya","PayMaya",100,7000,1,ALL,"paymaya_merchant_id","PWA9"),
+ch(16,"CoinPH","CoinPH",100,10000000,0,ALL,"coinph_instapay_merchant_id","不太清楚什么暂时先忽略"),
+ch(21,"Bank Card","QRPH",104,1000000,1,ALL,"qrph_merchant_id",""),
+ch(17,"QRPH","QRPH",133,50000,1,[0,1],"qrph_merchant_id","CoinPH"),
+ch(19,"PayCools","PayCools",12,500000,1,ALL,"••••（已隐藏）",""),
+ch(23,"Gcash5","Starpay",20,4000,0,ALL,"••••（已隐藏）",""),
+ch(100,"gcash6","MannyPay",100,50000,1,ALL,"双湖 789Games","")];
+/* 演示配置 */
+CH[0].B={on:true,min:3000,max:"",quick:[3000,5000,10000]};
+CH[3].B={on:true,min:500,max:5000,quick:[500,1000,2000]};
+var QA=[100,200,300,500,1000,5000,10000,50000,100000];
+var stage="A",sel=0;
+function $(i){return document.getElementById(i)}
+function fmt(n){return Number(n).toLocaleString("en-US")}
+function rng(c,k){var g=c[k];if(!g.on)return{min:c.min,max:c.max};return{min:g.min===""?c.min:Number(g.min),max:g.max===""?c.max:Number(g.max)}}
+function isSet(g){return g.on&&(g.min!==""||g.max!=="")}
+function rtxt(c,k){var g=c[k];if(!g.on)return'<span class="mut">同渠道</span>';var r=rng(c,k);return fmt(r.min)+" ~ "+fmt(r.max)+(g.quick.length?'<br><span class="mut" style="font-size:11.5px">档位 '+g.quick.join("/")+'</span>':"")}
+
+/* ---------- 列表 ---------- */
+function drawLegacy(){var h="<tr><th>#</th><th>支付名称</th><th>支付类型</th><th>商户号</th><th>支付层级</th><th>状态</th><th>备注说明</th><th>币种</th><th class='new'>首充范围<em>新增</em></th><th class='new'>非首充范围<em>新增</em></th><th>操作</th></tr>";
+ CH.forEach(function(c,i){h+="<tr><td>"+c.id+"</td><td>"+c.n+"</td><td>"+c.t+"</td><td style='font-size:12px'>"+c.m+"</td><td style='font-size:12px'>"+c.layers.map(function(x){return LAYERS[x]}).join(" ; ")+"</td><td><span class='"+(c.on?"st-on'>正常":"st-off'>关闭")+"</span></td><td>"+c.note+"</td><td>菲律宾比索</td><td class='new' style='font-size:12.5px'>"+rtxt(c,"A")+"</td><td class='new' style='font-size:12.5px'>"+rtxt(c,"B")+"</td><td><a data-ed='"+i+"'>编辑</a><a>"+(c.on?"停用":"启用")+"</a><a class='mut'>删除</a><a>复制</a></td></tr>"});
+ $("legacy").innerHTML=h}
+
+/* ---------- 编辑弹窗 ---------- */
+var cur=-1;
+function f(k,inner,req){return'<div class="f"><div class="k">'+(req?"<i>*</i>":"")+k+':</div><div class="c">'+inner+'</div></div>'}
+function ro(v,cls){return'<div class="in ro dis '+(cls||"")+'">'+(v===""?"&nbsp;":v)+'</div>'}
+function rd(opts,on){return opts.map(function(o,i){return'<span class="rd'+(i===on?" on":"")+'"><s></s>'+o+'</span>'}).join("")}
+function openEd(i){cur=i;var c=CH[i];
+ var h='<h2>编辑在线支付配置</h2>'+
+ f("支付类型",ro(c.t),1)+f("不可见地区",'<div class="in dis" style="color:#aab">请选择</div>')+f("支付名称",ro(c.n),1)+f("商户号",ro(c.m),1)+
+ f("第三方公钥",ro(""))+f("第三方域名",ro(""))+f("终端号",ro(""))+f("扩充资讯",ro(""))+f("请求网址",ro(c.url),1)+
+ f("最小金额",'<div class="in dis sm">'+fmt(c.min)+'</div><span style="color:#445"><i style="color:#e03e3e;font-style:normal">*</i> 最大金额:</span><div class="in dis sm">'+c.max+'</div>',1)+
+ '<div class="newblk">'+
+ f("首充用户",'<label class="ck"><input type="checkbox" id="aOn"'+(c.A.on?" checked":"")+'> 勾选后生效；不勾选使用原有配置（渠道最小 ~ 最大金额）</label>')+
+ f("　金额范围",'<span class="dash">最小</span><input class="in sm" id="aMin" type="number" value="'+c.A.min+'" placeholder="'+c.min+'"'+(c.A.on?"":" disabled")+'><span class="dash">最大</span><input class="in sm" id="aMax" type="number" value="'+c.A.max+'" placeholder="'+c.max+'"'+(c.A.on?"":" disabled")+'>')+
+ f("　快捷金额",'<input class="in" id="aQ" type="text" value="'+c.A.quick.join(",")+'" placeholder="逗号分隔，最多 9 个；留空 = 现网默认档位"'+(c.A.on?"":" disabled")+'>')+
+ f("非首充用户",'<label class="ck"><input type="checkbox" id="bOn"'+(c.B.on?" checked":"")+'> 勾选后生效；不勾选使用原有配置（渠道最小 ~ 最大金额）</label>')+
+ f("　金额范围",'<span class="dash">最小</span><input class="in sm" id="bMin" type="number" value="'+c.B.min+'" placeholder="'+c.min+'"'+(c.B.on?"":" disabled")+'><span class="dash">最大</span><input class="in sm" id="bMax" type="number" value="'+c.B.max+'" placeholder="'+c.max+'"'+(c.B.on?"":" disabled")+'>')+
+ f("　快捷金额",'<input class="in" id="bQ" type="text" value="'+c.B.quick.join(",")+'" placeholder="逗号分隔，最多 9 个；留空 = 现网默认档位"'+(c.B.on?"":" disabled")+'>')+
+ '<div class="pv" id="pvA"></div><div class="pv" id="pvB"></div><div class="err" id="edErr" style="margin:4px 0 0 130px;min-height:18px"></div></div>'+
+ f("手续费",ro("0"))+f("返利",ro(""))+f("流水倍数",ro(""))+f("币种",'<div class="in dis">菲律宾比索</div>',1)+
+ f("状态",rd(["正常","停用","维护"],c.on?0:1),1)+f("通道模式",rd(["第三方","直连模式","Glife","Maya Mini","Glife-OKFUN","Maya-Mini-OKFUN"],0))+
+ f("前台维护说明",ro(""))+f("前端备注说明",ro(""))+f("后台备注说明",ro(c.note))+
+ f("是否需要填写账号",rd(["是","否"],1))+f("是否需要填写邮箱",rd(["是","否"],1))+
+ f("层设置",LAYERS.map(function(l,x){return'<span class="cb'+(c.layers.indexOf(x)>=0?" on":"")+'"><s></s>'+l+'</span>'}).join(""),1)+
+ f("排序",ro("1","sm")+'<span class="dash">（数字越大排位越靠后）</span>')+
+ f("余额查询开关",rd(["开启","关闭"],0))+f("余额",'<button class="blue-btn">刷新</button>')+
+ '<div class="ed-bar"><button id="edno">取 消</button><button class="pri" id="edok">确 定</button></div>';
+ $("edbody").innerHTML=h;pv();$("edlg").showModal()}
+function readQ(s){return s.split(/[,，\s]+/).filter(Boolean).map(Number)}
+function readG(p){return{on:$(p+"On").checked,min:$(p+"Min").value===""?"":Number($(p+"Min").value),max:$(p+"Max").value===""?"":Number($(p+"Max").value),quick:readQ($(p+"Q").value)}}
+function vG(c,g,nm){
+ if(!g.on)return"";
+ var mn=g.min===""?c.min:g.min,mx=g.max===""?c.max:g.max;
+ if([g.min,g.max].some(function(x){return x!==""&&(isNaN(x)||x%1||x<1)}))return nm+"：金额须为正整数";
+ if(mn<c.min||mx>c.max)return nm+"：范围必须在渠道最小 "+fmt(c.min)+" ~ 最大 "+fmt(c.max)+" 之内";
+ if(mn>mx)return nm+"：最小不能大于最大";
+ if(g.quick.length>9)return nm+"：快捷金额最多 9 个";
+ if(g.quick.some(function(x){return isNaN(x)||x%1||x<1}))return nm+"：快捷金额须为正整数";
+ if(new Set(g.quick).size!==g.quick.length)return nm+"：快捷金额不能重复";
+ if(g.quick.some(function(x){return x<mn||x>mx}))return nm+"：快捷金额需落在 "+fmt(mn)+" ~ "+fmt(mx)+" 内";
+ return""}
+function pv(){if(cur<0)return;var c=CH[cur],a=readG("a"),b=readG("b");
+ function t(g,n){if(!g.on)return n+"使用原有配置：₱"+fmt(c.min)+" ~ ₱"+fmt(c.max)+"；快捷金额：现网默认";var mn=g.min===""?c.min:g.min,mx=g.max===""?c.max:g.max;return n+"有效范围：₱"+fmt(mn)+" ~ ₱"+fmt(mx)+(g.min===""&&g.max===""?"（沿用渠道）":"")+"；快捷金额："+(g.quick.length?g.quick.join(" / "):"现网默认")}
+ $("pvA").textContent=t(a,"首充用户 ");$("pvB").textContent=t(b,"非首充用户 ");
+ var e=vG(c,a,"首充")||vG(c,b,"非首充");$("edErr").textContent=e}
+document.addEventListener("input",function(ev){if(ev.target.closest&&ev.target.closest("#edbody"))pv()});
+document.addEventListener("change",function(ev){var t=ev.target;if(t.id==="aOn"||t.id==="bOn"){var p=t.id.charAt(0);["Min","Max","Q"].forEach(function(x){$(p+x).disabled=!t.checked});pv()}});
+document.addEventListener("click",function(ev){
+ var e=ev.target.closest("[data-ed]");if(e){openEd(+e.dataset.ed);return}
+ if(ev.target.id==="edno"){$("edlg").close();return}
+ if(ev.target.id==="edok"){var c=CH[cur],a=readG("a"),b=readG("b"),er=vG(c,a,"首充")||vG(c,b,"非首充");if(er){$("edErr").textContent=er;return}
+  a.quick.sort(function(x,y){return x-y});b.quick.sort(function(x,y){return x-y});c.A=a;c.B=b;$("edlg").close();drawLegacy();render();toast("已保存到页面内存（演示，不会写入线上）")}});
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},2200)}
+
+/* ---------- 玩家端 ---------- */
+var ORDER=[15,2,3,17,19,100,21];
+var HOT=500,CROWN=[5000,100000];
+function byId(id){return CH.filter(function(c){return c.id===id})[0]}
+function bonus(a){return Math.min(Math.round(a*0.3),600)}
+function render(){
+ var list=ORDER.map(byId).filter(function(c){return c&&c.on});
+ if(!CH[sel]||!CH[sel].on||list.indexOf(CH[sel])<0)sel=CH.indexOf(list[0]);
+ var h="";list.forEach(function(c){var i=CH.indexOf(c);h+='<div class="'+(i===sel?"sel":"")+'" data-i="'+i+'"><i>'+c.n.charAt(0).toUpperCase()+'</i>'+c.n+'</div>'});
+ $("chs").innerHTML=h;
+ var c=CH[sel],r=rng(c,stage),g=c[stage];
+ $("amt").placeholder="Limit "+fmt(r.min)+"~"+fmt(r.max);
+ var q=(g.on&&g.quick.length)?g.quick:QA,s="";
+ q.forEach(function(a){var off=a<r.min||a>r.max;s+='<div class="chip'+(off?" off":"")+'" data-a="'+a+'">'+(a===HOT?'<span class="hot">HOT</span>':CROWN.indexOf(a)>=0?'<span class="crown">♛</span>':"")+'<span class="bd">+'+bonus(a)+'</span>'+fmt(a)+'</div>'});
+ $("chips").innerHTML=s;check(false)}
+function check(sub){var r=rng(CH[sel],stage),v=$("amt").value;$("ok").textContent="";
+ if(v===""){$("err").textContent=sub?"This field is required.":"";return false}
+ v=Number(v);if(v<r.min||v>r.max||v%1){$("err").textContent="Please enter an amount between "+fmt(r.min)+"-"+fmt(r.max);return false}
+ $("err").textContent="";return true}
+$("chs").onclick=function(ev){var d=ev.target.closest("[data-i]");if(!d)return;sel=+d.dataset.i;render()};
+$("chips").onclick=function(ev){var d=ev.target.closest(".chip");if(!d||d.classList.contains("off"))return;$("amt").value=d.dataset.a;check(false)};
+$("amt").oninput=function(){check(false)};
+$("go").onclick=function(){if(check(true))$("ok").textContent="✔ 通过校验，将创建订单（示例，不会真实提交）"};
+$("ut").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;stage=b.dataset.v;[].forEach.call($("ut").children,function(x){x.classList.toggle("on",x===b)});render()};
+
+/* ---------- 其他 ---------- */
+function clock(){$("clock").textContent=new Date(Date.now()+8*3600e3).toISOString().slice(0,19).replace("T"," ")+" +08:00"}
+setInterval(clock,1000);clock();
+function calc(){var a=+$("t1").value,b=+$("t2").value,x=$("t3").value,y=$("t4").value,mn=x===""?a:+x,mx=y===""?b:+y,e="";
+ if(mn<a||mx>b)e="❌ 超出渠道范围，后台不允许保存";else if(mn>mx)e="❌ 最小大于最大，不允许保存";
+ $("tres").textContent=e||("有效范围 "+mn+" ~ "+mx+(x===""&&y===""?"（沿用渠道）":""))}
+["t1","t2","t3","t4"].forEach(function(i){$(i).oninput=calc});calc();
+$("tabs").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;[].forEach.call($("tabs").children,function(x){x.classList.toggle("on",x===b)});[].forEach.call(document.querySelectorAll(".pane"),function(p){p.classList.toggle("on",p.id===b.dataset.t)})};
+drawLegacy();render();
+</script>
+</body>
+</html>

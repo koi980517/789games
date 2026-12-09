@@ -35,6 +35,7 @@ button{font-family:inherit}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th{background:#f9fafb;text-align:left;padding:11px 14px;color:#374151;border-bottom:1px solid #e5e7eb}
 td{padding:12px 14px;border-bottom:1px solid #f1f5f9}
+th,td:nth-child(1),td:nth-child(2),td:nth-child(4),td:nth-child(5),td:nth-child(6),td:nth-child(7){white-space:nowrap}
 .sw{width:44px;height:26px;border-radius:13px;border:0;cursor:pointer;position:relative;background:#9ca3af;vertical-align:middle}
 .sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
 .sw.on{background:#16a34a}.sw.on i{left:21px}
@@ -99,8 +100,8 @@ td{padding:12px 14px;border-bottom:1px solid #f1f5f9}
       <div class="note">App 端白名单用户进入该游戏时使用「游戏 B 链接」，其他用户仍进入游戏 A。配置与白名单只能新增，后台无删除功能。示例数据，非线上配置。</div>
       <div class="card"><table>
         <tr><th>配置 ID</th><th>游戏（游戏 A）</th><th>游戏 B 跳转链接</th><th>白名单人数</th><th>功能开关</th><th>更新时间（GMT+8）</th><th>操作</th></tr>
-        <tr><td>1</td><td>Lucky Slots（示例）</td><td style="color:#4b5563;word-break:break-all">https://games.example.com/launch/lucky-slots-v2?channel=test</td><td>120</td><td><button class="sw on" data-id="1" aria-label="切换开关"><i></i></button> <span id="lb1">开启</span></td><td style="color:#6b7280">2026-12-08 17:40:12</td><td><a data-go="v-edit">编辑</a> &nbsp;<a data-go="v-stat">统计</a> &nbsp;<a>日志</a></td></tr>
-        <tr><td>2</td><td>Dragon Spin（示例）</td><td style="color:#4b5563;word-break:break-all">https://games.example.com/launch/dragon-spin-beta</td><td>35</td><td><button class="sw" data-id="2" aria-label="切换开关"><i></i></button> <span id="lb2">关闭</span></td><td style="color:#6b7280">2026-12-07 11:05:49</td><td><a data-go="v-edit">编辑</a> &nbsp;<a data-go="v-stat">统计</a> &nbsp;<a>日志</a></td></tr>
+        <tr><td>1</td><td>示例厂商 A / Lucky Slots</td><td style="color:#4b5563;word-break:break-all">https://games.example.com/launch/lucky-slots-v2?channel=test</td><td>120</td><td><button class="sw on" data-id="1" aria-label="切换开关"><i></i></button> <span id="lb1">开启</span></td><td style="color:#6b7280">2026-12-08 17:40:12</td><td><a data-go="v-edit">编辑</a> &nbsp;<a data-go="v-stat">统计</a> &nbsp;<a>日志</a></td></tr>
+        <tr><td>2</td><td>示例厂商 B / Dragon Spin</td><td style="color:#4b5563;word-break:break-all">https://games.example.com/launch/dragon-spin-beta</td><td>35</td><td><button class="sw" data-id="2" aria-label="切换开关"><i></i></button> <span id="lb2">关闭</span></td><td style="color:#6b7280">2026-12-07 11:05:49</td><td><a data-go="v-edit">编辑</a> &nbsp;<a data-go="v-stat">统计</a> &nbsp;<a>日志</a></td></tr>
       </table></div>
       <div class="hint" style="margin-top:10px">操作列无「删除」；如需删除，需由后端在后台之外处理。</div>
     </div>
@@ -116,7 +117,7 @@ td{padding:12px 14px;border-bottom:1px solid #f1f5f9}
     <div class="form">
       <div class="fcard">
         <div class="sec">基础</div>
-        <div class="row"><label><span style="color:#dc2626">*</span> 游戏（游戏 A）</label><div><div class="inp" style="width:320px">Lucky Slots（示例）</div><div class="hint">一个配置只对应一个游戏；同一游戏只允许一条开启的配置</div></div></div>
+        <div class="row"><label><span style="color:#dc2626">*</span> 游戏（游戏 A）</label><div><select class="inp" style="width:320px"><option>请选择游戏</option><optgroup label="示例厂商 A"><option selected>Lucky Slots</option><option>Super Wheel</option></optgroup><optgroup label="示例厂商 B"><option>Dragon Spin</option><option>Fortune Cards</option></optgroup></select><div class="hint">选项读取现网已有游戏列表（厂商 / 游戏名称），不能手填；一个配置只对应一个游戏；同一游戏只允许一条开启的配置</div></div></div>
         <div class="row"><label>功能开关</label><div><button class="sw" id="ed-sw" aria-label="功能开关"><i></i></button> <span id="ed-lb">关闭</span> <span class="hint" style="display:inline;margin-left:8px">新建默认关闭</span></div></div>
         <div class="row"><label>适用端</label><div>App（iOS + Android） <span class="hint" style="display:inline;margin-left:8px">本期固定，H5 / PC 不生效</span></div></div>
         <div class="sec">跳转链接</div>

@@ -193,7 +193,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
 <body>
 <div class="top">
   <h1>用户行为触达管理 · 营销配置后台</h1>
-  <span class="ver">原型 V1.4</span>
+  <span class="ver">原型 V1.5</span>
   <span class="note">营销系统，玩家看不到规则 · 示例数据，非线上配置 · 时间均为 GMT+8 · 依据白板手写规则（2026-12-03）</span>
 </div>
 <div class="tabs" role="tablist" id="tabs">
@@ -518,10 +518,10 @@ function mk(id,name,idt,cum,day,tm,act,ch,pop,sms,push,prio,st){
 var rules=[
  mk('J1','游客在线 10 分钟转注册','guest',N('any'),N('any'),TM('online',10,'m'),'A0',{popup:1,sms:0,push:0},{t:'Join 789games',b:'Create your account in 10 seconds and spin for {reward}.',c:'Register Now',f:'each'},'',{t:'',b:''},50,[420,388,61]),
  mk('J2','注册用户 10 分钟未首存','user',N('eq',0),N('any'),TM('event',10,'m',{evt:'reg'}),'A1',{popup:1,sms:0,push:0},{t:'Get {reward}!',b:'Make your first deposit now and we double it.',c:'Deposit Now',f:'each'},'',{t:'',b:''},60,[356,301,74]),
- mk('J3','首存用户 24 小时未二存','user',N('eq',1),N('any'),TM('event',24,'h',{evt:'dep'}),'A2',{popup:0,sms:1,push:1},{t:'',b:'',c:'',f:'daily'},'789games: Your 2nd deposit is waiting. Top up now and get a {reward}. Reply STOP to opt out.',{t:'Your bonus is ready',b:'Deposit again and get a {reward}.'},60,[298,251,43]),
- mk('J4','二存用户 24 小时未三存','user',N('eq',2),N('any'),TM('event',24,'h',{evt:'dep'}),'A3',{popup:0,sms:1,push:1},{t:'',b:'',c:'',f:'daily'},'789games: Make your 3rd deposit and get {reward}! Reply STOP to opt out.',{t:'Free Spins are waiting',b:'Deposit now to claim {reward}.'},60,[212,176,29]),
- mk('J5','三存用户 24 小时未四存（仅提醒）','user',N('eq',3),N('any'),TM('event',24,'h',{evt:'dep'}),'',{popup:0,sms:1,push:1},{t:'',b:'',c:'',f:'daily'},'789games: Your 4th deposit unlocks more rewards. Come back and play! Reply STOP to opt out.',{t:'We miss you',b:'Your next deposit unlocks more rewards.'},40,[97,81,9]),
- mk('J6','三存用户 48 小时未四存','user',N('eq',3),N('any'),TM('event',48,'h',{evt:'dep'}),'A4',{popup:0,sms:1,push:1},{t:'',b:'',c:'',f:'daily'},'789games: Deposit now and get {reward}. Reply STOP to opt out.',{t:'Deposit 150, get 150',b:'{reward} is yours for a limited time.'},50,[59,44,6])
+ mk('J3','首存用户 24 小时未二存','user',N('eq',1),N('any'),TM('event',24,'h',{evt:'dep'}),'A2',{popup:0,sms:1,push:1},{t:'',b:'',c:'',f:'daily'},'789games: Your 2nd deposit is waiting. Top up now and get a {reward}. {link} Reply STOP to opt out.',{t:'Your bonus is ready',b:'Deposit again and get a {reward}.'},60,[298,251,43]),
+ mk('J4','二存用户 24 小时未三存','user',N('eq',2),N('any'),TM('event',24,'h',{evt:'dep'}),'A3',{popup:0,sms:1,push:1},{t:'',b:'',c:'',f:'daily'},'789games: Make your 3rd deposit and get {reward}! {link} Reply STOP to opt out.',{t:'Free Spins are waiting',b:'Deposit now to claim {reward}.'},60,[212,176,29]),
+ mk('J5','三存用户 24 小时未四存（仅提醒）','user',N('eq',3),N('any'),TM('event',24,'h',{evt:'dep'}),'',{popup:0,sms:1,push:1},{t:'',b:'',c:'',f:'daily'},'789games: Your 4th deposit unlocks more rewards. Come back and play! {link} Reply STOP to opt out.',{t:'We miss you',b:'Your next deposit unlocks more rewards.'},40,[97,81,9]),
+ mk('J6','三存用户 48 小时未四存','user',N('eq',3),N('any'),TM('event',48,'h',{evt:'dep'}),'A4',{popup:0,sms:1,push:1},{t:'',b:'',c:'',f:'daily'},'789games: Deposit now and get {reward}. {link} Reply STOP to opt out.',{t:'Deposit 150, get 150',b:'{reward} is yours for a limited time.'},50,[59,44,6])
 ];
 (function(){
   var j7=mk('J7','老用户上次存款间隔 30 分钟引导再存','user',N('ge',1),N('any'),TM('lastdep',30,'m'),'',{popup:1,sms:0,push:0},{t:'Top up again, get {reward}',b:'It has been a while since your last deposit. Deposit now to claim your reward.',c:'Deposit Now',f:'each'},'',{t:'',b:''},45,[120,104,19]);
@@ -530,7 +530,7 @@ var rules=[
 var stasks=[],ptasks=[];
 function normRule(r){
   r.smsTask=r.smsTask||'';r.pushTask=r.pushTask||'';
-  if(r.sms){var id='S'+(stasks.length+1);stasks.push({id:id,name:r.name,rid:r.id,text:r.sms,api:'auto',on:true});r.smsTask=id}
+  if(r.sms){var id='S'+(stasks.length+1);stasks.push({id:id,name:r.name,rid:r.id,text:r.sms,link:'deposit',api:'auto',on:true});r.smsTask=id}
   if(r.push&&r.push.t){var pid='P'+(ptasks.length+1);ptasks.push({id:pid,name:r.name,rid:r.id,title:r.push.t,text:r.push.b,link:'act',api:'EL',on:true});r.pushTask=pid}
   delete r.sms;delete r.push;return r;
 }
@@ -551,13 +551,15 @@ var AUTHS=['Bearer','Basic','API Key'];
 stasks.forEach(function(t){t.cfg=cloneCfg('sms');delete t.api});ptasks.forEach(function(t){t.cfg=cloneCfg('push');delete t.api});
 var LINKS={act:'活动详情（关联活动）',deposit:'充值页',home:'首页'};
 var GOS=[['act','活动详情页（关联活动）'],['auth','登录 / 注册页'],['register','注册页'],['login','登录页'],['deposit','充值页'],['wallet','钱包页'],['games','游戏大厅'],['home','首页']];
+function smsLink(k,actId){return 'https://789.ph/'+({act:'a/'+(actId||'act'),auth:'login',register:'register',login:'login',deposit:'deposit',wallet:'wallet',games:'games',home:'h'}[k]||'h')}
+function tkPg(k,r){if(k==='act'){var a=r&&aOf(r.act);return a?'活动详情页「'+a.name+'」':'活动详情页'}return goName(k)}
 function goName(k){var f=GOS.filter(function(x){return x[0]===k})[0];return f?f[1]:k}
 function goPg(r){var g=(r.pop&&r.pop.go)||'act';if(g==='act'){var a=aOf(r.act);return a?'活动详情页「'+a.name+'」':'活动详情页（未关联活动）'}return goName(g)}
 var SMART_PREFIX=['0908','0918','0919','0928'];
 function sTask(id){for(var i=0;i<stasks.length;i++)if(stasks[i].id===id)return stasks[i];return null}
 function pTask(id){for(var i=0;i<ptasks.length;i++)if(ptasks[i].id===id)return ptasks[i];return null}
 function apiOf(kind,id){var a=APIS[kind];for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
-function smsTextOf(r){var t=sTask(r.smsTask);return t&&t.on?t.text:''}
+function smsTextOf(r){var t=sTask(r.smsTask);return t&&t.on?t.text.split('{link}').join(smsLink(t.link,r.act)):''}
 function pushOf(r){var t=pTask(r.pushTask);return t&&t.on?{t:t.title,b:t.text}:{t:'',b:''}}
 function reqPreview(api,vars){
   var b=api.body;
@@ -885,7 +887,7 @@ function uxHtml(){
     h+='<div style="border:1px solid #d8dfe5;border-radius:8px;padding:12px;margin-bottom:12px;'+(r.on?'':'opacity:.55')+'"><div><b>'+r.id+'</b> '+esc(r.name)+(r.on?'':' <span class="st-bad">已停用</span>')+' <small class="empty">优先级 '+r.prio+' · '+(FQ[r.fq]||'')+'</small></div>'
      +'<div class="empty" style="margin:4px 0 8px">触发：'+cond+'　触达：'+chips(r)+'</div>'
      +'<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start">'+(pv||'<div class="empty">未勾选任何触达方式，玩家看不到。</div>')
-     +'<div style="flex:1 1 220px;min-width:220px"><div class="empty" style="margin-bottom:4px">玩家之后的体验</div><div style="font-size:13px;line-height:1.7">① 看到上面的触达内容<br>② 点击后进入：'+esc(r.ch.popup?goPg(r):(r.ch.push?(LINKS[(pTask(r.pushTask)||{}).link]||'—'):'—'))+'<br>③ 完成要求后获得：'+(ri?'₱'+ri.bonus+' 奖金 · 打码 '+ri.wager+'x · 有效 '+ri.days+' 天'+(ri.fp&&fpOf(ri.fp)?' · '+fpOf(ri.fp).spins+' 转 Freespin':''):'按梯度发放')+'<br>④ 自动打开：'+esc(donePg(r))+'<br>⑤ 此任务不再对该玩家出现</div></div></div></div>';
+     +'<div style="flex:1 1 220px;min-width:220px"><div class="empty" style="margin-bottom:4px">玩家之后的体验</div><div style="font-size:13px;line-height:1.7">① 看到上面的触达内容<br>② 点击后进入：'+esc([r.ch.popup?'弹窗 → '+goPg(r):'',r.ch.push?'Push → '+tkPg((pTask(r.pushTask)||{}).link||'act',r):'',r.ch.sms?'短信 → '+tkPg((sTask(r.smsTask)||{}).link||'act',r):''].filter(Boolean).join('；')||'—')+'<br>③ 完成要求后获得：'+(ri?'₱'+ri.bonus+' 奖金 · 打码 '+ri.wager+'x · 有效 '+ri.days+' 天'+(ri.fp&&fpOf(ri.fp)?' · '+fpOf(ri.fp).spins+' 转 Freespin':''):'按梯度发放')+'<br>④ 自动打开：'+esc(donePg(r))+'<br>⑤ 此任务不再对该玩家出现</div></div></div></div>';
     sim.amt=sv;
   });
   return h;
@@ -968,12 +970,12 @@ function taskSysHtml(kind){
   var isS=kind==='sms',list=isS?stasks:ptasks,nm=isS?'短信':'Push';
   var h='<div class="a-tip">'+nm+'任务 = 任务名称 + 任务文案 + 调用的第三方接口。规则触发后，按所选任务的文案，调用第三方接口发送。每个任务各自配置第三方接口（地址、鉴权、密钥、请求体、超时重试），接口地址、密钥为示例数据，原型不会真实调用第三方。</div>';
   h+='<div class="sec">'+nm+'任务 <button class="btn pri sm" type="button" id="addTask">+ 新增任务</button><span class="empty">共 '+list.length+' 个</span></div>'
-   +'<table class="t" style="min-width:900px"><tr><th>编号</th><th>任务名称</th><th>任务文案</th>'+(isS?'':'<th>点击跳转</th>')+'<th>第三方接口</th><th>被哪些规则引用</th><th>状态</th><th>操作</th></tr>'
+   +'<table class="t" style="min-width:900px"><tr><th>编号</th><th>任务名称</th><th>任务文案</th><th>点击跳转</th>'+'<th>第三方接口</th><th>被哪些规则引用</th><th>状态</th><th>操作</th></tr>'
    +list.map(function(t,i){
       var u=rules.filter(function(r){return (isS?r.smsTask:r.pushTask)===t.id}).map(function(r){return r.id}).join('、')||'—';
       var txt=isS?t.text:('<b>'+esc(t.title)+'</b><br>'+esc(t.text));
       var apiTxt='<small>'+esc(t.cfg.method+' '+t.cfg.url)+'<br>'+t.cfg.auth+' · 超时 '+t.cfg.timeout+' 秒 · 重试 '+t.cfg.retry+' 次</small>';
-      return '<tr class="'+(t.on?'':'off')+'"><td>'+t.id+'</td><td>'+esc(t.name)+'</td><td style="max-width:360px">'+(isS?esc(t.text):txt)+'</td>'+(isS?'':'<td>'+LINKS[t.link]+'</td>')+'<td>'+apiTxt+'</td><td>'+u+'</td>'
+      return '<tr class="'+(t.on?'':'off')+'"><td>'+t.id+'</td><td>'+esc(t.name)+'</td><td style="max-width:360px">'+(isS?esc(t.text):txt)+'</td><td>'+goName(t.link||'act')+'</td>'+'<td>'+apiTxt+'</td><td>'+u+'</td>'
        +'<td><button class="sw" type="button" role="switch" aria-checked="'+t.on+'" aria-label="开关 '+t.id+'" data-tsw="'+i+'"></button></td>'
        +'<td><button class="lnk" type="button" data-te="'+i+'">编辑 / 测试</button><button class="lnk" type="button" data-tc="'+i+'">复制</button></td></tr>';
     }).join('')+'</table>';
@@ -981,8 +983,8 @@ function taskSysHtml(kind){
 }
 function sampleVars(kind,text,title,link,actId,api){
   var rr={act:actId};
-  if(kind==='sms')return {phone:'+639171234567',sender:api?api.sender:'',text:fill(text,rr),key:api?api.key:''};
-  var dl={act:'app://activity/'+(actId||''),deposit:'app://deposit',home:'app://home'}[link];
+  if(kind==='sms')return {phone:'+639171234567',sender:api?api.sender:'',text:fill(String(text||'').split('{link}').join(smsLink(link,actId)),rr),key:api?api.key:''};
+  var dl=link==='act'?'app://activity/'+(actId||''):'app://'+link;
   return {token:'tok_example_8f21',title:fill(title,rr),text:fill(text,rr),deeplink:dl,key:api?api.key:''};
 }
 function mockCall(api,box,detail){
@@ -1002,8 +1004,8 @@ function openTask(kind,i,isNew){
   dr.innerHTML='<header><b>'+(isNew?'新增'+nm+'任务':'编辑'+nm+'任务 '+d.id)+'</b><button type="button" id="dX" aria-label="关闭">×</button></header><div class="dmain"><div class="dbody">'
    +'<fieldset><legend>① 任务名称</legend><div class="f"><span class="req">任务名称</span><div><select id="tName"><option value="">请选择已配置的任务</option>'+rules.map(function(r){return '<option value="'+r.id+'"'+(r.id===d.rid?' selected':'')+'>'+r.id+' '+esc(r.name)+'</option>'}).join('')+'</select><small>编号 '+d.id+'。任务名称只能从「引导任务列表」里已配置的任务中选择，不能自己新建名称。</small></div></div></fieldset>'
    +'<fieldset><legend>② 任务配置文字（English，{reward} 自动替换为规则关联活动的奖励）</legend>'
-   +(isS?'<div class="f"><span class="req">短信内容</span><div><textarea id="tText" maxlength="300" style="min-height:90px">'+esc(d.text)+'</textarea><small id="tN"></small></div></div>'
-        :'<div class="f"><span class="req">Push 标题</span><div><input type="text" id="tTitle" value="'+esc(d.title)+'" maxlength="40"></div></div><div class="f"><span class="req">Push 内容</span><div><textarea id="tText" maxlength="100">'+esc(d.text)+'</textarea></div></div><div class="f"><span>点击跳转</span><div><select id="tLink">'+opt(Object.keys(LINKS).map(function(k){return [k,LINKS[k]]}),d.link)+'</select><small>走推送 deeplink 路由表，不在表里的落首页。</small></div></div>')
+   +(isS?'<div class="f"><span class="req">短信内容</span><div><textarea id="tText" maxlength="300" style="min-height:90px">'+esc(d.text)+'</textarea><small id="tN"></small></div></div><div class="f"><span class="req">点击跳转页面</span><div><select id="tLink">'+opt(GOS,d.link||'act')+'</select><small>短信里用 {link} 放跳转链接（自动生成短链），玩家点开后进入这里选的页面。</small></div></div>'
+        :'<div class="f"><span class="req">Push 标题</span><div><input type="text" id="tTitle" value="'+esc(d.title)+'" maxlength="40"></div></div><div class="f"><span class="req">Push 内容</span><div><textarea id="tText" maxlength="100">'+esc(d.text)+'</textarea></div></div><div class="f"><span>点击跳转</span><div><select id="tLink">'+opt(GOS,d.link||'act')+'</select><small>点击 Push 后打开的页面，走推送 deeplink 路由表，不在表里的落首页。</small></div></div>')
    +'</fieldset>'
    +'<fieldset><legend>③ 第三方接口配置（本任务独立配置）</legend>'
    +'<div class="f"><span class="req">接口地址</span><div><input type="text" id="aUrl" value="'+esc(c0.url)+'"><small>必须是 https 开头。</small></div></div>'
@@ -1020,10 +1022,10 @@ function openTask(kind,i,isNew){
   tEd.act='A2';
   var apiNow=function(){return {id:d.id,on:true,url:$('#aUrl').value,method:$('#aMethod').value,auth:$('#aAuth').value,key:d.cfg.key,sender:$('#aSender').value,body:$('#aBody').value,timeout:+$('#aTo').value,retry:+$('#aRe').value}};
   var render=function(){
-    var text=$('#tText').value,title=isS?'':$('#tTitle').value,link=isS?'':$('#tLink').value,api=apiNow(),rr={act:tEd.act};
-    if(isS){var x=fill(text,rr);$('#tN').textContent='渲染后 '+x.length+' 字符（建议 ≤160，超出按多条计费）'+(/STOP/i.test(text)?'':' · 缺少 STOP 退订提示')}
+    var text=$('#tText').value,title=isS?'':$('#tTitle').value,link=$('#tLink').value,api=apiNow(),rr={act:tEd.act};
+    if(isS){var x=fill(text.split('{link}').join(smsLink(link,tEd.act)),rr);$('#tN').textContent='渲染后 '+x.length+' 字符（建议 ≤160，超出按多条计费）'+(/STOP/i.test(text)?'':' · 缺少 STOP 退订提示')+(text.indexOf('{link}')>-1?'':' · 缺少 {link}，玩家点不到跳转链接')}
     var h='<div class="row" style="margin-bottom:8px"><label class="empty">预览用活动 <select id="tAct">'+acts.map(function(a){return '<option value="'+a.id+'"'+(a.id===tEd.act?' selected':'')+'>'+a.id+' '+esc(a.name)+'</option>'}).join('')+'</select></label></div>'
-      +(isS?smsHTML(text,rr):pushHTML(title,text,rr))
+      +(isS?smsHTML(text.split('{link}').join(smsLink(link,tEd.act)),rr):pushHTML(title,text,rr))
       +'<div class="sec" style="margin-top:14px">将发给第三方的请求（密钥已打码）</div><pre class="req">'+esc(reqPreview(api,sampleVars(kind,text,title,link,tEd.act,api)))+'</pre>'
       +'<div class="sec" style="margin-top:14px">测试发送</div><input type="text" id="tTo" placeholder="'+(isS?'手机号，如 09171234567':'测试设备 token')+'" style="width:100%;border:1px solid #c5d0d7;border-radius:4px;padding:6px 8px"><div class="row" style="margin-top:6px"><button class="btn sm" type="button" id="tGo">发送测试</button></div><div id="tRes"></div>';
     var keep=$('#tTo')?$('#tTo').value:'';
@@ -1043,7 +1045,7 @@ function openTask(kind,i,isNew){
   $('#dX').onclick=$('#dCancel').onclick=close;
   $('#dSave').onclick=function(){
     var cf=apiNow(),nk=$('#aKey').value.trim(),n={rid:$('#tName').value,name:($('#tName').value?rules.filter(function(r){return r.id===$('#tName').value})[0].name:''),text:$('#tText').value.trim(),cfg:{url:cf.url,method:cf.method,auth:cf.auth,key:nk?'••••'+nk.slice(-4):d.cfg.key,sender:cf.sender,body:cf.body,timeout:cf.timeout,retry:cf.retry}},e='';
-    if(!isS){n.title=$('#tTitle').value.trim();n.link=$('#tLink').value}
+    n.link=$('#tLink').value;if(!isS){n.title=$('#tTitle').value.trim()}
     if(!n.rid)e='请选择任务名称（只能从已配置的任务中选）';
     else if(isS&&!n.text)e='请填写短信内容';
     else if(isS&&n.text.length>300)e='短信内容不能超过 300 字符';

@@ -193,7 +193,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
 <body>
 <div class="top">
   <h1>用户行为触达管理 · 营销配置后台</h1>
-  <span class="ver">原型 V1.5</span>
+  <span class="ver">原型 V1.6</span>
   <span class="note">营销系统，玩家看不到规则 · 示例数据，非线上配置 · 时间均为 GMT+8 · 依据白板手写规则（2026-12-03）</span>
 </div>
 <div class="tabs" role="tablist" id="tabs">
@@ -684,7 +684,7 @@ function renderPlayer(){
   }else mask.classList.remove('on');
   $('#hits').innerHTML=hits.length?hits.map(function(r){
     var a=aOf(r.act),ri=rwInfo(r);
-    return '<div class="hit"><b>'+r.id+'</b> '+esc(r.name)+' <small class="empty">优先级 '+r.prio+'</small><div style="margin-top:4px">'+chips(r)+(a?'<span class="chip w">'+esc(a.name)+' · '+esc(a.cn)+'</span>':'')+'</div>'+(ri?'<div class="empty" style="margin-top:4px">累计存款 ₱'+sim.amt+' → '+esc(ri.txt)+'</div>':'')+'</div>';
+    return '<div class="hit"><b>'+r.id+'</b> '+esc(r.name)+' <small class="empty">优先级 '+r.prio+'</small><div style="margin-top:4px">'+chips(r)+(a?'<span class="chip w">'+esc(a.name)+' · '+esc(a.cn)+'</span>':'')+'</div>'+(ri?'<div class="empty" style="margin-top:4px">累计存款 ₱'+sim.amt+' → '+esc(ri.txt)+'</div>':'')+'<div class="empty" style="margin-top:4px">点击跳转页面：'+esc([r.ch.popup?'弹窗 → '+goPg(r):'',r.ch.push?'Push → '+tkPg((pTask(r.pushTask)||{}).link||'act',r):'',r.ch.sms?'短信 → '+tkPg((sTask(r.smsTask)||{}).link||'act',r):''].filter(Boolean).join('；')||'—')+'</div></div>';
   }).join(''):'<div class="empty">当前这位玩家没有命中任何规则。</div>';
   var dn=rules.filter(function(r){return r.id===sim.done})[0];
   if(dn)$('#hits').innerHTML+='<div class="hit" style="border-color:#9ccfb0"><b>'+dn.id+'</b> '+esc(dn.name)+' <small class="empty">已完成</small><div style="margin-top:4px" class="empty">玩家完成任务后，自动跳转到：<b>'+esc(donePg(dn))+'</b>，展示已获得的奖励、打码进度和有效期；此任务不再对该玩家弹出。</div></div>';

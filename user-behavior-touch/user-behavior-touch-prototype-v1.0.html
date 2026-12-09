@@ -1181,7 +1181,7 @@ function openEdit(i,isNew){
   +'<fieldset><legend>⑦ 奖励配置</legend>'
   +'<input type="hidden" id="rwSrc" value="tier">'
   +'<div id="rwBox">'
-  +'<div class="f"><span>关联福利</span><div><select id="rwWelf" style="max-width:320px">'+opt(WELF,d.rw.welfare)+'</select><small>奖励按哪类福利发放并展示在玩家的福利里（福利清单示例，待确认）。</small></div></div>'
+  +'<div class="f"><span>关联福利</span><div><select id="rwWelf" style="max-width:320px">'+opt(WELF,d.rw.welfare)+'</select><small>用户完成充值后，可获得对应的奖励内容。</small></div></div>'
   +'<div class="f"><span>用户梯度</span><div><div class="row" style="margin-bottom:6px"><button class="btn sm" type="button" id="rwAdd">+ 新增一档</button><button class="btn sm" type="button" id="rwSeed">恢复示例梯度（22 档）</button><span class="empty" id="rwCnt"></span></div><div id="rwTbl" style="max-height:340px;overflow:auto;border:1px solid #e3e3e3;border-radius:4px"></div><small>每一档的 Freespin 在下拉里选择一个已配置的 Freespin 配置（停用的配置不能保存），不同档可以选不同配置。累计存款金额按服务端支付成功且入账的历史累计存款额统计（口径待确认）。第一档必须从 0 开始，金额逐档递增；打码量 = 奖金需完成的流水倍数；时效 = 奖励发放后的有效天数，过期作废；示例数据。</small></div></div>'
   +'</div></fieldset>'
   +'<div class="err" id="eErr"></div></div><div class="dprev" id="dPrev"></div></div>'

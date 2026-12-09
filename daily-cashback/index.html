@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>789bingo 次日返水与投注奖励活动（1.5%+2%）原型 v2.6</title>
+<title>789bingo 次日返水与投注奖励活动（1.5%+2%）原型 v2.7</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",Nunito,sans-serif;background:#EEF0F4;color:#1F2430}
@@ -275,27 +275,15 @@ table.at tr.hl td{background:#F2F8FF}table.at tr.gray td{color:#9AA1AD}
 .sec{background:#fff;border-radius:8px;padding:14px 16px;margin-bottom:14px}.sec-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;margin-bottom:12px}.sec-h .no{width:22px;height:22px;border-radius:50%;background:#2A6FDB;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px}.sec-r{margin-left:auto;font-weight:400;font-size:12.5px;color:#4A5262;display:flex;align-items:center;gap:6px}
 .tg{display:inline-flex;border:1px solid #CBD1DA;border-radius:4px;overflow:hidden;vertical-align:middle}.tg button{border:0;background:#fff;color:#4A5262;padding:4px 14px;font-size:12.5px}.tg button.on{background:#E8253A;color:#fff}.tg button.off{background:#C5CBD5;color:#fff}
 .cfgwrap{display:flex;gap:16px;align-items:flex-start}.cfgmain{flex:1;min-width:0}.cfgpv{width:300px;flex-shrink:0;position:sticky;top:10px}
-#smsx{font-size:14px;color:#303133}
-#smsx .sdemo{padding:10px 14px;border:1px dashed #b0b6c0;background:#fff;border-radius:6px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:13px;margin-bottom:12px}
-#smsx .sdemo b{color:#e6a23c}#smsx .sdemo button{border:1px solid #c5cad3;background:#fff;border-radius:4px;padding:4px 12px;cursor:pointer}#smsx .sdemo button.on{background:#409eff;border-color:#409eff;color:#fff}
-#smsx .frame{background:#f0f2f5;border:1px solid #cfd4dc;border-radius:6px;overflow:hidden;position:relative;min-height:600px}
-#smsx .topbar{height:46px;background:#1f5fa8;color:#fff;display:flex;align-items:center;padding:0 16px}#smsx .topbar .r{margin-left:auto;display:flex;gap:18px}
-#smsx .layout{display:flex;min-height:554px}#smsx .side{width:180px;background:#dfeaf3;padding:10px 0}#smsx .side div{padding:10px 18px;color:#46627f}#smsx .side .grp{font-weight:600;color:#1f5fa8}#smsx .side .act{background:#c9dcee;color:#1f5fa8}
-#smsx .main{flex:1;padding:12px 18px}#smsx .crumb2{color:#606266;margin-bottom:10px}#smsx .crumb2 span{color:#909399;margin:0 6px}
-#smsx .card2{background:#fff;border:1px solid #e4e7ed;border-radius:4px}#smsx .tabs2{display:flex;border-bottom:1px solid #e4e7ed;background:#f5f7fa}#smsx .tabs2 div{padding:11px 20px;color:#606266}#smsx .tabs2 .t-act{background:#fff;color:#409eff;border-bottom:2px solid #409eff;margin-bottom:-1px}
-#smsx .pad{padding:16px}#smsx table{width:100%;border-collapse:collapse}#smsx th,#smsx td{border:1px solid #ebeef5;padding:10px 12px;text-align:center}#smsx th{background:#f5f7fa;color:#606266;font-weight:600;white-space:nowrap}
-#smsx input[type=text],#smsx input[type=number],#smsx select,#smsx textarea{border:1px solid #dcdfe6;border-radius:4px;padding:7px 10px;font:inherit;color:#303133;background:#fff}
-#smsx .sw2{display:inline-block;width:40px;height:20px;border-radius:10px;background:#13ce66;position:relative;vertical-align:middle}#smsx .sw2::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
-#smsx .btn2{border:1px solid #dcdfe6;background:#fff;border-radius:4px;padding:7px 16px;cursor:pointer;font:inherit}#smsx .btn2.pri{background:#409eff;border-color:#409eff;color:#fff}
-#smsx .linkbtn{color:#409eff;border:1px solid #409eff;background:#fff;border-radius:4px;padding:4px 14px;cursor:pointer;font:inherit;white-space:nowrap}
-#smsx .smask{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;padding-top:40px;z-index:5}#smsx .smask.show{display:flex}
-#smsx .dlg{width:620px;background:#fff;border-radius:4px;box-shadow:0 4px 20px rgba(0,0,0,.25)}#smsx .dlg .hd{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid #ebeef5;font-size:16px;font-weight:600}#smsx .dlg .hd .x{margin-left:auto;cursor:pointer;color:#909399;font-weight:400}
-#smsx .dlg .bd{padding:18px 20px;max-height:480px;overflow:auto}#smsx .dlg .ft{padding:12px 20px;border-top:1px solid #ebeef5;text-align:right}
-#smsx .row{display:flex;margin-bottom:16px}#smsx .row>label{width:96px;padding-top:7px;text-align:right;padding-right:12px;color:#606266;flex:none}#smsx .row>div{flex:1}#smsx .row textarea{width:100%;height:110px;resize:vertical}
-#smsx .cnt{text-align:right;color:#909399;font-size:12px;margin-top:2px}#smsx .vars{margin-bottom:6px;display:flex;gap:8px;align-items:center;color:#606266}#smsx .chip2{border:1px solid #b3d8ff;background:#ecf5ff;color:#409eff;border-radius:3px;padding:2px 10px;cursor:pointer;font:inherit}
-#smsx .acts{border:1px solid #e4e7ed;border-radius:4px}#smsx .acts .s{padding:8px;border-bottom:1px solid #ebeef5;display:flex;gap:8px;align-items:center}#smsx .acts .s input{flex:1}#smsx .acts .l{max-height:210px;overflow:auto}
-#smsx .acts .l label{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #f2f3f5;cursor:pointer}#smsx .acts .l label.dis{color:#c0c4cc;cursor:not-allowed}#smsx .acts .l .empty{padding:20px;text-align:center;color:#909399}
-#smsx .stoast{position:absolute;top:60px;left:50%;transform:translateX(-50%);background:#f0f9eb;border:1px solid #e1f3d8;color:#67c23a;padding:10px 22px;border-radius:4px;display:none;z-index:9}
+#repx{font-size:13px;color:#303133}#repx .rtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#repx .rtabs button{border:1px solid #c5cad3;background:#fff;border-radius:4px;padding:4px 12px;cursor:pointer}#repx .rtabs button.on{background:#409eff;border-color:#409eff;color:#fff}
+#repx .frame{background:#f0f2f5;border:1px solid #cfd4dc;border-radius:6px;overflow:hidden}#repx .topbar{height:40px;background:#1f5fa8;color:#fff;display:flex;align-items:center;padding:0 16px;font-size:12px}
+#repx .main{padding:12px 16px}#repx .crumb2{color:#606266;margin-bottom:10px}#repx .card2{background:#fff;border:1px solid #e4e7ed;border-radius:4px;padding:12px;overflow:auto}
+#repx .flt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;color:#606266}#repx .flt span.i{border:1px solid #dcdfe6;border-radius:4px;padding:5px 10px;background:#fff;color:#303133}#repx .flt .b{background:#409eff;color:#fff;border-radius:4px;padding:5px 14px}
+#repx table{border-collapse:collapse;width:100%}#repx th,#repx td{border:1px solid #ebeef5;padding:8px 10px;text-align:center;white-space:nowrap}#repx th{background:#f5f7fa;color:#606266;font-weight:600}
+#repx .hl{outline:2px dashed #F59E0B;outline-offset:-2px;background:#FFF7E6}#repx tr.hl td{background:#FFF7E6}#repx .no{color:#C0C4CC;text-decoration:line-through}
+#repx .tabs2{display:flex;border-bottom:1px solid #e4e7ed;margin-bottom:10px}#repx .tabs2 div{padding:8px 16px;color:#606266}#repx .tabs2 .t-act{color:#409eff;border-bottom:2px solid #409eff;margin-bottom:-1px}
+#repx .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#repx .cards>div{background:#fff;border:1px solid #e4e7ed;border-radius:6px;padding:10px 12px}#repx .cards small{color:#909399;display:block}#repx .cards b{font-size:18px}
+#repx .lg{display:flex;gap:16px;align-items:center;margin-bottom:10px;font-size:12px;color:#606266}#repx .lg i{display:inline-block;width:22px;height:12px;vertical-align:middle;margin-right:4px}
 .p3fx{position:absolute;inset:0;pointer-events:none;z-index:50}.p3fx i{position:absolute;left:50%;top:55%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE36A,#F0A21C);box-shadow:0 0 0 2px #E59A12 inset;color:#8A5A00;font:900 13px/26px sans-serif;text-align:center;animation:p3fly .9s cubic-bezier(.5,0,.3,1) forwards}
 @keyframes p3fly{0%{transform:translate(var(--sx),var(--sy)) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(-20px,-345px) scale(.5);opacity:.2}}
 .p3bal{animation:p3pulse .6s .8s 2}@keyframes p3pulse{50%{transform:scale(1.18);background:#FFE9A8}}
@@ -325,7 +313,7 @@ td.ops{min-width:190px;max-width:220px}td.ops a.lk{display:inline-block;white-sp
 .clog-ft{margin-top:10px;font-size:12px;color:#6B7480}
 </style>
 
-<div class="top"><b>789bingo · 次日返水与投注奖励活动（1.5%+2%）原型</b><span class="ver">v2.6</span><span class="note" style="color:#aab">示例数据，非线上配置 · 时间均为 GMT+8</span>
+<div class="top"><b>789bingo · 次日返水与投注奖励活动（1.5%+2%）原型</b><span class="ver">v2.7</span><span class="note" style="color:#aab">示例数据，非线上配置 · 时间均为 GMT+8</span>
 <div class="tabs"><button class="on" data-v="front">前台 H5 / APP</button><button data-v="admin">运营后台</button><button data-v="pig">小金猪（游戏内）</button><button data-v="p2">二期需求</button><button data-v="log">更新日志</button></div></div>
 
 <div id="front">
@@ -358,7 +346,7 @@ td.ops{min-width:190px;max-width:220px}td.ops a.lk{display:inline-block;white-sp
       <div id="apage"></div>
     </div>
   </div>
-  <div id="modal"></div><div id="atoast" class="atoast"></div>
+  <div id="atoast" class="atoast"></div>
 </div>
 
 <div id="pigv"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap"><style>#pigv{--bg:#EEF0F5;--panel:#FFFFFF;--fg:#1F2430;--mute:#6B7280;--line:#E2E5EC;--accent:#C2410C;--accent-soft:#FFF1E6;--f-ui:"Noto Sans SC","PingFang SC",system-ui,sans-serif;--f-game:Nunito,"Noto Sans SC",system-ui,sans-serif;--f-num:"Lilita One",Nunito,system-ui,sans-serif;display:none;padding:24px;color:var(--fg);font-family:var(--f-ui)}#pigv *{box-sizing:border-box}
@@ -629,7 +617,8 @@ seg('pg_segOn',v=>{st.on=v==='1';pgSync()});
       <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap"><div class="form" id="p3img" style="flex:1;min-width:420px"></div>
       <div style="width:220px"><div class="note" style="margin-bottom:6px">演示用</div><div class="ptabs2" style="flex-direction:column;align-items:stretch"><button onclick="p3S.img='';p3S.err=false;p2render()">清空图片</button><button onclick="p3S.err=!p3S.img;if(p3S.img)flash('已提交发布（原型）');p2render()">提交发布</button></div></div></div></div>
     <div class="sec"><div class="sec-h"><span class="no">4</span>返水记录：状态与排序<span class="sec-r note">后台「活动列表 › 操作 › 返水记录」</span></div><div id="p3rec"></div></div>
-    <div class="sec"><div class="sec-h"><span class="no">5</span>登录领取 · 72 小时有效<span class="sec-r note">前台</span></div>
+    <div class="sec"><div class="sec-h"><span class="no">5</span>登录领取 · 有效期<span class="sec-r note">后台「活动配置 › ① 基本信息」新增「领取有效期」（橙色虚线框）· 前台</span></div>
+      <div id="p3basic" style="height:420px;overflow:auto;background:#EEF0F4;border:1px solid #E3E6EA;border-radius:8px;padding:12px;margin-bottom:14px"></div>
       <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
         <div style="width:260px;font-size:13px"><div class="note" style="margin-bottom:6px">演示用：手机画面</div><div class="ptabs2" id="p3seg" style="flex-direction:column;align-items:stretch"><button class="on" onclick="p3S.ph='hist';p2render()">Reward History</button><button onclick="p3S.ph='yday';p2render()">Yesterday（已过期）</button><button onclick="p3S.ph='rules';p2render()">Rules</button></div></div>
         <div class="pvphone" style="height:700px;width:360px"><div class="scr" id="p3ph"></div></div>
@@ -646,38 +635,19 @@ seg('pg_segOn',v=>{st.on=v==='1';pgSync()});
         <div style="width:260px;font-size:13px"><div class="note" style="margin-bottom:6px">演示用</div><div class="ptabs2" style="flex-direction:column;align-items:stretch"><button onclick="p3Anim()">点击 OK</button><button onclick="p3Anim()">点击 ×</button><button onclick="p3S.an='cb';p2render()">重新开始</button></div></div>
         <div class="pvphone" style="height:700px;width:360px;position:relative"><div class="scr" id="p3an"></div></div>
       </div></div>
-    <div class="sec"><div class="sec-h"><span class="no">8</span>奖励金到账短信模板<span class="sec-r note">后台「营销管理 › 短信营销配置 › 动账通知」</span></div>
-      <div id="smsx">
-        <div class="sdemo"><b>演示用</b><span>初始状态：</span><button id="smsd1" class="on" onclick="smsDemo(0)">未配置</button><button id="smsd2" onclick="smsDemo(1)">已配置</button></div>
-        <div class="frame">
-          <div class="topbar"><span>当前时间：2026/12/08 10:50</span><div class="r"><span>简体中文</span><span>cs_kei</span></div></div>
-          <div class="layout"><div class="side"><div class="grp">营销管理</div><div class="act">短信营销配置</div><div>公告管理</div></div>
-            <div class="main"><div class="crumb2">位置<span>›</span>营销管理<span>›</span>短信营销配置</div>
-              <div class="card2"><div class="tabs2"><div>渠道配置</div><div class="t-act">动账通知</div><div>数据统计</div></div>
-                <div class="pad"><table><thead><tr><th>类型</th><th>业务场景</th><th>发送渠道</th><th>次数/天</th><th>状态</th><th>操作</th><th>配置</th><th>说明</th></tr></thead>
-                  <tbody><tr><td>账户变动</td><td>奖励金到账（非充值类）</td><td><select><option>渠道 B</option></select></td><td><input type="number" value="1000" style="width:90px"></td><td>开</td><td><span class="sw2"></span></td><td><button class="linkbtn" onclick="smsOpen()">配置</button></td><td>活动奖励到账提醒</td></tr>
-                  <tr><td>账户变动</td><td>营销短信</td><td><select><option>渠道 C</option></select></td><td><input type="number" value="1000" style="width:90px"></td><td>开</td><td><span class="sw2"></span></td><td></td><td>营销短信路由配置（渠道/开关），内容不使用 -6541</td></tr></tbody></table>
-                  <button class="btn2 pri" style="margin-top:16px">保存</button></div></div></div></div>
-          <div class="smask" id="smsMask"><div class="dlg"><div class="hd">奖励金到账短信模板<span class="x" onclick="smsClose()">✕</span></div>
-            <div class="bd"><div class="row"><label>短信内容</label><div><div class="vars">插入变量：<button class="chip2" onclick="smsIns('{amount}')">金额</button><button class="chip2" onclick="smsIns('{activity_name}')">活动名</button></div><textarea id="smsTpl" maxlength="1000" oninput="smsRefresh()"></textarea><div class="cnt"><span id="smsN">0</span> / 1000</div></div></div>
-              <div class="row" style="margin-bottom:0"><label>使用活动</label><div><div class="acts"><div class="s"><input type="text" id="smsKw" placeholder="搜索活动名称" oninput="smsList()"><span id="smsSel" style="color:#909399">已选 0</span></div><div class="l" id="smsL"></div></div></div></div></div>
-            <div class="ft"><button class="btn2" onclick="smsClose()">取消</button> <button class="btn2 pri" onclick="smsSave()">保存</button></div></div></div>
-          <div class="stoast" id="smsToast">保存成功</div>
-        </div>
+    <div class="sec"><div class="sec-h"><span class="no">8</span>短信推送<span class="sec-r note">后台「活动配置」页 · 新增 ⑨ 短信推送（橙色虚线框）</span></div>
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+        <div style="flex:1;min-width:460px"><div class="crumb" style="margin-bottom:8px">位置 › 活动配置 › 活动中心 › <b>次日返水与投注奖励活动</b></div><div id="smsCfgPage" style="height:720px;overflow:auto;background:#EEF0F4;border:1px solid #E3E6EA;border-radius:8px;padding:12px"></div></div>
+        <div style="width:300px;font-size:13px"><div class="note" style="margin-bottom:6px">演示用：活动组合</div><div class="ptabs2" id="smsMods" style="flex-direction:column;align-items:stretch"></div>
+          
+          <div class="note" style="margin:12px 0 6px">演示用：短信预览（示例：Cashback ₱96、Bet Bonus ₱5，按活动组合合计）</div><div id="smsPrev" style="background:#E9F7EF;border-radius:12px;padding:10px 12px;white-space:pre-wrap;min-height:40px;font-size:13px"></div></div>
       </div></div>
-    <div class="sec"><div class="sec-h"><span class="no">9</span>短信推送入口<span class="sec-r note">后台「活动配置」页顶部、「活动列表 › 操作」</span></div>
-      <div class="note" style="margin-bottom:6px">活动配置页</div><div id="p3cfg" class="panel" style="border:1px solid #E3E6EA"></div>
-      <div class="note" style="margin:12px 0 6px">活动列表</div><div id="p3list"></div></div>
-    <div class="sec"><div class="sec-h"><span class="no">10</span>报表联动（无界面，纯逻辑）<span class="sec-r note">评审说明 · 规则以 PRD 第 8 节为准</span></div>
+    <div class="sec"><div class="sec-h"><span class="no">9</span>报表联动（无界面，纯逻辑）<span class="sec-r note">评审说明 · 规则以 PRD 第 8 节为准</span></div>
       <div style="font-size:13px;line-height:1.7">
-        <div style="margin-bottom:8px">本活动发放数据与其他活动一样，计入以下报表，各报表页面不改动。</div>
-        <table class="at" style="margin-bottom:12px"><tr><th>报表</th><th>位置 / 字段</th><th>本活动计入方式</th></tr>
-          <tr><td>监控大盘</td><td>资金与经营 › 活动金额</td><td>Cashback + Bet Bonus 实际到账金额</td></tr>
-          <tr><td>活动费用报表</td><td>每个活动每天一行</td><td>只占一行（一个活动 ID）；名称为后台活动名称；活动目的固定「留存」；参与人数为当日实际到账人数（去重）；活动费用为 Cashback + Bet Bonus 当日实际到账合计</td></tr>
-          <tr><td>平台报表</td><td>活动领取用户、活动费用，及由活动费用算出的比率</td><td>活动领取用户：同一天同时领到 Cashback 和 Bet Bonus 的玩家按 1 人计</td></tr>
-          <tr><td>会员报表、代理报表</td><td>资金报表 › 活动金额</td><td>计入活动金额</td></tr>
-          <tr><td>财务数据</td><td>主要指标 › 活动总额</td><td>计入活动总额</td></tr>
-          <tr><td>资金明细</td><td>财务管理 › 资金明细</td><td>交易类型「活动金额」，子类型「Activity Amount」，备注「Cashback」或「Bet Bonus」</td></tr></table>
+        <div style="margin-bottom:8px">本活动发放数据与其他活动一样，计入以下报表。各报表<b>不新增字段</b>，下方按现网界面标出本活动数据计入的位置。</div>
+        <div id="repx"><div class="lg"><span><i style="outline:2px dashed #F59E0B;background:#FFF7E6"></i>本活动数据计入的位置</span><span><span class="no">删除线</span> 本活动数据不计入</span><span class="note">演示用：切换报表</span></div>
+          <div class="rtabs" id="repTabs"></div><div id="repBody"></div></div>
+        <div style="height:12px"></div>
         <ul style="margin:0 0 10px;padding-left:18px">
           <li>计入时间：按实际到账时间（玩家登录到账或在线到账的时间）。待发放、已过期不计入。</li>
           <li>只计入「活动金额」，不计入会员报表、代理报表中第三方游戏报表的「返水金额 / 第三方游戏返水」列。</li></ul>
@@ -685,6 +655,7 @@ seg('pg_segOn',v=>{st.on=v==='1';pgSync()});
       </div></div>
   </div>
 </div>
+<div id="modal"></div>
 <div id="clog"><div class="clog"><div class="clog-top"><b>更新日志</b><span>按时间倒序，点击展开 / 收起</span></div><div id="clogList"></div></div></div>
 
 <script>
@@ -787,7 +758,14 @@ function p2render(){const v=document.getElementById('p2v');if(!v||v.style.displa
   const pp=persPay(p3S.fb);P3Y=pp?{cb:pp,bb:pp}:{cb:S.cfg.pay,bb:S.bb.autoAt};
   document.getElementById('p3pt').innerHTML=`D+1 发放时间：${pp?`Cashback ${pp} · Bet Bonus ${pp}`:`Cashback ${S.cfg.pay} · Bet Bonus ${S.bb.autoAt}（统一时间）`}`;
   fv=p3S.pv;const tb0=S.bb.tBet.std;S.bb.tBet.std=6200;document.getElementById('p3ph2').innerHTML=act();S.bb.tBet.std=tb0;P3Y=null;
-  {const ca=curAct();document.getElementById('p3cfg').innerHTML=`<div style="display:flex;align-items:center;gap:8px;font-size:13px"><a class="lk">‹ 活动列表</a><span style="color:#9AA1AD">/</span>${ca.id} ${ca.name}<span style="color:#9AA1AD">/</span><b>活动配置</b><button class="ab" style="margin-left:auto" onclick="smsJump()">短信推送</button></div>`;document.getElementById('p3list').innerHTML=aList()}
+  {const box=document.getElementById('smsCfgPage'),st=box.scrollTop;const cm=cfgMode;cfgMode='edit';
+   box.innerHTML='<div class="cfgmain">'+sec(1,'基本信息配置',cBasic())+sec(2,'Category 配置',cCategory())+sec(3,'Selected Games 配置',cSelected(),`<span class="sec-r">${tg(S.sel.on,'setSel')}</span>`)+sec(4,'返水等级',bTiers())+sec(5,'页面素材',aAssets())+sec(6,'活动规则页',aRules())+sec(7,'活动 2 · Bet Bonus（每日投注奖）',cBB())+sec(8,'图标（Selected Games / Category 卡片）',cIcons())
+     +'<div id="smsSec" style="outline:2px dashed #F59E0B;outline-offset:2px;border-radius:8px">'+sec(9,'短信推送','<div class="form">'+smsCfgHtml()+'</div>')+'</div>'
+     +'<div class="pubbar" style="position:static;margin-top:12px"><span>有未发布的修改</span><button class="ab">取消</button><button class="ab p" onclick="smsPub()">提交发布</button></div></div>';
+   cfgMode=cm;if(!box.dataset.init){box.dataset.init=1;const t=document.getElementById('smsSec');box.scrollTop=t.offsetTop-box.offsetTop-260}else box.scrollTop=st}
+  {const box=document.getElementById('p3basic'),st=box.scrollTop;const cm=cfgMode;cfgMode='edit';box.innerHTML='<div class="cfgmain">'+sec(1,'基本信息配置',cBasic())+'</div>';cfgMode=cm;if(!box.dataset.init){box.dataset.init=1;box.scrollTop=box.scrollHeight}else box.scrollTop=st}
+  document.getElementById('smsMods').innerHTML=[['cb','仅 Cashback'],['both','Cashback + Bet Bonus'],['bb','仅 Bet Bonus']].map(([k,t])=>{const on=k==='both'?M().cb&&M().bb:k==='cb'?M().cb&&!M().bb:!M().cb&&M().bb;return `<button class="${on?'on':''}" onclick="M().cb=${k!=='bb'};M().bb=${k!=='cb'};syncMods();SMS.err='';p2render()">${t}</button>`}).join('');smsPrevPaint();
+  document.getElementById('repTabs').innerHTML=REPS.map(([k,t])=>`<button class="${p3S.rp===k?'on':''}" onclick="p3S.rp='${k}';p2render()">${t}</button>`).join('');document.getElementById('repBody').innerHTML=repMock(p3S.rp);
   {const k2=[popup,autoN,bbAutoN];popup=null;catOpen=false;autoN={amt:96,n:1,d:'12-08'};bbAutoN={amt:5,d:'12-08'};let h=home();
    if(p3S.an==='cb')h+=autoPop();else if(p3S.an==='bb')h+=bbPop();
    else if(p3S.an.startsWith('fx_'))h+=`<div class="p3fx">${Array.from({length:9},(_,i)=>`<i style="--sx:${(i%3-1)*40}px;--sy:${(Math.floor(i/3)-1)*30}px;animation-delay:${i*.06}s">₱</i>`).join('')}</div>`;
@@ -897,10 +875,10 @@ function featPage(){
   <div class="fp-grid">${order.map(o=>{const p=pal[hs(o.g)%pal.length];return `<div class="fp-g"><div class="fp-img" style="background:linear-gradient(150deg,${p[0]},${p[1]})">${P3?`<span class="fp-tag" style="background:linear-gradient(90deg,${tagCol(f,o.g)[0]},${tagCol(f,o.g)[1]})">${f.tagText||f.rate+'% Cashback'}</span>`:`<span class="fp-tag">${f.rate}% Cashback</span>`}<b>${o.g}</b></div><p>${o.g}</p><button onclick="toast='Opening ${o.g.replace(/'/g,"\\'")}…';render();setTimeout(()=>{toast='';render()},1500)">Play</button></div>`}).join('')||'<div class="note" style="grid-column:1/-1;text-align:center">No games yet</div>'}</div></div>`;
 }
 function rules(){
-  const bbR=M().bb?`<div class="card"><div style="font-weight:800;font-size:13px;margin-bottom:4px;color:#0E7C6B">Daily Bet Bonus rules</div><ol style="margin-top:0"><li>Your valid bets on eligible games from 00:00 to 23:59 each day are added up. Bets on other games don't count.</li><li>Reach a tier to get its reward: ${S.bb.tiers.map(t=>'≥ '+pesoI(t[0])+' → '+pesoI(t[1])).join(', ')}.</li><li>You only get the reward of the highest tier you reach (not added up).</li><li>One reward per day.</li>${S.bb.kyc==='需要 KYC'?'<li>Only KYC-verified players are eligible.</li>':''}<li>Rewards are calculated at ${S.bb.settleAt} (PHT) and sent to your balance starting from ${S.bb.autoAt} the next day.${P3?' You need to log in to receive it. Rewards are valid for 72 hours from the credit time; if you don\'t log in within 72 hours, the reward expires.':''}</li><li>Rewards need 1x wagering before withdrawal.</li></ol></div>`:'';
+  const bbR=M().bb?`<div class="card"><div style="font-weight:800;font-size:13px;margin-bottom:4px;color:#0E7C6B">Daily Bet Bonus rules</div><ol style="margin-top:0"><li>Your valid bets on eligible games from 00:00 to 23:59 each day are added up. Bets on other games don't count.</li><li>Reach a tier to get its reward: ${S.bb.tiers.map(t=>'≥ '+pesoI(t[0])+' → '+pesoI(t[1])).join(', ')}.</li><li>You only get the reward of the highest tier you reach (not added up).</li><li>One reward per day.</li>${S.bb.kyc==='需要 KYC'?'<li>Only KYC-verified players are eligible.</li>':''}<li>Rewards are calculated at ${S.bb.settleAt} (PHT) and sent to your balance starting from ${S.bb.autoAt} the next day.</li><li>Rewards need 1x wagering before withdrawal.</li></ol></div>`:'';
   if(!M().cb) return barT('Rules','act')+`<div class="body rules"><div class="card rich">${safeHtml(S.rulesHtml)}</div>${bbR}</div>`;
   return barT('Rules','act')+`<div class="body rules"><div class="h3" style="margin-top:0">Reward History<a onclick="hShown=20;go('hist')">View all ›</a></div><div class="card" style="margin-top:6px;margin-bottom:10px;font-size:12px;cursor:pointer" onclick="hShown=20;go('hist')">${hrec().length} records · Cashback &amp; Bet Bonus</div><div class="card rich">${safeHtml(S.rulesHtml)}</div><div class="card"><div style="font-weight:800;font-size:13px;margin-bottom:4px">Cashback rules</div><ol style="margin-top:0">${S.cfg.kyc==='需要 KYC'?'<li>Only KYC-verified players are eligible.</li>':''}
-  <li><b>Credit time</b>: cashback is calculated at ${S.cfg.settle} (PHT) and credited to your balance starting from ${S.cfg.pay} the next day.${P3?' You need to log in to receive it. Rewards are valid for 72 hours from the credit time; if you don\'t log in within 72 hours, the reward expires.':''}</li>
+  <li><b>Credit time</b>: cashback is calculated at ${S.cfg.settle} (PHT) and credited to your balance starting from ${S.cfg.pay} the next day.</li>
   <li>Daily cashback is rounded down to the whole peso (e.g. ₱123.99 → ₱123). Cashback below ₱1 is not credited.</li>${S.cfg.cap===Infinity?'':`<li>Maximum cashback per player per day: ${pesoI(S.cfg.cap)}.</li>`}
   <li>Cashback requires ${S.cfg.turnover}× turnover before withdrawal.</li>
   <li>Eligible games by category: ${ACATS().map(c=>`${c.n} (${c.games.length} games)`).join(', ')}. Games outside these lists earn no cashback.</li></ol></div>${ratesTable()}${bbR}</div>`;
@@ -1026,7 +1004,7 @@ function cBasic(){const c=S.cfg;
   <label>发放时间</label><div><span class="dis">次日 ${c.pay}</span><span class="h">系统写死（每日 10:00），从此时开始发放，逐个用户陆续到账；后台只作显示、不可配置，需调整时由技术侧修改；前台只在规则页展示</span></div>
   <label>发放金额规则</label><div>当日返水<b>向下取整到 ₱1</b>（₱123.99 发 ₱123）；<b>低于 ₱1 不发放</b><span class="h">固定，不可配置</span></div>
   <label><i>*</i> 活动预算</label><div><input value="${S.budget.cap}" style="width:140px" onchange="const v=Math.max(0,+this.value||0);if(v<S.budget.used){alert('预算不能低于已用金额 '+pesoI(S.budget.used));arender();return}log('活动配置','活动预算',pesoI(S.budget.cap)+' → '+pesoI(v));S.budget.cap=v;mark();arender()"> ₱<span class="h">本活动返水发放总额上限；已用 ${pesoI(S.budget.used)}（${(S.budget.used/S.budget.cap*100).toFixed(1)}%），≥ 70% 进顶部「预算告警」，用完停止生成 Cashback（已生成的照常发放）；与 ⑦ Bet Bonus 预算分开计算；修改后「费用使用情况」与活动列表同步</span></div>
-  <label>发放方式</label><div><span class="dis">自动发放</span><span class="h">固定：到发放时间后自动发放到玩家余额，奖励弹窗只是到账提示；不设领取有效期</span></div>
+  ${P3?`<label><i>*</i> 领取有效期</label><div style="outline:2px dashed #F59E0B;outline-offset:3px;border-radius:4px"><input type="number" min="1" step="1" value="${p3S.exp}" style="width:80px" onchange="p3S.exp=this.value;p3S.expErr=!/^[1-9]\\d*$/.test(this.value);setTimeout(p2render)"> 天${p3S.expErr?'<div style="color:#E5484D;font-size:12px;margin-top:4px">请输入正整数</div>':''}</div>`:`<label>发放方式</label><div><span class="dis">自动发放</span><span class="h">固定：到发放时间后自动发放到玩家余额，奖励弹窗只是到账提示；不设领取有效期</span></div>`}
   <label><i>*</i> 返水提现流水倍数</label><div><input value="${c.turnover}" style="width:80px" onchange="S.cfg.turnover=+this.value;mark();arender()"> 倍<span class="h">0–50，1 位小数</span></div>
   <label><i>*</i> 活动状态</label><div>${tg(c.on,'setOn')}<span class="h">与「活动列表」的状态开关为同一功能；关闭当天的投注照常统计，次日照常结算并发放奖励，之后不再统计</span></div>
   </div>`;
@@ -1097,19 +1075,29 @@ function drawGc(){const f=S.featured[selG],e=gcEd;const row=(i)=>`<div style="di
   document.getElementById('modal').innerHTML=`<div class="mbg"><div class="mbox" style="width:440px"><div style="display:flex;align-items:center"><h3 style="margin:0">角标颜色 · ${e.g}</h3><span style="margin-left:auto;cursor:pointer;font-size:18px;color:#9AA1AD" onclick="gcEd=null;document.getElementById('modal').innerHTML=''">×</span></div><div style="margin:14px 0 4px">${row(0)}${row(1)}<div style="display:flex;align-items:center;gap:6px"><span style="width:36px;color:#4A5262">预览</span><span style="display:inline-block;min-width:96px;text-align:center;background:linear-gradient(90deg,${e.c[0]},${e.c[1]});color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:4px">${f.tagText||f.rate+'% Cashback'}</span></div></div><div class="foot" style="justify-content:flex-end;margin-top:14px"><button class="ab" style="margin-right:auto" onclick="saveGc(true)">恢复默认</button><button class="ab" onclick="gcEd=null;document.getElementById('modal').innerHTML=''">取消</button><button class="ab p" onclick="saveGc(false)">确定</button></div></div></div>`}
 function saveGc(reset){const f=S.featured[selG];f.gc=f.gc||{};if(reset)delete f.gc[gcEd.g];else f.gc[gcEd.g]=gcEd.c.slice();log('活动配置','Selected Games 角标颜色',gcEd.g+(reset?' 恢复默认':' '+gcEd.c.join(' → ')));gcEd=null;document.getElementById('modal').innerHTML='';mark();arender()}
 let P2=false, P3=false;
-const SMS_ACTS=["Cashback 1.5% Daily","Bet Bonus 2% Daily","Daily Login New Year Event","Weekly Deposit Bonus","VIP Birthday Gift","Referral Reward","First Deposit Bonus","Lucky Spin Weekend","Slots Tournament Prize","Fishing Cashback","Monthly Loyalty Reward","Mystery Box"];
-let smsSaved={tpl:"",sel:[]},smsCur={tpl:"",sel:[]},smsD=0;const smsE=id=>document.getElementById(id);
-function smsJump(){flash('新标签页打开：营销管理 › 短信营销配置 › 动账通知，并弹出短信模板窗口（原型中跳到第 8 块）');const e=document.getElementById('smsx');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(smsOpen,400)}
-function smsDemo(v){smsD=v;smsE('smsd1').className=v==0?'on':'';smsE('smsd2').className=v==1?'on':''}
-function smsOpen(){smsSaved=smsD==1?{tpl:"Bonus Received: {amount}\nActivity: {activity_name}\nMore exciting activities await you",sel:[SMS_ACTS[0],SMS_ACTS[1]]}:{tpl:"",sel:[]};smsCur={tpl:smsSaved.tpl,sel:[...smsSaved.sel]};smsE('smsTpl').value=smsCur.tpl;smsE('smsKw').value="";smsRefresh();smsE('smsMask').classList.add('show')}
-function smsClose(){smsE('smsMask').classList.remove('show')}
-function smsRefresh(){smsCur.tpl=smsE('smsTpl').value;smsE('smsN').textContent=smsCur.tpl.length;smsList()}
-function smsIns(t){const e=smsE('smsTpl');const a=e.selectionStart,b=e.selectionEnd;e.value=e.value.slice(0,a)+t+e.value.slice(b);e.focus();e.selectionStart=e.selectionEnd=a+t.length;smsRefresh()}
-function smsList(){const kw=smsE('smsKw').value.trim().toLowerCase(),ok=smsCur.tpl.trim().length>0,items=SMS_ACTS.filter(a=>a.toLowerCase().includes(kw));
-  smsE('smsL').innerHTML=items.length?items.map(a=>`<label class="${ok?'':'dis'}"><input type="checkbox" ${smsCur.sel.includes(a)?'checked':''} ${ok?'':'disabled'} onchange="smsTog('${a.replace(/'/g,"\\'")}',this.checked)">${a}</label>`).join(''):'<div class="empty">暂无数据</div>';smsE('smsSel').textContent='已选 '+smsCur.sel.length}
-function smsTog(a,c){smsCur.sel=c?[...smsCur.sel,a]:smsCur.sel.filter(x=>x!=a);smsList()}
-function smsSave(){if(!smsCur.tpl.trim())smsCur.sel=[];smsSaved={tpl:smsCur.tpl,sel:[...smsCur.sel]};smsClose();const t=smsE('smsToast');t.style.display='block';setTimeout(()=>t.style.display='none',1500)}
-const p3S={img:'assets/popup.webp',err:false,ph:'hist',fb:'06:00',pv:'yday',an:'cb'};
+const SMS={tpl:'',time:'',err:''};const SMSM={cb:true,bb:true};
+function smsMin(){return M().bb?'11:00':'10:00'}
+function smsIns(t){const e=document.getElementById('smsTpl');const a=e.selectionStart,b=e.selectionEnd;e.value=e.value.slice(0,a)+t+e.value.slice(b);SMS.tpl=e.value;SMS.err='';p2render();const n=document.getElementById('smsTpl');n.focus();n.selectionStart=n.selectionEnd=a+t.length}
+function smsPub(){SMS.err='';if(SMS.tpl.trim()){if(!SMS.time)SMS.err='请填写发送时间';else if(SMS.time<smsMin())SMS.err='发送时间不能早于 '+smsMin();else if(SMS.time>'20:00')SMS.err='发送时间不能晚于 20:00'}if(!SMS.err)flash('已提交发布（原型）');p2render()}
+function smsCfgHtml(){return `<label>短信内容</label><div><div style="margin-bottom:6px;color:#4A5262">插入变量：<button class="ab" onclick="smsIns('{amount}')">金额</button></div><textarea id="smsTpl" maxlength="1000" style="width:100%;height:110px;border:1px solid #D5D9E0;border-radius:6px;padding:8px;font:inherit" oninput="SMS.tpl=this.value;SMS.err='';document.getElementById('smsN').textContent=this.value.length;smsPrevPaint()">${SMS.tpl.replace(/</g,'&lt;')}</textarea><div style="text-align:right;color:#909399;font-size:12px"><span id="smsN">${SMS.tpl.length}</span> / 1000</div></div>
+<label>${SMS.tpl.trim()?'<i>*</i> ':''}发送时间</label><div><input type="time" step="60" value="${SMS.time}" onchange="SMS.time=this.value;SMS.err='';p2render()" style="border:1px solid #D5D9E0;border-radius:6px;padding:6px 8px"><span class="h">${smsMin()} – 20:00</span>${SMS.err?`<div style="color:#E5484D;font-size:12px;margin-top:4px">${SMS.err}</div>`:''}</div>`}
+function smsPrevPaint(){const e=document.getElementById('smsPrev');if(e)e.textContent=SMS.tpl.trim()?SMS.tpl.replace(/\{amount\}/g,'₱'+((M().cb?96:0)+(M().bb?5:0))):'（未填写内容：本活动不发送自定义短信，沿用原有奖励金到账短信逻辑）'}
+const REPS=[['mon','监控大盘'],['cost','活动费用报表'],['plat','平台报表'],['vip','会员报表'],['agent','代理报表'],['fin','财务数据'],['bill','资金明细']];
+function repMock(k){const fr=(crumb,body)=>`<div class="frame"><div class="topbar">当前时间：2026/12/08 10:50</div><div class="main"><div class="crumb2">位置 › ${crumb}</div><div class="card2">${body}</div></div></div>`;
+ const AN='次日返水与投注奖励活动 12月';
+ if(k==='mon')return fr('平台概况 › 监控大盘',`<div style="font-weight:600;margin-bottom:8px">资金与经营</div><div class="cards">${[['充值成功笔数','128'],['充值成功金额','86,400.00'],['投注金额','1,254,300.00'],['GGR','42,180.00'],['提款成功笔数','36'],['提款成功金额','51,200.00'],['活动金额','11,919.60',1],['红包发送总金额','300.00']].map(c=>`<div class="${c[2]?'hl':''}"><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>`);
+ if(k==='cost')return fr('数据报表 › 活动费用报表',`<div class="flt">活动目的：<span class="i">全部</span>活动：<span class="i">全部</span>查询日期：<span class="i">2026-12-08 ~ 2026-12-08</span><span class="b">搜索</span></div><table><tr><th>日期</th><th>活动名称</th><th>活动状态</th><th>活动目的</th><th>参与人数</th><th>活动费用</th></tr>
+  <tr><td>2026-12-08</td><td>登录送</td><td>进行中</td><td>留存</td><td>32</td><td>3,300.00</td></tr><tr class="hl"><td>2026-12-08</td><td>${AN}</td><td>进行中</td><td>留存</td><td>412</td><td>8,616.00</td></tr><tr><td>2026-12-08</td><td>签到活动</td><td>进行中</td><td>拉新</td><td>4</td><td>3.60</td></tr></table>`);
+ if(k==='plat'){const cols=['日期','注册人数','首充人数','首充金额','活跃用户','存款','提款','活动领取用户','红包发送总金额','投注人数','三方平台有效投注','平台游戏盈利额','活动费用','活动费用/平台流水%','活动费用VS游戏盈利额%','游戏净盈利'],H=['活动领取用户','活动费用','活动费用/平台流水%','活动费用VS游戏盈利额%','游戏净盈利'],v=['2026-12-08','33','12','6,800.00','1,284','86,400.00','51,200.00','440','300.00','968','1,254,300.00','42,180.00','11,919.60','0.95','28.26','30,260.40'];
+  return fr('数据报表 › 平台报表',`<div class="flt"><span class="i">日报表</span><span class="i">2026-12-08 ~ 2026-12-08</span><span class="b">搜索</span></div><table><tr>${cols.map(c=>`<th class="${H.includes(c)?'hl':''}">${c}</th>`).join('')}</tr><tr>${v.map((x,i)=>`<td class="${H.includes(cols[i])?'hl':''}">${x}</td>`).join('')}</tr></table><div class="note" style="margin-top:6px">表格列较多，此处只截取部分列。</div>`)}
+ if(k==='vip'||k==='agent'){const nm=k==='vip'?'会员报表':'代理报表';return fr('数据报表 › '+nm,`<div class="tabs2"><div>第三方游戏报表</div><div class="t-act">资金报表</div></div><table><tr><th>账号</th><th>充值金额</th><th>后台加钱</th><th>提款金额</th><th>后台扣钱</th><th class="hl">活动金额</th><th>充值优惠/手续费</th></tr>
+  <tr><td>${k==='vip'?'juan88':'google_vi'}</td><td>5,000.00</td><td>0.00</td><td>2,000.00</td><td>0.00</td><td class="hl">101.00</td><td>0.00</td></tr></table>
+  <div style="margin:14px 0 6px;color:#606266">第三方游戏报表</div><table><tr><th>账号</th><th>笔数</th><th>投注金额</th><th>有效投注金额</th><th>输赢金额</th><th class="no">${k==='vip'?'返水金额':'第三方游戏返水'}</th></tr><tr><td>${k==='vip'?'juan88':'google_vi'}</td><td>214</td><td>19,800.00</td><td>19,800.00</td><td>-820.00</td><td class="no">0.00</td></tr></table>`)}
+ if(k==='fin')return fr('平台概况 › 财务数据',`<div style="font-weight:600;margin-bottom:8px">主要指标</div><div class="cards">${[['总存款','86,400'],['总取款','51,200'],['总有效投注','1,254,300'],['总派彩','1,212,120'],['总毛利','42,180'],['活动总额','11,919.6',1],['总盈亏','30,260.4'],['三方游戏投注','1,254,300']].map(c=>`<div class="${c[2]?'hl':''}"><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>`);
+ if(k==='bill')return fr('财务管理 › 资金明细',`<div class="flt"><span class="i">用户账号</span><span class="i hl">"活动金额"</span><span class="i hl">"Activity Amount"</span><span class="i">今日明细</span><span class="b">搜索</span></div><table><tr><th>交易时间</th><th>所属投注站</th><th>所属代理</th><th>会员名</th><th>交易类型</th><th>交易金额</th><th>余额</th><th>订单号</th><th>备注</th></tr>
+  <tr class="hl"><td>2026-12-08 05:30:02</td><td>bb wave</td><td>google_vi</td><td>juan88</td><td>"活动金额"</td><td>96.00(PHP)</td><td>4,796.00(PHP)</td><td>A0157953…7408</td><td>Cashback</td></tr><tr class="hl"><td>2026-12-08 05:30:02</td><td>bb wave</td><td>google_vi</td><td>juan88</td><td>"活动金额"</td><td>5.00(PHP)</td><td>4,801.00(PHP)</td><td>A0157953…7409</td><td>Bet Bonus</td></tr><tr><td>2026-12-08 05:12:40</td><td>bb wave</td><td>ddltomas</td><td>maria_c</td><td>"recharge"</td><td>500.00(PHP)</td><td>4,700.00(PHP)</td><td>R0157953…7680</td><td>User recharge, amount: 500.0</td></tr></table>`);
+ return ''}
+const p3S={img:'assets/popup.webp',err:false,ph:'hist',fb:'06:00',pv:'yday',an:'cb',rp:'cost',exp:'3',expErr:false};
 function p3Anim(){if(p3S.an!=='cb'&&p3S.an!=='bb')return;const nx=p3S.an==='cb'?'bb':'done';p3S.an='fx_'+nx;p2render();setTimeout(()=>{p3S.an=nx;p2render()},1500)} let P3Y=null;
 function persPay(fb){if(!fb)return null;const [h,m]=fb.split(':').map(Number),t=h*60+m;if(t<120||t>540)return null;if(t<=180)return '02:30';const x=t-30;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')} let RS={k:'',dir:0};
 function recSt(r){if(r.d==='2026-11-17')return (+r.id%5===0)?'wait':'ok';return (+r.id+r.d.charCodeAt(9))%9===0?'exp':'ok'}
@@ -1224,7 +1212,7 @@ function aBudget(){
 }
 function bud(u,c){const p=u/c;return `<div style="font-size:12px;white-space:nowrap">${pesoI(u)} / ${pesoI(c)} <b style="color:${p>=0.7?'#D93025':'#17914A'}">${(p*100).toFixed(1)}%</b></div><div class="prog" style="height:5px;margin:3px 0 0;min-width:120px"><i style="width:${Math.min(100,p*100)}%;background:${p>=0.7?'#F59E0B':'#34D399'}"></i></div>`}
 function aList(){
-  const ops=a=>`${['on','wait'].includes(a.st)?`<a class="lk" onclick="startEdit('${a.id}')">编辑</a>`:`<a class="lk" onclick="startEdit('${a.id}')">查看设置</a>`}<a class="lk" onclick="goPg('budget','${a.id}')">费用使用情况</a><a class="lk" onclick="goPg('records','${a.id}')">返水记录</a>${P3?'<a class="lk" onclick="smsJump()">短信推送</a>':''}`;
+  const ops=a=>`${['on','wait'].includes(a.st)?`<a class="lk" onclick="startEdit('${a.id}')">编辑</a>`:`<a class="lk" onclick="startEdit('${a.id}')">查看设置</a>`}<a class="lk" onclick="goPg('budget','${a.id}')">费用使用情况</a><a class="lk" onclick="goPg('records','${a.id}')">返水记录</a>`;
   return `<div class="sec"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><button class="ab p" style="white-space:nowrap" onclick="startNew()">+ 新建活动</button><span class="note">可同时存在多个活动，但活动时间不能重叠（同一时间只有 1 个活动生效）。状态开关与活动配置「活动状态」为同一功能。活动配置、费用使用情况、返水记录均从「操作」进入。</span></div>
   <table class="at"><tr><th>活动ID</th><th>名称</th><th>状态</th><th>创建时间</th><th>修改人</th><th>周期</th><th>Cashback 预算使用情况</th><th>Bet Bonus 预算使用情况</th><th>操作</th></tr>
   ${ACTS.map(a=>`<tr class="${a.st==='on'?'hl':a.st==='wait'?'':'gray'}"><td>${a.id}</td><td>${a.name}${a.live?` <span class="chip o">${S.assets.wid.label}</span><div style="margin-top:3px">${M().cb?'<span class="chip b">Cashback</span> ':''}${M().bb?'<span class="chip g">Bet Bonus</span>':''}</div>`:''}</td><td style="white-space:nowrap">${a.st==='end'?'':`<span class="sw ${a.st==='on'||a.st==='wait'?'':'off'}" onclick="listToggle('${a.id}')"></span> `}<b style="color:${STC[a.st]}">${STN[a.st]}</b></td><td>${a.created}</td><td>${a.ed}</td><td style="white-space:nowrap">${a.s}<br>~ ${a.e}</td><td>${(a.live?(M().cb?[S.budget.used,S.budget.cap]:null):a.b)?bud(...(a.live?[S.budget.used,S.budget.cap]:a.b)):'<span class="note">未开启</span>'}</td><td>${(a.live?(M().bb?[S.bb.used,S.bb.budget]:null):a.bb2)?bud(...(a.live?[S.bb.used,S.bb.budget]:a.bb2)):'<span class="note">未开启</span>'}</td><td class="ops">${ops(a)}</td></tr>`).join('')}</table></div>`;
@@ -1286,8 +1274,10 @@ function aRecords(){
 
 document.querySelectorAll('.top .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.top .tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById('front').style.display=b.dataset.v==='front'?'flex':'none';document.getElementById('admin').style.display=b.dataset.v==='admin'?'block':'none';document.getElementById('clog').style.display=b.dataset.v==='log'?'block':'none';document.getElementById('p2v').style.display=b.dataset.v==='p2'?'block':'none';if(b.dataset.v==='p2')p2render();document.getElementById('pigv').style.display=b.dataset.v==='pig'?'block':'none';if(b.dataset.v==='pig'&&window.pgSync)pgSync();if(b.dataset.v==='front')render();else if(b.dataset.v==='admin')arender()});
 const CLOG=[
-  {v:'v2.6',d:'2026-12-09',sum:'二期新增个性化发放时间、奖励弹窗动效、奖励金到账短信模板，结算时间改为 02:00；需求重新命名',
-   sec:[['二期',['新增【个性化发放时间】：D 日 02:00—09:00 首次投注的玩家，D+1 日提前发放；页签新增第 6 块。','新增【奖励弹窗动效】：点 OK 或 × 时播放；页签新增第 7 块。','新增【奖励金到账短信模板】：后台可编辑短信内容并指定使用的活动；页签新增第 8 块。','新增【短信推送】按钮：活动配置页顶部、活动列表「操作」列，点击在新标签页打开动账通知，并弹出短信模板窗口；页签新增第 9 块。','新增【报表联动】评审说明：纯逻辑、无界面；页签新增第 10 块。','修改【结算时间】：03:00 改为 02:00。']],['说明修正',['修改需求命名：原「三期需求」页签改名为「二期需求」；原二期（活动挂件开关）改称「专项优化」。']]]},
+  {v:'v2.7',d:'2026-12-09',sum:'领取有效期改为后台可配；短信推送改为在活动配置页配置，按发送时间推送',
+   sec:[['二期',['修改【领取有效期】：由写死 72 小时改为后台可配，位于「① 基本信息」，单位天，填正整数，默认 3 天，Cashback 与 Bet Bonus 共用；页签第 5 块。','修改【短信推送】：配置入口由「营销管理 › 短信营销配置」改为活动配置页「⑨ 短信推送」，按活动配置短信内容与发送时间；到发送时间即推送，不判断玩家是否在线；页签第 8 块。','删除【规则页】72 小时说明：规则页由运营在「⑥ 活动规则页」编写。']],['说明修正',['修改原型：二期页签中 Selected Games 排序表「设置颜色」点击后弹出设置窗口。']]]},
+  {v:'v2.6',d:'2026-12-09',sum:'二期新增个性化发放时间、奖励弹窗动效、短信推送、报表联动，结算时间改为 02:00；需求重新命名',
+   sec:[['二期',['新增【个性化发放时间】：D 日 02:00—09:00 首次投注的玩家，D+1 日提前发放；页签新增第 6 块。','新增【奖励弹窗动效】：点 OK 或 × 时播放；页签新增第 7 块。','新增【奖励金到账短信模板】：营销管理 › 短信营销配置 › 动账通知新增「配置」入口；页签新增第 8 块。','新增【报表联动】：按现网界面标出本活动数据计入的位置（不新增字段）；页签新增第 9 块。','修改【结算时间】：03:00 改为 02:00。']],['说明修正',['修改需求命名：原「三期需求」页签改名为「二期需求」；原二期（活动挂件开关）改称「专项优化」。']]]},
   {v:'v2.5',d:'2026-12-07',sum:'删除首页 Banner、快捷入口；新增三期需求页签（现为二期）',
    sec:[['二期',['删除【二期需求】页签：二期不出原型，效果图见 Wiki 二期页面。']],['三期',['新增【三期需求】页签：Selected Games 角标配置、活动别名角标字号自适应、活动弹窗图片、返水记录状态与排序、登录领取 · 72 小时有效。']],['一期',['删除【首页 Banner】【首页快捷入口】活动入口：现网入口只有活动弹窗和小猫挂件。','删除【活动图（默认）】素材。']]]},
   {v:'v2.4.1',d:'2026-12-04',sum:'二期需求移到「二期需求」页签',

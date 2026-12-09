@@ -193,7 +193,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
 <body>
 <div class="top">
   <h1>用户行为触达管理 · 营销配置后台</h1>
-  <span class="ver">原型 V1.2</span>
+  <span class="ver">原型 V1.3</span>
   <span class="note">营销系统，玩家看不到规则 · 示例数据，非线上配置 · 时间均为 GMT+8 · 依据白板手写规则（2026-12-03）</span>
 </div>
 <div class="tabs" role="tablist" id="tabs">
@@ -220,6 +220,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
       <div class="crumb">位置 › 营销中心 › 用户行为触达管理</div>
       <div class="a-tabs" id="aTabs" role="tablist">
         <button role="tab" data-a="rules" aria-selected="true">引导任务列表</button>
+        <button role="tab" data-a="ux" aria-selected="false">用户体验流程</button>
         <button role="tab" data-a="sms" aria-selected="false">短信任务</button>
         <button role="tab" data-a="push" aria-selected="false">Push 任务</button>
         <button role="tab" data-a="fsp" aria-selected="false">Freespin 配置</button>
@@ -729,6 +730,8 @@ function renderAdmin(){
       }).join('')+'</table>';
   }else if(aTab==='sms'||aTab==='push'){
     h=taskSysHtml(aTab);
+  }else if(aTab==='ux'){
+    h=uxHtml();
   }else if(aTab==='fsp'){
     h=fspHtml();
   }else if(aTab==='fonts'){
@@ -859,6 +862,29 @@ function confirmBox(t,b,ok){
 }
 function codeBox(ok){ok()}
 
+/* ---------- 用户体验流程 ---------- */
+function uxHtml(){
+  var steps=[['触发','后端按身份、存款次数、时间条件判断'],['展示','引导弹窗 / 短信 / Push'],['点击','按钮或 Push 跳转到关联活动'],['参与','玩家完成要求（如存款）'],['发奖','按累计存款金额命中的那一档'],['完成页','自动打开关联活动页，展示奖励与打码进度'],['结束','同一用户不再收到此任务']];
+  var h='<div class="a-tip">这一页只读，说明玩家会在什么时候、看到什么、之后体验到什么。内容直接取自「引导任务列表」「短信任务」「Push 任务」，那边改了这里会同步。示例奖励按该任务的第 1 档（游客）或玩家效果页当前累计存款金额的那一档显示。</div>';
+  h+='<div class="sec">玩家体验流程（所有任务通用）</div><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin-bottom:16px">'
+   +steps.map(function(x,i){return '<div style="flex:1 1 120px;min-width:120px;border:1px solid #bfe3d1;background:#f3fbf7;border-radius:8px;padding:8px 10px"><b>'+(i+1)+' '+x[0]+'</b><div class="empty" style="margin-top:2px">'+x[1]+'</div></div>'}).join('')+'</div>';
+  h+='<div class="sec">按任务看：玩家看到什么 <span class="empty">共 '+rules.length+' 个任务</span></div>';
+  rules.forEach(function(r){
+    var sv=sim.amt;if(r.idt==='guest')sim.amt=0;
+    var cond=IDT[r.idt]+(r.idt==='guest'?'':' · 累计存款 '+numTxt(r.cum)+(r.day.op==='any'?'':' · 当日存款 '+numTxt(r.day)))+' · '+tmTxt(r.tm);
+    var pv='';
+    if(r.ch.popup)pv+='<div style="width:190px"><div class="empty" style="margin-bottom:4px">引导弹窗 · '+esc(PAGES[r.pp||'home']||'Home')+'</div><div class="ppw">'+popHTML(r.pop,r)+'</div></div>';
+    if(r.ch.push){var po=pushOf(r);pv+='<div style="width:230px"><div class="empty" style="margin-bottom:4px">Push</div>'+(po.t?pushHTML(po.t,po.b,r):'<div class="empty">未选择可用的 Push 任务</div>')+'</div>'}
+    if(r.ch.sms){var st=smsTextOf(r);pv+='<div style="width:230px"><div class="empty" style="margin-bottom:4px">短信</div>'+(st?smsHTML(st,r):'<div class="empty">未选择可用的短信任务</div>')+'</div>'}
+    var ri=r.rw&&r.rw.tiers?tierOf(r.rw,sim.amt):null;
+    h+='<div style="border:1px solid #d8dfe5;border-radius:8px;padding:12px;margin-bottom:12px;'+(r.on?'':'opacity:.55')+'"><div><b>'+r.id+'</b> '+esc(r.name)+(r.on?'':' <span class="st-bad">已停用</span>')+' <small class="empty">优先级 '+r.prio+' · '+(FQ[r.fq]||'')+'</small></div>'
+     +'<div class="empty" style="margin:4px 0 8px">触发：'+cond+'　触达：'+chips(r)+'</div>'
+     +'<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start">'+(pv||'<div class="empty">未勾选任何触达方式，玩家看不到。</div>')
+     +'<div style="flex:1 1 220px;min-width:220px"><div class="empty" style="margin-bottom:4px">玩家之后的体验</div><div style="font-size:13px;line-height:1.7">① 看到上面的触达内容<br>② 点击后进入：'+esc(r.ch.popup||r.ch.push?donePg(r):'—')+'<br>③ 完成要求后获得：'+(ri?'₱'+ri.bonus+' 奖金 · 打码 '+ri.wager+'x · 有效 '+ri.days+' 天'+(ri.fp&&fpOf(ri.fp)?' · '+fpOf(ri.fp).spins+' 转 Freespin':''):'按梯度发放')+'<br>④ 自动打开：'+esc(donePg(r))+'<br>⑤ 此任务不再对该玩家出现</div></div></div></div>';
+    sim.amt=sv;
+  });
+  return h;
+}
 /* ---------- Freespin 配置 ---------- */
 function fspUse(id){var n=0;rules.forEach(function(r){if(r.rw&&r.rw.tiers)r.rw.tiers.forEach(function(t){if(t.fp===id)n++})});return n}
 function fspHtml(){

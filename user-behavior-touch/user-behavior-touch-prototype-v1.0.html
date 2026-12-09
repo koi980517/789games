@@ -193,7 +193,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
 <body>
 <div class="top">
   <h1>用户行为触达管理 · 营销配置后台</h1>
-  <span class="ver">原型 V1.3</span>
+  <span class="ver">原型 V1.4</span>
   <span class="note">营销系统，玩家看不到规则 · 示例数据，非线上配置 · 时间均为 GMT+8 · 依据白板手写规则（2026-12-03）</span>
 </div>
 <div class="tabs" role="tablist" id="tabs">
@@ -535,6 +535,7 @@ function normRule(r){
   delete r.sms;delete r.push;return r;
 }
 rules.forEach(normRule);
+rules.forEach(function(r){if(r.pop&&!r.pop.go)r.pop.go=({J1:'register',J2:'deposit',J7:'deposit'})[r.id]||'act'});
 function cloneCfg(kind){var a=JSON.parse(JSON.stringify(APIS[kind][0]));return {url:a.url,method:a.method,auth:a.auth,key:a.key,sender:a.sender,body:a.body,timeout:a.timeout,retry:a.retry}}
 var _cfgInit=false;
 var APIS={
@@ -549,6 +550,9 @@ var APIS={
 var AUTHS=['Bearer','Basic','API Key'];
 stasks.forEach(function(t){t.cfg=cloneCfg('sms');delete t.api});ptasks.forEach(function(t){t.cfg=cloneCfg('push');delete t.api});
 var LINKS={act:'活动详情（关联活动）',deposit:'充值页',home:'首页'};
+var GOS=[['act','活动详情页（关联活动）'],['auth','登录 / 注册页'],['register','注册页'],['login','登录页'],['deposit','充值页'],['wallet','钱包页'],['games','游戏大厅'],['home','首页']];
+function goName(k){var f=GOS.filter(function(x){return x[0]===k})[0];return f?f[1]:k}
+function goPg(r){var g=(r.pop&&r.pop.go)||'act';if(g==='act'){var a=aOf(r.act);return a?'活动详情页「'+a.name+'」':'活动详情页（未关联活动）'}return goName(g)}
 var SMART_PREFIX=['0908','0918','0919','0928'];
 function sTask(id){for(var i=0;i<stasks.length;i++)if(stasks[i].id===id)return stasks[i];return null}
 function pTask(id){for(var i=0;i<ptasks.length;i++)if(ptasks[i].id===id)return ptasks[i];return null}
@@ -673,7 +677,8 @@ function renderPlayer(){
     var a=aOf(pr.act),pri=rwInfo(pr);
     $('#pop').innerHTML='<button class="x" type="button" id="popX" aria-label="Close">×</button>'+popHTML(pr.pop,pr,'popGo')+'<div class="tg">'+(pri?pri.t.wager+'x wagering · valid '+pri.t.days+' days · ':(a&&a.wager?a.wager+'x wagering applies · ':''))+'位置：'+PAGES[pr.pp||'home']+' · 按钮跳转：'+(a?'活动详情 · '+esc(a.name):'充值页')+'</div>';
     mask.classList.add('on');
-    $('#popX').onclick=$('#popGo').onclick=function(){sim.dismissed=true;mask.classList.remove('on')};
+    $('#popX').onclick=function(){sim.dismissed=true;mask.classList.remove('on')};
+    $('#popGo').onclick=function(){sim.dismissed=true;mask.classList.remove('on');toast('已跳转到：'+goPg(pr)+(sim.idt==='guest'&&pr.pop.go!=='register'&&pr.pop.go!=='login'&&pr.pop.go!=='auth'&&pr.pop.go!=='home'&&pr.pop.go!=='games'?'（游客先登录 / 注册，完成后回到此页）':''))};
   }else mask.classList.remove('on');
   $('#hits').innerHTML=hits.length?hits.map(function(r){
     var a=aOf(r.act),ri=rwInfo(r);
@@ -880,7 +885,7 @@ function uxHtml(){
     h+='<div style="border:1px solid #d8dfe5;border-radius:8px;padding:12px;margin-bottom:12px;'+(r.on?'':'opacity:.55')+'"><div><b>'+r.id+'</b> '+esc(r.name)+(r.on?'':' <span class="st-bad">已停用</span>')+' <small class="empty">优先级 '+r.prio+' · '+(FQ[r.fq]||'')+'</small></div>'
      +'<div class="empty" style="margin:4px 0 8px">触发：'+cond+'　触达：'+chips(r)+'</div>'
      +'<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start">'+(pv||'<div class="empty">未勾选任何触达方式，玩家看不到。</div>')
-     +'<div style="flex:1 1 220px;min-width:220px"><div class="empty" style="margin-bottom:4px">玩家之后的体验</div><div style="font-size:13px;line-height:1.7">① 看到上面的触达内容<br>② 点击后进入：'+esc(r.ch.popup||r.ch.push?donePg(r):'—')+'<br>③ 完成要求后获得：'+(ri?'₱'+ri.bonus+' 奖金 · 打码 '+ri.wager+'x · 有效 '+ri.days+' 天'+(ri.fp&&fpOf(ri.fp)?' · '+fpOf(ri.fp).spins+' 转 Freespin':''):'按梯度发放')+'<br>④ 自动打开：'+esc(donePg(r))+'<br>⑤ 此任务不再对该玩家出现</div></div></div></div>';
+     +'<div style="flex:1 1 220px;min-width:220px"><div class="empty" style="margin-bottom:4px">玩家之后的体验</div><div style="font-size:13px;line-height:1.7">① 看到上面的触达内容<br>② 点击后进入：'+esc(r.ch.popup?goPg(r):(r.ch.push?(LINKS[(pTask(r.pushTask)||{}).link]||'—'):'—'))+'<br>③ 完成要求后获得：'+(ri?'₱'+ri.bonus+' 奖金 · 打码 '+ri.wager+'x · 有效 '+ri.days+' 天'+(ri.fp&&fpOf(ri.fp)?' · '+fpOf(ri.fp).spins+' 转 Freespin':''):'按梯度发放')+'<br>④ 自动打开：'+esc(donePg(r))+'<br>⑤ 此任务不再对该玩家出现</div></div></div></div>';
     sim.amt=sv;
   });
   return h;
@@ -1132,7 +1137,7 @@ function styleHtml(d){
 }
 function readPop(){
   var y=editing.sty,fo=$('#ePfont')?$('#ePfont').value:y.ts.f,wf=function(o){return {f:fo,c:o.c,s:o.s,bg:o.bg}};
-  return {t:$('#ePt').value,b:$('#ePb').value,c:$('#ePc').value,f:'each',img:editing.img||'',ts:wf(y.ts),bs:wf(y.bs),cs:wf(y.cs),pos:y.pos};
+  return {t:$('#ePt').value,b:$('#ePb').value,c:$('#ePc').value,go:$('#ePgo').value,f:'each',img:editing.img||'',ts:wf(y.ts),bs:wf(y.bs),cs:wf(y.cs),pos:y.pos};
 }
 function updatePreview(){
   var box=$('#dPrev');if(!box||!editing)return;
@@ -1185,7 +1190,8 @@ function openEdit(i,isNew){
   +'<div class="f"><span class="req">触达方式</span><div class="row">'+CH.map(function(c){return '<label><input type="checkbox" data-ch="'+c[0]+'"'+(d.ch[c[0]]?' checked':'')+'> '+c[1]+'</label>'}).join('')+'</div></div>'
   +'<div class="f"><span>弹窗标题</span><div><input type="text" id="ePt" value="'+esc(d.pop.t)+'" maxlength="40"><small>English，{reward} 自动替换为活动奖励</small></div></div>'
   +'<div class="f"><span>弹窗正文</span><div><textarea id="ePb" maxlength="120">'+esc(d.pop.b)+'</textarea></div></div>'
-  +'<div class="f"><span>按钮文字</span><div><input type="text" id="ePc" value="'+esc(d.pop.c)+'" maxlength="20"><small>按钮固定跳转到关联活动详情。</small></div></div>'
+  +'<div class="f"><span>按钮文字</span><div><input type="text" id="ePc" value="'+esc(d.pop.c)+'" maxlength="20"><small>点击按钮后跳转的页面，在下一项选择。</small></div></div>'
+   +'<div class="f"><span class="req">按钮跳转页面</span><div><select id="ePgo" style="max-width:320px">'+opt(GOS,d.pop.go||'act')+'</select><small id="ePgoH"></small></div></div>'
   +'<div class="f"><span>弹窗出现位置</span><div><select id="ePp" style="max-width:200px">'+opt(Object.keys(PAGES).map(function(k){return [k,PAGES[k]]}),d.pp||'home')+'</select><small>默认在 Home 页弹出，玩家进入或回到该页时展示。</small></div></div>'
   +'<div class="f"><span>选择字库</span><div>'+fsel('ePfont',d.pop.ts.f)+'<small>从后台「字体库」里选艺术字体，作用于弹窗标题、正文和按钮；选「系统默认」则不用艺术字体。</small></div></div>'
   +'<div class="f"><span>短信任务</span><div><select id="eStask"><option value="">请选择</option>'+stasks.map(function(t){return '<option value="'+t.id+'"'+(t.id===d.smsTask?' selected':'')+'>'+t.id+' '+esc(t.name)+(t.on?'':'（已停用）')+'</option>'}).join('')+'</select><small>勾选「短信」时必选；文案和第三方接口在「短信任务」里配置。</small></div></div>'
@@ -1259,6 +1265,7 @@ function openEdit(i,isNew){
     });
     $('#eCumH').dataset.o=$('#eCumH').dataset.o||$('#eCumH').textContent;$('#eDayH').dataset.o=$('#eDayH').dataset.o||$('#eDayH').textContent;
     $('#eCumH').textContent=g?'游客身份下，存款次数条件不适用。':$('#eCumH').dataset.o;$('#eDayH').textContent=g?'游客身份下，存款次数条件不适用。':$('#eDayH').dataset.o;
+    var gv=$('#ePgo').value;$('#ePgoH').textContent=gv==='act'?'跳到所选关联活动的详情页，需选择关联活动。':(gv==='auth'?'游客跳登录 / 注册页；已登录用户直接进入首页。':(gv==='register'||gv==='login'?'已登录用户点击后直接进入首页，不再打开此页。':'游客点击后先去登录 / 注册，完成后回到此页。'));
     $('#rwBox').style.display=$('#rwSrc').value==='tier'?'':'none';
     var ty=$('#eTmType').value;
     $('#eTmD').textContent='计时起点：'+TMD[ty];
@@ -1285,7 +1292,7 @@ function openEdit(i,isNew){
   $('#rwAdd').onclick=function(){if(tiersW.length>=50){$('#eErr').textContent='最多 50 档';return}var l=tiersW[tiersW.length-1];tiersW.push({min:l.min+1000,bonus:l.bonus,wager:l.wager,days:l.days,fp:l.fp});rwRender();updatePreview();$('#rwTbl').scrollTop=99999};
   $('#rwSeed').onclick=function(){tiersW.length=0;seedTiers().forEach(function(t){tiersW.push(t)});rwRender();updatePreview()};
   ['rwSrc','rwWelf'].forEach(function(id){$('#'+id).addEventListener('change',function(){sync();updatePreview()})});
-  ['eIdt','eCumOp','eDayOp','eTmType','eAct','eStask','ePtask'].forEach(function(id){$('#'+id).oninput=sync;$('#'+id).onchange=sync});
+  ['eIdt','eCumOp','eDayOp','eTmType','eAct','eStask','ePtask','ePgo'].forEach(function(id){$('#'+id).oninput=sync;$('#'+id).onchange=sync});
   sync();updatePreview();
   var close=function(){dr.classList.remove('on');if(editing&&editing.isNew&&!editing.saved)rules.pop();editing=null;renderAdmin()};
   $('#dX').onclick=$('#dCancel').onclick=close;
@@ -1325,6 +1332,7 @@ function openEdit(i,isNew){
     else if(n.tm.type==='lastdep'&&n.idt==='guest')e='「上次存款间隔」需要有存款记录，游客不适用，请把身份改成注册用户或不限';
     else if(badT())e=badT();
     else if(n.ch.popup&&(!$('#ePt').value.trim()||!$('#ePc').value.trim()))e='勾选了弹窗，请填写弹窗标题和按钮文字';
+    else if(n.ch.popup&&$('#ePgo').value==='act'&&!n.act)e='按钮跳转到「活动详情页」，请先选择关联活动';
     else if(n.ch.sms&&!$('#eStask').value)e='勾选了短信，请选择短信任务';
     else if(n.ch.push&&!$('#ePtask').value)e='勾选了 Push，请选择 Push 任务';
     $('#eErr').textContent=e;if(e)return;

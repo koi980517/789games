@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>789bingo 次日返水与投注奖励活动（1.5%+2%）原型 v2.5</title>
+<title>789bingo 次日返水与投注奖励活动（1.5%+2%）原型 v2.6</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",Nunito,sans-serif;background:#EEF0F4;color:#1F2430}
@@ -301,7 +301,7 @@ td.ops{min-width:190px;max-width:220px}td.ops a.lk{display:inline-block;white-sp
 .clog-ft{margin-top:10px;font-size:12px;color:#6B7480}
 </style>
 
-<div class="top"><b>789bingo · 次日返水与投注奖励活动（1.5%+2%）原型</b><span class="ver">v2.5</span><span class="note" style="color:#aab">示例数据，非线上配置 · 时间均为 GMT+8</span>
+<div class="top"><b>789bingo · 次日返水与投注奖励活动（1.5%+2%）原型</b><span class="ver">v2.6</span><span class="note" style="color:#aab">示例数据，非线上配置 · 时间均为 GMT+8</span>
 <div class="tabs"><button class="on" data-v="front">前台 H5 / APP</button><button data-v="admin">运营后台</button><button data-v="pig">小金猪（游戏内）</button><button data-v="p2">三期需求</button><button data-v="log">更新日志</button></div></div>
 
 <div id="front">
@@ -610,6 +610,13 @@ seg('pg_segOn',v=>{st.on=v==='1';pgSync()});
         <div style="width:260px;font-size:13px"><div class="note" style="margin-bottom:6px">演示用：手机画面</div><div class="ptabs2" id="p3seg" style="flex-direction:column;align-items:stretch"><button class="on" onclick="p3S.ph='hist';p2render()">Reward History</button><button onclick="p3S.ph='yday';p2render()">Yesterday（已过期）</button><button onclick="p3S.ph='rules';p2render()">Rules</button></div></div>
         <div class="pvphone" style="height:700px;width:360px"><div class="scr" id="p3ph"></div></div>
       </div></div>
+    <div class="sec"><div class="sec-h"><span class="no">6</span>个性化发放时间<span class="sec-r note">前台活动页</span></div>
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+        <div style="width:260px;font-size:13px"><div class="note" style="margin-bottom:6px">演示用：D 日首次投注时间（参与返水的游戏）</div><div class="ptabs2" id="p3fb" style="flex-direction:column;align-items:stretch"></div>
+          <div class="note" style="margin:12px 0 6px">演示用：手机画面</div><div class="ptabs2" id="p3pv" style="flex-direction:column;align-items:stretch"><button onclick="p3S.pv='yday';p2render()">Yesterday（D 日奖励）</button><button onclick="p3S.pv='today';p2render()">Today（Bet Bonus 进度卡）</button></div>
+          <div class="note" id="p3pt" style="margin-top:12px"></div></div>
+        <div class="pvphone" style="height:700px;width:360px"><div class="scr" id="p3ph2"></div></div>
+      </div></div>
   </div>
 </div>
 <div id="clog"><div class="clog"><div class="clog-top"><b>更新日志</b><span>按时间倒序，点击展开 / 收起</span></div><div id="clogList"></div></div></div>
@@ -671,7 +678,7 @@ let bbUpPop=false;
 function bbAdd(x){const b0=bbBet(user),r0=bbReward(b0);S.bb.tBet[user]=x?b0+x:0;bbUpPop=x>0&&bbReward(bbBet(user))>r0;popup=null;rq=[];view='act';fv='today';render();bbUpPop=false}
 function bbSection(){const b=bbBet(user),r=bbReward(b),T=S.bb.tiers,done=T.filter(t=>b>=t[0]).length,max=T.at(-1)[0];
   const nx=T[done],tgt=nx?nx[0]:max,p=Math.min(100,b/tgt*100);
-  return `<div class="h3">Daily Bet Bonus</div><div class="bbp"><div class="bbp-top"><span class="bbp-coin"><i>₱</i><i>₱</i><b>₱${(+(nx||T.at(-1))[1]).toLocaleString('en-US')}</b><em class="bbp-up ${bbUpPop?'upa':''}">${nx?'▲UP':'MAX'}</em></span><div class="bbp-l"><small>Today's Bet</small><b>${pesoI(Math.floor(b))} ${nx?`<span>/ ${pesoI(tgt)}</span>`:''}</b></div><div class="bbp-rw"><small>Today's reward</small><b>${pesoI(r)}</b><small class="bbp-when">Credited from ${S.bb.autoAt} tomorrow</small></div></div>
+  return `<div class="h3">Daily Bet Bonus</div><div class="bbp"><div class="bbp-top"><span class="bbp-coin"><i>₱</i><i>₱</i><b>₱${(+(nx||T.at(-1))[1]).toLocaleString('en-US')}</b><em class="bbp-up ${bbUpPop?'upa':''}">${nx?'▲UP':'MAX'}</em></span><div class="bbp-l"><small>Today's Bet</small><b>${pesoI(Math.floor(b))} ${nx?`<span>/ ${pesoI(tgt)}</span>`:''}</b></div><div class="bbp-rw"><small>Today's reward</small><b>${pesoI(r)}</b><small class="bbp-when">${P3Y?'Credited at '+P3Y.bb+' tomorrow':'Credited from '+S.bb.autoAt+' tomorrow'}</small></div></div>
   <div class="bbp-bar"><i style="width:${p}%"></i><span class="bbp-tip" style="left:${Math.max(8,Math.min(92,p))}%">${pesoI(Math.floor(b))}</span></div>
   <div class="bbp-next">${nx?`Bet <b>${pesoI(Math.ceil(nx[0]-b))}</b> more to reach Level ${done+1} and get <b>${pesoI(nx[1])}</b>`:`All levels completed! <b>${pesoI(r)}</b> will be credited tomorrow.`}</div></div>
   `}
@@ -701,14 +708,21 @@ function goLink(u){flash('跳转：'+u+'（原型）')}
 function fitAlias(){document.querySelectorAll('#p2v .afit').forEach(o=>{const i=o.firstElementChild;if(!i)return;i.style.transform='';i.style.margin='';i.style.width='';i.style.overflow='';i.style.textOverflow='';const W=o.clientWidth,w=i.scrollWidth;if(!W||!w)return;const fs=parseFloat(getComputedStyle(i).fontSize)||11;const min=6/fs;let s=Math.min(1,W/w),ww=w;if(s<min){s=min;ww=W/s;i.style.width=ww+'px';i.style.overflow='hidden';i.style.textOverflow='ellipsis'}if(s<1){i.style.transform='scale('+s+')';const d=ww*(1-s)/2;i.style.margin='0 '+(-d)+'px'}})}
 let fitQ=0;new MutationObserver(m=>{if(m.some(x=>x.type==='childList')){cancelAnimationFrame(fitQ);fitQ=requestAnimationFrame(fitAlias)}}).observe(document.documentElement,{childList:true,subtree:true});
 function demoAlias(b,v){S.assets.wid.label=v;document.querySelectorAll('#segAlias button').forEach(x=>x.classList.toggle('on',x===b));render();p2render()}
-function p2render(){const v=document.getElementById('p2v');if(!v||v.style.display!=='block')return;P3=true;const k=[catOpen,popup,view,fv,user,hShown];try{
+function p2render(){const v=document.getElementById('p2v');if(!v||v.style.display!=='block')return;P3=true;const k=[catOpen,popup,view,fv,user,hShown],ks=[S.cfg.settle,S.bb.settleAt];S.cfg.settle='02:00';S.bb.settleAt='02:00';try{
   if(S.sel.on===false)S.sel.on=true;document.getElementById('p2a').innerHTML=cSelected();
   catOpen=true;popup=null;document.getElementById('p2b').innerHTML=home();
   document.getElementById('p3img').innerHTML=`<label>活动弹窗</label><div>${tg(S.assets.pop.on,'setPopOn')}</div><label><i>*</i> 活动弹窗图片</label><div><div style="display:flex;align-items:flex-end;gap:10px">${p3S.img?`<img src="${p3S.img}" style="width:90px;height:120px;object-fit:cover;border-radius:6px;border:1px solid #E3E6EA">`:'<div style="width:90px;height:120px;border:1px dashed #C9CED6;border-radius:6px"></div>'}<label class="ab" style="display:inline-block;cursor:pointer">${p3S.img?'替换':'上传'}<input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="readImg(this,v=>{p3S.img=v;p3S.err=false;p2render()})"></label><span class="h">PNG / JPG / WebP，≤ 1MB</span></div>${p3S.err?'<div style="color:#E5484D;font-size:12px;margin-top:4px">请上传活动弹窗图片</div>':''}</div><label>活动挂件</label><div>${tg(S.assets.wid.on,'setWidOn')}</div><label>小金猪（游戏内）</label><div>${tg(S.assets.piggy.on,'setPiggyOn')}</div>`;
   document.getElementById('p3rec').innerHTML=aRecords();
   document.querySelectorAll('#p3seg button').forEach((b,i)=>b.classList.toggle('on',['hist','yday','rules'][i]===p3S.ph));
   user='std';popup=null;hShown=20;let h='';if(p3S.ph==='hist')h=hist();else if(p3S.ph==='yday'){fv='yday';h=act()}else h=rules();document.getElementById('p3ph').innerHTML=h;
-}finally{P3=false;[catOpen,popup,view,fv,user,hShown]=k}}
+  const FB=[['01:30','01:30'],['02:40','02:40'],['03:10','03:10'],['06:00','06:00'],['09:00','09:00'],['09:01','09:01']];
+  document.getElementById('p3fb').innerHTML=FB.map(([v,t])=>`<button class="${p3S.fb===v?'on':''}" onclick="p3S.fb='${v}';p2render()">${t}</button>`).join('');
+  document.querySelectorAll('#p3pv button').forEach((b,i)=>b.classList.toggle('on',['yday','today'][i]===p3S.pv));
+  const pp=persPay(p3S.fb);P3Y=pp?{cb:pp,bb:pp}:{cb:S.cfg.pay,bb:S.bb.autoAt};
+  document.getElementById('p3pt').innerHTML=`D+1 发放时间：${pp?`Cashback ${pp} · Bet Bonus ${pp}`:`Cashback ${S.cfg.pay} · Bet Bonus ${S.bb.autoAt}（统一时间）`}`;
+  fv=p3S.pv;const tb0=S.bb.tBet.std;S.bb.tBet.std=6200;document.getElementById('p3ph2').innerHTML=act();S.bb.tBet.std=tb0;P3Y=null;
+  {const bp=document.querySelector('#p3ph2 .bbp');if(p3S.pv==='today'&&bp){const bd=bp.closest('.body');if(bd)bd.scrollTop=bp.getBoundingClientRect().top-bd.getBoundingClientRect().top-50}}
+}finally{P3=false;P3Y=null;[S.cfg.settle,S.bb.settleAt]=ks;[catOpen,popup,view,fv,user,hShown]=k}}
 function render(){
   const el=document.getElementById('scr'); let h='';
   if(view==='home') h=home(); else if(view==='act') h=act(); else if(view==='hist') h=hist(); else if(view==='feat') h=featPage(); else if(view==='rules') h=rules(); else if(view==='detail') h=detail();
@@ -751,8 +765,8 @@ function act(){
   }else{
     const y=S.history[user].find(x=>x.d==='11-17');
     const yb=bbReward(S.bb.yBet[user]||0), btn='';
-    const cbAmt=!y?`<div class="amt" style="color:#9AA1AD">₱0</div><div class="note">No cashback</div>`:P3?`<div class="amt" style="color:#9AA1AD">${pesoI(y.amt)}</div><div class="note">Expired</div>`:`<div class="amt" style="color:#17914A">${pesoI(y.amt)}</div><div class="note">Credited</div>`;
-    const bbAmt=!yb?`<div class="amt g" style="color:#9AA1AD">₱0</div><div class="note">No bet bonus</div>`:P3?`<div class="amt g" style="color:#9AA1AD">${pesoI(yb)}</div><div class="note">Expired</div>`:`<div class="amt g" style="color:#17914A">${pesoI(yb)}</div><div class="note">Credited</div>`;
+    const cbAmt=!y?`<div class="amt" style="color:#9AA1AD">₱0</div><div class="note">No cashback</div>`:P3Y?`<div class="amt" style="color:#9AA1AD">${pesoI(y.amt)}</div><div class="note">Available at ${P3Y.cb}</div>`:P3?`<div class="amt" style="color:#9AA1AD">${pesoI(y.amt)}</div><div class="note">Expired</div>`:`<div class="amt" style="color:#17914A">${pesoI(y.amt)}</div><div class="note">Credited</div>`;
+    const bbAmt=!yb?`<div class="amt g" style="color:#9AA1AD">₱0</div><div class="note">No bet bonus</div>`:P3Y?`<div class="amt g" style="color:#9AA1AD">${pesoI(yb)}</div><div class="note">Available at ${P3Y.bb}</div>`:P3?`<div class="amt g" style="color:#9AA1AD">${pesoI(yb)}</div><div class="note">Expired</div>`:`<div class="amt g" style="color:#17914A">${pesoI(yb)}</div><div class="note">Credited</div>`;
     if(cbOn&&bbOn) h+=`<div class="card total two"><div><div class="lb">Cashback (11-17)</div>${cbAmt}</div><i class="vl"></i><div><div class="lb">Bet Bonus (11-17)</div>${bbAmt}</div>${btn}</div>`;
     else if(bbOn) h+=`<div class="card total"><div class="lb">Yesterday's Bet Bonus (11-17)</div>${bbAmt}${btn}</div>`;
     else h+=`<div class="card total"><div class="lb">Yesterday's Cashback (11-17)</div>${cbAmt}${btn}</div>`;
@@ -1012,7 +1026,8 @@ function drawGc(){const f=S.featured[selG],e=gcEd;const row=(i)=>`<div style="di
   document.getElementById('modal').innerHTML=`<div class="mbg"><div class="mbox" style="width:440px"><div style="display:flex;align-items:center"><h3 style="margin:0">角标颜色 · ${e.g}</h3><span style="margin-left:auto;cursor:pointer;font-size:18px;color:#9AA1AD" onclick="gcEd=null;document.getElementById('modal').innerHTML=''">×</span></div><div style="margin:14px 0 4px">${row(0)}${row(1)}<div style="display:flex;align-items:center;gap:6px"><span style="width:36px;color:#4A5262">预览</span><span style="display:inline-block;min-width:96px;text-align:center;background:linear-gradient(90deg,${e.c[0]},${e.c[1]});color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:4px">${f.tagText||f.rate+'% Cashback'}</span></div></div><div class="foot" style="justify-content:flex-end;margin-top:14px"><button class="ab" style="margin-right:auto" onclick="saveGc(true)">恢复默认</button><button class="ab" onclick="gcEd=null;document.getElementById('modal').innerHTML=''">取消</button><button class="ab p" onclick="saveGc(false)">确定</button></div></div></div>`}
 function saveGc(reset){const f=S.featured[selG];f.gc=f.gc||{};if(reset)delete f.gc[gcEd.g];else f.gc[gcEd.g]=gcEd.c.slice();log('活动配置','Selected Games 角标颜色',gcEd.g+(reset?' 恢复默认':' '+gcEd.c.join(' → ')));gcEd=null;document.getElementById('modal').innerHTML='';mark();arender()}
 let P2=false, P3=false;
-const p3S={img:'assets/popup.webp',err:false,ph:'hist'}; let RS={k:'',dir:0};
+const p3S={img:'assets/popup.webp',err:false,ph:'hist',fb:'06:00',pv:'yday'}; let P3Y=null;
+function persPay(fb){if(!fb)return null;const [h,m]=fb.split(':').map(Number),t=h*60+m;if(t<120||t>540)return null;if(t<=180)return '02:30';const x=t-30;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')} let RS={k:'',dir:0};
 function recSt(r){if(r.d==='2026-11-17')return (+r.id%5===0)?'wait':'ok';return (+r.id+r.d.charCodeAt(9))%9===0?'exp':'ok'}
 function recSort(k){if(RS.k!==k)RS={k,dir:1};else RS.dir=RS.dir===1?-1:RS.dir===-1?0:1;if(!RS.dir)RS.k='';RQ.p=0;arender()}
 function sth(k,t){const on=RS.k===k;return `<th style="cursor:pointer" onclick="recSort('${k}')">${t} <span style="color:${on?'#2A6FDB':'#B8BEC8'}">${on?(RS.dir===1?'▲':'▼'):'⇅'}</span></th>`}
@@ -1187,6 +1202,8 @@ function aRecords(){
 
 document.querySelectorAll('.top .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.top .tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById('front').style.display=b.dataset.v==='front'?'flex':'none';document.getElementById('admin').style.display=b.dataset.v==='admin'?'block':'none';document.getElementById('clog').style.display=b.dataset.v==='log'?'block':'none';document.getElementById('p2v').style.display=b.dataset.v==='p2'?'block':'none';if(b.dataset.v==='p2')p2render();document.getElementById('pigv').style.display=b.dataset.v==='pig'?'block':'none';if(b.dataset.v==='pig'&&window.pgSync)pgSync();if(b.dataset.v==='front')render();else if(b.dataset.v==='admin')arender()});
 const CLOG=[
+  {v:'v2.6',d:'2026-12-09',sum:'三期新增个性化发放时间，结算时间改为 02:00',
+   sec:[['三期',['新增【个性化发放时间】：D 日 02:00—09:00 首次投注的玩家，D+1 日提前发放；页签新增第 6 块。','修改【结算时间】：03:00 改为 02:00。']]]},
   {v:'v2.5',d:'2026-12-07',sum:'删除首页 Banner、快捷入口；新增三期需求页签',
    sec:[['二期',['删除【二期需求】页签：二期不出原型，效果图见 Wiki 二期页面。']],['三期',['新增【三期需求】页签：Selected Games 角标配置、活动别名角标字号自适应、活动弹窗图片、返水记录状态与排序、登录领取 · 72 小时有效。']],['一期',['删除【首页 Banner】【首页快捷入口】活动入口：现网入口只有活动弹窗和小猫挂件。','删除【活动图（默认）】素材。']]]},
   {v:'v2.4.1',d:'2026-12-04',sum:'二期需求移到「二期需求」页签',

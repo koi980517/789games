@@ -312,7 +312,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
       <tr><th>配置</th><th>说明</th></tr>
       <tr><td>累计存款金额分层</td><td>每档一个「≥ 金额」，上限自动取下一档的起点；第一档从 0 开始，金额逐档递增。示例 22 档：0 / 100 / 300 / 500 / 1000 … 1,000,000+（₱）。</td></tr>
       <tr><td>每档奖励</td><td>奖金（₱）、打码量（倍）、时效（天）、Freespin 配置（下拉选择「Freespin 配置」页里已建好的配置，留空表示不发）；打码量 = 奖金需完成的流水倍数；时效 = 发放后有效天数，过期作废。</td></tr>
-      <tr><td>关联福利</td><td>用户完成充值后，可获得对应的奖励内容（示例福利类型：存款福利）。</td></tr>
+      <tr><td>关联福利</td><td>用户达成任务后，将弹出对应的奖励内容；目前采用弹窗模式，弹窗样式和文案在编辑任务的「⑧ 奖励弹窗」里配置。</td></tr>
       <tr><td>Freespin 配置</td><td>每一档单独选择一个 Freespin 配置；游戏、Bet Amount、转数、有效期、预算、彩金兜底都在「Freespin 配置」页维护（字段对照现网「新增任务 · Freespin」）。示例：低档 Sweet Bonanza、中档 Gates of Olympus、高档 Fortune Tiger。</td></tr>
       <tr><td>弹窗出现位置</td><td>引导弹窗默认在 Home 页弹出，也可选充值页、钱包页、活动页。</td></tr>
     </table></div>
@@ -388,7 +388,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
     <h2>待确认</h2>
     <ol>
       <li>V1.1 新增：梯度奖励的「累计存款金额」口径（历史累计成功存款额，还是活动期间累计；退款 / 冲正是否扣减）；20 档以上的金额和奖励表由谁提供、是否需要 Excel 批量导入；档位数上限（原型限 50 档）。</li>
-      <li>V1.1 新增：「关联福利」具体指哪个模块（福利中心还是现网某个奖励入口），福利清单；打码量是只算奖金还是奖金 + 本金；Freespin 的游戏、单次投注额、过期规则；奖励时效从发放起算还是从领取起算。</li>
+      <li>V1.1 新增：「关联福利」除弹窗外是否还要入账到福利中心的某个入口，福利清单；打码量是只算奖金还是奖金 + 本金；Freespin 的游戏、单次投注额、过期规则；奖励时效从发放起算还是从领取起算。</li>
       <li>V1.1 新增：「上次存款间隔」按哪笔存款算（最近一笔成功入账的）；弹窗出现位置只做 Home 页还是还要其他页。</li>
       <li>触发漏斗：层级定义（命中 → 资格校验通过 → 已下发 → 展示 / 送达 → 点击 → 任务达成）和统计口径；「满意度」用什么衡量（点击率、完成度、忽略 / 关闭率、退订率，是否另做问卷 / 评分）；「任务达成」按什么事件算（注册、存款）以及归因窗口。</li>
       <li>V1.0 新增：充值统计口径（退款 / 冲正是否扣减次数）要和财务确认；在线心跳频率、现有长连接（WebSocket）能力要和后端确认；「事件发生后」除注册、登录、存款成功外还要不要别的事件。</li>
@@ -1249,7 +1249,7 @@ function openEdit(i,isNew){
   +'<fieldset><legend>⑦ 奖励配置</legend>'
   +'<input type="hidden" id="rwSrc" value="tier">'
   +'<div id="rwBox">'
-  +'<div class="f"><span>关联福利</span><div><select id="rwWelf" style="max-width:320px">'+opt(WELF,d.rw.welfare)+'</select><small>用户完成充值后，可获得对应的奖励内容。</small></div></div>'
+  +'<div class="f"><span>关联福利</span><div><select id="rwWelf" style="max-width:320px">'+opt(WELF,d.rw.welfare)+'</select><small>用户达成任务后，将弹出对应的奖励内容，目前采用弹窗模式，在下方「⑧ 奖励弹窗」配置。</small></div></div>'
   +'<div class="f"><span>用户梯度</span><div><div class="row" style="margin-bottom:6px"><button class="btn sm" type="button" id="rwAdd">+ 新增一档</button><button class="btn sm" type="button" id="rwSeed">恢复示例梯度（22 档）</button><span class="empty" id="rwCnt"></span></div><div id="rwTbl" style="max-height:340px;overflow:auto;border:1px solid #e3e3e3;border-radius:4px"></div><small>每一档的 Freespin 在下拉里选择一个已配置的 Freespin 配置（停用的配置不能保存），不同档可以选不同配置。累计存款金额按服务端支付成功且入账的历史累计存款额统计（口径待确认）。第一档必须从 0 开始，金额逐档递增；打码量 = 奖金需完成的流水倍数；时效 = 奖励发放后的有效天数，过期作废；示例数据。</small></div></div>'
   +'</div></fieldset>'
   +rpHtml(d)

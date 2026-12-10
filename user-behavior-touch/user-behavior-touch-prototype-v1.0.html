@@ -297,7 +297,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
     <p class="hint">保留营销中心、任务管理、弹窗配置、渠道管理等模块，只重构任务的条件配置层：用户身份 + 累计存款次数 + 当日存款次数 + 时间激活条件，AND 组合，全部满足后进入任务资格校验，再由调度中心按优先级、频率、去重下发弹窗 / 短信 / Push。</p>
     <div class="tw"><table>
       <tr><th>条件</th><th>怎么配</th><th>口径</th></tr>
-      <tr><td>用户身份</td><td>不限 / 游客 / 注册用户</td><td>游客 = 当前无有效登录态；注册用户 = 已注册且账号身份可确认。注册状态与登录状态独立：已注册用户退出登录后按游客访问，但不能认定为从未注册；设备 ID 只做辅助识别。</td></tr>
+      <tr><td>用户身份</td><td>游客与注册用户 / 游客 / 注册用户</td><td>游客 = 当前无有效登录态；注册用户 = 已注册且账号身份可确认。注册状态与登录状态独立：已注册用户退出登录后按游客访问，但不能认定为从未注册；设备 ID 只做辅助识别。</td></tr>
       <tr><td>累计存款次数</td><td>不限 / = / ≠ / &gt; / ≥ / &lt; / ≤ / 区间，数值 0～N</td><td>服务端支付成功且入账的充值订单，同一订单只算一次；失败、取消、测试订单不计入；退款 / 冲正待与财务确认。游客不适用。</td></tr>
       <tr><td>当日存款次数</td><td>同上</td><td>每日 GMT+8 00:00:00 至次日 00:00:00（不含次日零点）；与累计次数独立存储、独立查询，不再需要预先建大量人群标签。</td></tr>
       <tr><td>时间激活条件</td><td>计时类型 + 激活时间（秒 / 分钟 / 小时）；指定页面类型另配页面和离开页面后的处理</td><td>五类：本次在线停留（有效前台在线时长）、指定页面停留、当日累计在线、事件发生后（服务端自然时间差）、上次存款间隔（距上次成功存款的时间差，需有存款记录）。App 进后台、H5 页面隐藏、断网时暂停有效停留累计。</td></tr>
@@ -433,7 +433,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
 'use strict';
 var TODAY='2026-12-04';
 var OPS=[['any','不限'],['eq','等于 ='],['ne','不等于 ≠'],['gt','大于 >'],['ge','大于等于 ≥'],['lt','小于 <'],['le','小于等于 ≤'],['bt','区间']];
-var IDT={any:'不限',guest:'游客',user:'注册用户'};
+var IDT={any:'游客与注册用户',guest:'游客',user:'注册用户'};
 var TMT={online:'本次在线停留时间',page:'指定页面停留时间',daily:'当日累计在线时间',event:'事件发生后时间',lastdep:'上次存款间隔时间'};
 var TMD={online:'本次进入平台起，有效前台在线时长',page:'进入指定页面起，页面有效停留时长',daily:'当日首次访问起，当日有效在线时长累计',event:'注册、登录等事件发生起，服务端自然时间差',lastdep:'距上次成功存款的自然时间差（需有存款记录）'};
 var TMU={s:'秒',m:'分钟',h:'小时'};
@@ -1231,7 +1231,7 @@ function openEdit(i,isNew){
   +'<div class="f"><span>短信任务</span><div><select id="eStask"><option value="">请选择</option>'+stasks.map(function(t){return '<option value="'+t.id+'"'+(t.id===d.smsTask?' selected':'')+'>'+t.id+' '+esc(t.name)+(t.on?'':'（已停用）')+'</option>'}).join('')+'</select><small>勾选「短信」时必选；文案和第三方接口在「短信任务」里配置。</small></div></div>'
   +'<div class="f"><span>Push 任务</span><div><select id="ePtask"><option value="">请选择</option>'+ptasks.map(function(t){return '<option value="'+t.id+'"'+(t.id===d.pushTask?' selected':'')+'>'+t.id+' '+esc(t.name)+(t.on?'':'（已停用）')+'</option>'}).join('')+'</select><small>勾选「Push」时必选；文案和第三方接口在「Push 任务」里配置。</small></div></div></fieldset>'
   +styleHtml(d)
-  +'<fieldset><legend>② 用户身份</legend><div class="f"><span class="req">用户身份</span><div><select id="eIdt" style="max-width:200px">'+opt(Object.keys(IDT).map(function(k){return [k,IDT[k]]}),d.idt)+'</select><small>不限 = 所有访问用户；游客 = 当前无有效登录态；注册用户 = 已注册且当前账号身份可确认。注册状态与登录状态独立：已注册用户退出登录后按游客访问，但不会被当成从未注册。设备 ID 只做辅助识别。</small></div></div></fieldset>'
+  +'<fieldset><legend>② 用户身份</legend><div class="f"><span class="req">用户身份</span><div><select id="eIdt" style="max-width:200px">'+opt(Object.keys(IDT).map(function(k){return [k,IDT[k]]}),d.idt)+'</select><small>游客与注册用户 = 所有访问用户；游客 = 当前无有效登录态；注册用户 = 已注册且当前账号身份可确认。注册状态与登录状态独立：已注册用户退出登录后按游客访问，但不会被当成从未注册。设备 ID 只做辅助识别。</small></div></div></fieldset>'
   +'<fieldset><legend>③ 累计存款次数</legend><div class="f"><span>累计存款次数</span><div>'+numRow('Cum',d.cum)+'<small id="eCumH">按服务端支付成功且入账的充值订单统计，同一订单只算一次；失败、取消、测试订单不计入；退款 / 冲正口径待与财务确认。例：非存款用户 = 0，首存用户 = 1，已存款用户 ≥ 1。</small></div></div></fieldset>'
   +'<fieldset><legend>④ 当日存款次数</legend><div class="f"><span>当日存款次数</span><div>'+numRow('Day',d.day)+'<small id="eDayH">与累计次数是两个独立条件；按每日 GMT+8 00:00:00 至次日 00:00:00 统计（不含次日零点）。例：当日未存款 = 0，当日已存款 ≥ 1。</small></div></div></fieldset>'
   +'<fieldset><legend>⑤ 时间激活条件</legend>'
@@ -1380,7 +1380,7 @@ function openEdit(i,isNew){
     else if(!n.tw.s||!n.tw.e||n.tw.e<n.tw.s)e='每日触发时段必填，结束时间不能早于开始时间';
     else if(!n.ch.popup&&!n.ch.sms&&!n.ch.push)e='至少选择一种触达方式';
     else if(!n.chn.length)e='请至少选择一个生效终端';
-    else if(n.tm.type==='lastdep'&&n.idt==='guest')e='「上次存款间隔」需要有存款记录，游客不适用，请把身份改成注册用户或不限';
+    else if(n.tm.type==='lastdep'&&n.idt==='guest')e='「上次存款间隔」需要有存款记录，游客不适用，请把身份改成注册用户或游客与注册用户';
     else if(badT())e=badT();
     else if(n.ch.popup&&(!$('#ePt').value.trim()||!$('#ePc').value.trim()))e='勾选了弹窗，请填写弹窗标题和按钮文字';
     else if(n.ch.popup&&$('#ePgo').value==='act'&&!n.act)e='按钮跳转到「活动详情页」，请先选择关联活动';

@@ -532,6 +532,7 @@ function normRule(r){
   r.smsTask=r.smsTask||'';r.pushTask=r.pushTask||'';
   if(r.sms){var id='S'+(stasks.length+1);stasks.push({id:id,name:r.name,rid:r.id,text:r.sms,link:'deposit',api:'auto',on:true});r.smsTask=id}
   if(r.push&&r.push.t){var pid='P'+(ptasks.length+1);ptasks.push({id:pid,name:r.name,rid:r.id,title:r.push.t,text:r.push.b,link:'act',api:'EL',on:true});r.pushTask=pid}
+  if(!r.rpop){var y=JSON.parse(JSON.stringify(r.pop));r.rpop={on:true,t:'Congratulations!',b:'You got {reward}. {wager}x wagering · valid {days} days.',c:'View my reward',go:'act',f:'each',img:'',ts:y.ts,bs:y.bs,cs:y.cs,pos:y.pos}}
   delete r.sms;delete r.push;return r;
 }
 rules.forEach(normRule);

@@ -193,7 +193,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
 <body>
 <div class="top">
   <h1>用户行为触达管理 · 营销配置后台</h1>
-  <span class="ver">原型 V1.7</span>
+  <span class="ver">原型 V1.8</span>
   <span class="note">营销系统，玩家看不到规则 · 示例数据，非线上配置 · 时间均为 GMT+8 · 依据白板手写规则（2026-12-03）</span>
 </div>
 <div class="tabs" role="tablist" id="tabs">
@@ -312,7 +312,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
       <tr><th>配置</th><th>说明</th></tr>
       <tr><td>累计存款金额分层</td><td>每档一个「≥ 金额」，上限自动取下一档的起点；第一档从 0 开始，金额逐档递增。示例 22 档：0 / 100 / 300 / 500 / 1000 … 1,000,000+（₱）。</td></tr>
       <tr><td>每档奖励</td><td>奖金（₱）、打码量（倍）、时效（天）、Freespin 配置（下拉选择「Freespin 配置」页里已建好的配置，留空表示不发）；打码量 = 奖金需完成的流水倍数；时效 = 发放后有效天数，过期作废。</td></tr>
-      <tr><td>关联福利</td><td>用户达成任务后，将弹出对应的奖励内容；目前采用弹窗模式，弹窗样式和文案在编辑任务的「⑧ 奖励弹窗」里配置。</td></tr>
+      <tr><td>任务达成福利</td><td>用户达成任务后，将弹出对应的奖励内容；目前采用弹窗模式，弹窗样式和文案在编辑任务的「⑧ 奖励弹窗」里配置。可选「存款任务达成福利」（按累计存款金额分档）和「游客转化注册奖励福利」（没有梯度，只配一份奖励）。</td></tr>
       <tr><td>Freespin 配置</td><td>每一档单独选择一个 Freespin 配置；游戏、Bet Amount、转数、有效期、预算、彩金兜底都在「Freespin 配置」页维护（字段对照现网「新增任务 · Freespin」）。示例：低档 Sweet Bonanza、中档 Gates of Olympus、高档 Fortune Tiger。</td></tr>
       <tr><td>弹窗出现位置</td><td>引导弹窗默认在 Home 页弹出，也可选充值页、钱包页、活动页。</td></tr>
     </table></div>
@@ -441,7 +441,8 @@ var PAGES={home:'Home 页',deposit:'充值页',wallet:'钱包页',promo:'活动�
 var EVN={reg:'注册成功',login:'登录成功',dep:'存款成功'};
 var LEAVE={pause:'离开页面后暂停累计，回到页面继续',reset:'离开页面后清零，重新进入重新计时'};
 var FQ={once:'每个用户仅一次',daily:'每日一次',session:'每会话一次',visit:'每次访问都会弹出'};
-var WELF=[['','不关联'],['W1','存款福利（充值奖励）']];
+var WELF=[['','不关联'],['W1','存款任务达成福利'],['W5','游客转化注册奖励福利']];
+function isFlat(w){return w==='W5'}
 var FSV={'Pragmatic Play':[['sweet','Sweet Bonanza',[0.5,1,2,5,10]],['gates','Gates of Olympus',[1,2,5,10]],['bass','Big Bass Bonanza',[0.5,1,2]]],'PG Soft':[['tiger','Fortune Tiger',[1,2,5,10,20]],['mahjong','Mahjong Ways 2',[1,2,5]]],'JILI':[['ssg','Super Ace',[1,2,5,10]],['gold','Golden Empire',[1,2,5,10]]]};
 var FSG=[];Object.keys(FSV).forEach(function(v){FSV[v].forEach(function(g){FSG.push([g[0],g[1]])})});
 var fspCfgs=[
@@ -468,7 +469,7 @@ function rwEng(t){var p=[],f=t.fp&&fpOf(t.fp);if(t.bonus)p.push('₱'+t.bonus+' 
 function rwInfo(r){
   if(!r.rw||r.rw.src!=='tier')return null;
   var tr=tierOf(r.rw,sim.amt);if(!tr)return null;var i=r.rw.tiers.indexOf(tr);
-  return {t:tr,txt:'第 '+(i+1)+' 档：奖金 ₱'+tr.bonus+' · 打码 '+tr.wager+'x · 时效 '+tr.days+' 天'+(tr.fp&&fpOf(tr.fp)?' · Freespin '+fpOf(tr.fp).spins+' 转（'+fpOf(tr.fp).games.map(fsName).join('/')+'，每转 ₱'+fpOf(tr.fp).bet+'）':'')+(r.rw.welfare?' · 福利：'+welfName(r.rw.welfare):'')};
+  return {t:tr,txt:(isFlat(r.rw.welfare)?'奖励（无梯度）：':'第 '+(i+1)+' 档：')+'奖金 ₱'+tr.bonus+' · 打码 '+tr.wager+'x · 时效 '+tr.days+' 天'+(tr.fp&&fpOf(tr.fp)?' · Freespin '+fpOf(tr.fp).spins+' 转（'+fpOf(tr.fp).games.map(fsName).join('/')+'，每转 ₱'+fpOf(tr.fp).bet+'）':'')+(r.rw.welfare?' · 福利：'+welfName(r.rw.welfare):'')};
 }
 function numOk(c,v){switch(c.op){case 'any':return true;case 'eq':return v===c.a;case 'ne':return v!==c.a;case 'gt':return v>c.a;case 'ge':return v>=c.a;case 'lt':return v<c.a;case 'le':return v<=c.a;case 'bt':return v>=c.a&&v<=c.b}return true}
 function numTxt(c){var m={eq:'= ',ne:'≠ ',gt:'> ',ge:'≥ ',lt:'< ',le:'≤ '};if(c.op==='any')return '不限';return c.op==='bt'?c.a+' ～ '+c.b+' 次':m[c.op]+c.a+' 次'}
@@ -526,6 +527,7 @@ var rules=[
 (function(){
   var j7=mk('J7','老用户上次存款间隔 30 分钟引导再存','user',N('ge',1),N('any'),TM('lastdep',30,'m'),'',{popup:1,sms:0,push:0},{t:'Top up again, get {reward}',b:'It has been a while since your last deposit. Deposit now to claim your reward.',c:'Deposit Now',f:'each'},'',{t:'',b:''},45,[120,104,19]);
   j7.rw.src='tier';j7.rw.welfare='W1';rules.push(j7);
+  rules.forEach(function(r){if(r.id==='J1')r.rw={src:'tier',welfare:'W5',tiers:[{min:0,bonus:10,wager:8,days:7,fp:''}]}});
 })();
 var stasks=[],ptasks=[];
 function normRule(r){
@@ -626,7 +628,7 @@ function chnTxt(r,plain){
   });
   return out.join(plain?'；':'<br>');
 }
-function actTxt(r){var a=aOf(r.act);return '梯度奖励 '+r.rw.tiers.length+' 档<br><small>'+(r.rw.welfare?esc(welfName(r.rw.welfare)):'未关联福利')+(a?' · 活动：'+esc(a.id+' '+a.name):'')+'</small>'}
+function actTxt(r){var a=aOf(r.act);return (isFlat(r.rw.welfare)?'单一奖励（无梯度）':'梯度奖励 '+r.rw.tiers.length+' 档')+'<br><small>'+(r.rw.welfare?esc(welfName(r.rw.welfare)):'未关联福利')+(a?' · 活动：'+esc(a.id+' '+a.name):'')+'</small>'}
 function nowStr(){
   var z=new Date(Date.now()+(8*60+new Date().getTimezoneOffset())*60000),p=function(x){return String(x).padStart(2,'0')};
   return z.getFullYear()+'-'+p(z.getMonth()+1)+'-'+p(z.getDate())+' '+p(z.getHours())+':'+p(z.getMinutes())+':'+p(z.getSeconds());
@@ -1250,8 +1252,8 @@ function openEdit(i,isNew){
   +'<fieldset><legend>⑦ 奖励配置</legend>'
   +'<input type="hidden" id="rwSrc" value="tier">'
   +'<div id="rwBox">'
-  +'<div class="f"><span>关联福利</span><div><select id="rwWelf" style="max-width:320px">'+opt(WELF,d.rw.welfare)+'</select><small>用户达成任务后，将弹出对应的奖励内容，目前采用弹窗模式，在下方「⑧ 奖励弹窗」配置。</small></div></div>'
-  +'<div class="f"><span>用户梯度</span><div><div class="row" style="margin-bottom:6px"><button class="btn sm" type="button" id="rwAdd">+ 新增一档</button><button class="btn sm" type="button" id="rwSeed">恢复示例梯度（22 档）</button><span class="empty" id="rwCnt"></span></div><div id="rwTbl" style="max-height:340px;overflow:auto;border:1px solid #e3e3e3;border-radius:4px"></div><small>每一档的 Freespin 在下拉里选择一个已配置的 Freespin 配置（停用的配置不能保存），不同档可以选不同配置。累计存款金额按服务端支付成功且入账的历史累计存款额统计（口径待确认）。第一档必须从 0 开始，金额逐档递增；打码量 = 奖金需完成的流水倍数；时效 = 奖励发放后的有效天数，过期作废；示例数据。</small></div></div>'
+  +'<div class="f"><span>任务达成福利</span><div><select id="rwWelf" style="max-width:320px">'+opt(WELF,d.rw.welfare)+'</select><small>用户达成任务后，将弹出对应的奖励内容，目前采用弹窗模式，在下方「⑧ 奖励弹窗」配置。选「游客转化注册奖励福利」时没有梯度，只配一份奖励。</small></div></div>'
+  +'<div class="f"><span id="rwLbl">用户梯度</span><div><div class="row" style="margin-bottom:6px"><button class="btn sm" type="button" id="rwAdd">+ 新增一档</button><button class="btn sm" type="button" id="rwSeed">恢复示例梯度（22 档）</button><span class="empty" id="rwCnt"></span></div><div id="rwTbl" style="max-height:340px;overflow:auto;border:1px solid #e3e3e3;border-radius:4px"></div><small>每一档的 Freespin 在下拉里选择一个已配置的 Freespin 配置（停用的配置不能保存），不同档可以选不同配置。累计存款金额按服务端支付成功且入账的历史累计存款额统计（口径待确认）。第一档必须从 0 开始，金额逐档递增；打码量 = 奖金需完成的流水倍数；时效 = 奖励发放后的有效天数，过期作废；示例数据。</small></div></div>'
   +'</div></fieldset>'
   +rpHtml(d)
   +'<div class="err" id="eErr"></div></div><div class="dprev" id="dPrev"></div></div>'
@@ -1323,7 +1325,19 @@ function openEdit(i,isNew){
     $('#eTmEvtF').style.display=ty==='event'?'':'none';$('#eTmPageF').style.display=ty==='page'?'':'none';$('#eTmLeaveF').style.display=ty==='page'?'':'none';
   };
   var tiersW=JSON.parse(JSON.stringify(d.rw.tiers));curTiers=tiersW;
+  var stash=null;
   var rwRender=function(){
+    var flat=isFlat($('#rwWelf').value);
+    if(flat){if(tiersW.length>1)tiersW.splice(1);tiersW[0].min=0}
+    $('#rwLbl').textContent=flat?'奖励（无梯度）':'用户梯度';
+    $('#rwAdd').style.display=$('#rwSeed').style.display=flat?'none':'';
+    if(flat){
+      var t0=tiersW[0],i0=function(f,w,st){return '<input type="number" min="0" '+(st?'step="'+st+'" ':'')+'data-ti="0" data-tf="'+f+'" value="'+t0[f]+'" style="width:'+w+'px">'};
+      $('#rwTbl').innerHTML='<table class="t" style="min-width:560px"><tr><th>奖金（₱）</th><th>打码量（倍）</th><th>时效（天）</th><th>Freespin 配置</th></tr><tr><td>'+i0('bonus',90)+'</td><td>'+i0('wager',70,'0.5')+'</td><td>'+i0('days',70)+'</td><td><select data-ti="0" data-tf="fp" style="width:230px"><option value="">不发 Freespin</option>'+fspCfgs.map(function(g){return '<option value="'+g.id+'"'+(g.id===t0.fp?' selected':'')+'>'+esc(fpLabel(g))+(g.on?'':'（已停用）')+'</option>'}).join('')+'</select></td></tr></table>';
+      $('#rwCnt').textContent='游客转化注册奖励，所有人同一份奖励，不按累计存款金额分档';
+      [].forEach.call($('#rwTbl').querySelectorAll('[data-ti]'),function(e){e.oninput=e.onchange=function(){tiersW[0][e.dataset.tf]=e.dataset.tf==='fp'?e.value:+e.value;updatePreview()}});
+      return;
+    }
     var h='<table class="t" style="min-width:860px"><tr><th>档</th><th>累计存款金额 ≥（₱）</th><th>＜（₱）</th><th>奖金（₱）</th><th>打码量（倍）</th><th>时效（天）</th><th>Freespin 配置</th><th></th></tr>';
     tiersW.forEach(function(t,i){
       var nx=i+1<tiersW.length?tiersW[i+1].min:'∞';
@@ -1342,7 +1356,13 @@ function openEdit(i,isNew){
   rwRender();
   $('#rwAdd').onclick=function(){if(tiersW.length>=50){$('#eErr').textContent='最多 50 档';return}var l=tiersW[tiersW.length-1];tiersW.push({min:l.min+1000,bonus:l.bonus,wager:l.wager,days:l.days,fp:l.fp});rwRender();updatePreview();$('#rwTbl').scrollTop=99999};
   $('#rwSeed').onclick=function(){tiersW.length=0;seedTiers().forEach(function(t){tiersW.push(t)});rwRender();updatePreview()};
-  ['rwSrc','rwWelf'].forEach(function(id){$('#'+id).addEventListener('change',function(){sync();updatePreview()})});
+  ['rwSrc','rwWelf'].forEach(function(id){$('#'+id).addEventListener('change',function(){
+    if(id==='rwWelf'){
+      if(isFlat($('#rwWelf').value)){if(tiersW.length>1)stash=tiersW.slice();}
+      else if(tiersW.length===1&&(stash||true)){var src=stash||seedTiers();tiersW.length=0;src.forEach(function(t){tiersW.push(t)});stash=null}
+      rwRender();
+    }
+    sync();updatePreview()})});
   ['eIdt','eCumOp','eDayOp','eTmType','eAct','eStask','ePtask','ePgo'].forEach(function(id){$('#'+id).oninput=sync;$('#'+id).onchange=sync});
   sync();updatePreview();
   var close=function(){dr.classList.remove('on');if(editing&&editing.isNew&&!editing.saved)rules.pop();editing=null;renderAdmin()};

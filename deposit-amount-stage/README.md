@@ -7,3 +7,7 @@
 - 原型 v0.5：deposit-amount-stage-prototype-v0.5.html
 - 在线预览：https://koi980517.github.io/789games/deposit-amount-stage/deposit-amount-stage-prototype-v0.5.html
 - 历史：v0.4（位置调整、取较大者）、v0.3（按渠道配置，已作废）
+
+## English version / 英文版
+- Prototype (EN) v0.5: deposit-amount-stage-prototype-v0.5-en.html
+- Online preview: https://koi980517.github.io/789games/deposit-amount-stage/deposit-amount-stage-prototype-v0.5-en.html

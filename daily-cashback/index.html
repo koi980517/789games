@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>789bingo 次日返水与投注奖励活动（1.5%+2%）原型 v2.7</title>
+<title>789bingo 次日返水与投注奖励活动（1.5%+2%）原型 v2.7.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",Nunito,sans-serif;background:#EEF0F4;color:#1F2430}
@@ -313,7 +313,7 @@ td.ops{min-width:190px;max-width:220px}td.ops a.lk{display:inline-block;white-sp
 .clog-ft{margin-top:10px;font-size:12px;color:#6B7480}
 </style>
 
-<div class="top"><b>789bingo · 次日返水与投注奖励活动（1.5%+2%）原型</b><span class="ver">v2.7</span><span class="note" style="color:#aab">示例数据，非线上配置 · 时间均为 GMT+8</span>
+<div class="top"><b>789bingo · 次日返水与投注奖励活动（1.5%+2%）原型</b><span class="ver">v2.7.1</span><span class="note" style="color:#aab">示例数据，非线上配置 · 时间均为 GMT+8</span>
 <div class="tabs"><button class="on" data-v="front">前台 H5 / APP</button><button data-v="admin">运营后台</button><button data-v="pig">小金猪（游戏内）</button><button data-v="p2">二期需求</button><button data-v="log">更新日志</button></div></div>
 
 <div id="front">
@@ -635,7 +635,7 @@ seg('pg_segOn',v=>{st.on=v==='1';pgSync()});
         <div style="width:260px;font-size:13px"><div class="note" style="margin-bottom:6px">演示用</div><div class="ptabs2" style="flex-direction:column;align-items:stretch"><button onclick="p3Anim()">点击 OK</button><button onclick="p3Anim()">点击 ×</button><button onclick="p3S.an='cb';p2render()">重新开始</button></div></div>
         <div class="pvphone" style="height:700px;width:360px;position:relative"><div class="scr" id="p3an"></div></div>
       </div></div>
-    <div class="sec"><div class="sec-h"><span class="no">8</span>短信推送<span class="sec-r note">后台「活动配置」页 · 新增 ⑨ 短信推送（橙色虚线框）</span></div>
+    <div class="sec"><div class="sec-h"><span class="no">8</span>短信推送<span class="note" style="color:#B26A00;font-weight:400;font-size:12.5px">虚线所框才是新增内容，上方内容只是示意应该加在当前界面的哪个位置</span><span class="sec-r note">后台「活动配置」页 · 新增 ⑨ 短信推送（橙色虚线框）</span></div>
       <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
         <div style="flex:1;min-width:460px"><div class="crumb" style="margin-bottom:8px">位置 › 活动配置 › 活动中心 › <b>次日返水与投注奖励活动</b></div><div id="smsCfgPage" style="height:720px;overflow:auto;background:#EEF0F4;border:1px solid #E3E6EA;border-radius:8px;padding:12px"></div></div>
         <div style="width:300px;font-size:13px"><div class="note" style="margin-bottom:6px">演示用：活动组合</div><div class="ptabs2" id="smsMods" style="flex-direction:column;align-items:stretch"></div>
@@ -762,7 +762,7 @@ function p2render(){const v=document.getElementById('p2v');if(!v||v.style.displa
    box.innerHTML='<div class="cfgmain">'+sec(1,'基本信息配置',cBasic())+sec(2,'Category 配置',cCategory())+sec(3,'Selected Games 配置',cSelected(),`<span class="sec-r">${tg(S.sel.on,'setSel')}</span>`)+sec(4,'返水等级',bTiers())+sec(5,'页面素材',aAssets())+sec(6,'活动规则页',aRules())+sec(7,'活动 2 · Bet Bonus（每日投注奖）',cBB())+sec(8,'图标（Selected Games / Category 卡片）',cIcons())
      +'<div id="smsSec" style="outline:2px dashed #F59E0B;outline-offset:2px;border-radius:8px">'+sec(9,'短信推送','<div class="form">'+smsCfgHtml()+'</div>')+'</div>'
      +'<div class="pubbar" style="position:static;margin-top:12px"><span>有未发布的修改</span><button class="ab">取消</button><button class="ab p" onclick="smsPub()">提交发布</button></div></div>';
-   cfgMode=cm;if(!box.dataset.init){box.dataset.init=1;const t=document.getElementById('smsSec');box.scrollTop=t.offsetTop-box.offsetTop-260}else box.scrollTop=st}
+   cfgMode=cm;if(!box.dataset.init){box.dataset.init=1;const t=document.getElementById('smsSec');setTimeout(()=>{const T=document.getElementById('smsSec');if(T)box.scrollTop+=T.getBoundingClientRect().top-box.getBoundingClientRect().top-260},300)}else box.scrollTop=st}
   {const box=document.getElementById('p3basic'),st=box.scrollTop;const cm=cfgMode;cfgMode='edit';box.innerHTML='<div class="cfgmain">'+sec(1,'基本信息配置',cBasic())+'</div>';cfgMode=cm;if(!box.dataset.init){box.dataset.init=1;box.scrollTop=box.scrollHeight}else box.scrollTop=st}
   document.getElementById('smsMods').innerHTML=[['cb','仅 Cashback'],['both','Cashback + Bet Bonus'],['bb','仅 Bet Bonus']].map(([k,t])=>{const on=k==='both'?M().cb&&M().bb:k==='cb'?M().cb&&!M().bb:!M().cb&&M().bb;return `<button class="${on?'on':''}" onclick="M().cb=${k!=='bb'};M().bb=${k!=='cb'};syncMods();SMS.err='';p2render()">${t}</button>`}).join('');smsPrevPaint();
   document.getElementById('repTabs').innerHTML=REPS.map(([k,t])=>`<button class="${p3S.rp===k?'on':''}" onclick="p3S.rp='${k}';p2render()">${t}</button>`).join('');document.getElementById('repBody').innerHTML=repMock(p3S.rp);
@@ -1076,11 +1076,12 @@ function drawGc(){const f=S.featured[selG],e=gcEd;const row=(i)=>`<div style="di
 function saveGc(reset){const f=S.featured[selG];f.gc=f.gc||{};if(reset)delete f.gc[gcEd.g];else f.gc[gcEd.g]=gcEd.c.slice();log('活动配置','Selected Games 角标颜色',gcEd.g+(reset?' 恢复默认':' '+gcEd.c.join(' → ')));gcEd=null;document.getElementById('modal').innerHTML='';mark();arender()}
 let P2=false, P3=false;
 const SMS={tpl:'',time:'',err:''};const SMSM={cb:true,bb:true};
-function smsMin(){return M().bb?'11:00':'10:00'}
+function smsMin(){return '11:00'}
 function smsIns(t){const e=document.getElementById('smsTpl');const a=e.selectionStart,b=e.selectionEnd;e.value=e.value.slice(0,a)+t+e.value.slice(b);SMS.tpl=e.value;SMS.err='';p2render();const n=document.getElementById('smsTpl');n.focus();n.selectionStart=n.selectionEnd=a+t.length}
-function smsPub(){SMS.err='';if(SMS.tpl.trim()){if(!SMS.time)SMS.err='请填写发送时间';else if(SMS.time<smsMin())SMS.err='发送时间不能早于 '+smsMin();else if(SMS.time>'20:00')SMS.err='发送时间不能晚于 20:00'}if(!SMS.err)flash('已提交发布（原型）');p2render()}
+function smsPub(){SMS.err='';if(SMS.tpl.trim()&&!SMS.time)SMS.err='请选择发送时间';if(!SMS.err)flash('已提交发布（原型）');p2render()}
+function smsSetT(h,m){let [H,M]=(SMS.time||':').split(':');if(h!=null)H=h;if(m!=null)M=m;if(H==='20')M='00';if(H&&!M)M='00';SMS.time=H?H+':'+M:'';SMS.err='';p2render()}
 function smsCfgHtml(){return `<label>短信内容</label><div><div style="margin-bottom:6px;color:#4A5262">插入变量：<button class="ab" onclick="smsIns('{amount}')">金额</button></div><textarea id="smsTpl" maxlength="1000" style="width:100%;height:110px;border:1px solid #D5D9E0;border-radius:6px;padding:8px;font:inherit" oninput="SMS.tpl=this.value;SMS.err='';document.getElementById('smsN').textContent=this.value.length;smsPrevPaint()">${SMS.tpl.replace(/</g,'&lt;')}</textarea><div style="text-align:right;color:#909399;font-size:12px"><span id="smsN">${SMS.tpl.length}</span> / 1000</div></div>
-<label>${SMS.tpl.trim()?'<i>*</i> ':''}发送时间</label><div><input type="time" step="60" value="${SMS.time}" onchange="SMS.time=this.value;SMS.err='';p2render()" style="border:1px solid #D5D9E0;border-radius:6px;padding:6px 8px"><span class="h">${smsMin()} – 20:00</span>${SMS.err?`<div style="color:#E5484D;font-size:12px;margin-top:4px">${SMS.err}</div>`:''}</div>`}
+<label>${SMS.tpl.trim()?'<i>*</i> ':''}发送时间</label><div>${(()=>{const [H,Mi]=(SMS.time||':').split(':'),h0=+smsMin().slice(0,2),hs=[];for(let h=h0;h<=20;h++)hs.push(String(h).padStart(2,'0'));const ms=H==='20'?['00']:Array.from({length:60},(_,i)=>String(i).padStart(2,'0'));const st='border:1px solid #D5D9E0;border-radius:6px;padding:6px 8px';return `<select style="${st}" onchange="smsSetT(this.value,null)"><option value="" ${H?'':'selected'}>时</option>${hs.map(h=>`<option ${h===H?'selected':''}>${h}</option>`).join('')}</select> : <select style="${st}" ${H?'':'disabled'} onchange="smsSetT(null,this.value)">${H?'':'<option>分</option>'}${H?ms.map(m=>`<option ${m===Mi?'selected':''}>${m}</option>`).join(''):''}</select>`})()}${SMS.err?`<div style="color:#E5484D;font-size:12px;margin-top:4px">${SMS.err}</div>`:''}</div>`}
 function smsPrevPaint(){const e=document.getElementById('smsPrev');if(e)e.textContent=SMS.tpl.trim()?SMS.tpl.replace(/\{amount\}/g,'₱'+((M().cb?96:0)+(M().bb?5:0))):'（未填写内容：本活动不发送自定义短信，沿用原有奖励金到账短信逻辑）'}
 const REPS=[['mon','监控大盘'],['cost','活动费用报表'],['plat','平台报表'],['vip','会员报表'],['agent','代理报表'],['fin','财务数据'],['bill','资金明细']];
 function repMock(k){const fr=(crumb,body)=>`<div class="frame"><div class="topbar">当前时间：2026/12/08 10:50</div><div class="main"><div class="crumb2">位置 › ${crumb}</div><div class="card2">${body}</div></div></div>`;
@@ -1274,6 +1275,8 @@ function aRecords(){
 
 document.querySelectorAll('.top .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.top .tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById('front').style.display=b.dataset.v==='front'?'flex':'none';document.getElementById('admin').style.display=b.dataset.v==='admin'?'block':'none';document.getElementById('clog').style.display=b.dataset.v==='log'?'block':'none';document.getElementById('p2v').style.display=b.dataset.v==='p2'?'block':'none';if(b.dataset.v==='p2')p2render();document.getElementById('pigv').style.display=b.dataset.v==='pig'?'block':'none';if(b.dataset.v==='pig'&&window.pgSync)pgSync();if(b.dataset.v==='front')render();else if(b.dataset.v==='admin')arender()});
 const CLOG=[
+  {v:'v2.7.1',d:'2026-12-11',sum:'短信发送时间改为下拉选择，只展示可选时间',
+   sec:[['二期',['修改【短信推送 › 发送时间】：改为「时 : 分」下拉选择，可选范围固定为 11:00—20:00，范围外的时间不展示。']],['说明修正',['补充原型说明：第 8 块标题旁注明虚线框内为新增内容，上方内容只示意新增位置。']]]},
   {v:'v2.7',d:'2026-12-09',sum:'领取有效期改为后台可配；短信推送改为在活动配置页配置，按发送时间推送',
    sec:[['二期',['修改【领取有效期】：由写死 72 小时改为后台可配，位于「① 基本信息」，单位天，填正整数，默认 3 天，Cashback 与 Bet Bonus 共用；页签第 5 块。','修改【短信推送】：配置入口由「营销管理 › 短信营销配置」改为活动配置页「⑨ 短信推送」，按活动配置短信内容与发送时间；到发送时间即推送，不判断玩家是否在线；页签第 8 块。','删除【规则页】72 小时说明：规则页由运营在「⑥ 活动规则页」编写。']],['说明修正',['修改原型：二期页签中 Selected Games 排序表「设置颜色」点击后弹出设置窗口。']]]},
   {v:'v2.6',d:'2026-12-09',sum:'二期新增个性化发放时间、奖励弹窗动效、短信推送、报表联动，结算时间改为 02:00；需求重新命名',

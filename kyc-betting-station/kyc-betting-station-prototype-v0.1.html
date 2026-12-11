@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KYC 投注站 · 原型 v0.1</title>
+<title>KYC 投注站 · 原型 v0.2</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#eef2f5;color:#1a1a1a;font-size:14px}
@@ -87,12 +87,31 @@ th{background:#f5f7f9}
 .stk{border-radius:8px;padding:10px 14px;margin:10px 0;font-size:13px;line-height:1.6}
 .s1{background:#e7f1fb;border:1px solid #b6d4f0}.s2{background:#fff1e0;border:1px solid #f4c98f}.s3{background:#fde8f1;border:1px solid #f1b5d0}
 .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#16352d;color:#fff;padding:10px 20px;border-radius:20px;display:none;z-index:20}
+
+.admin.tl .ab1{background:#1c6573}.admin.tl .chip{font-size:12px}
+.admin.tl .menu{background:#1c6573;color:#fff;width:190px}.admin.tl .menu div{border-bottom:1px solid #2a7584;color:#fff}.admin.tl .menu .h{background:#144e5a}
+.admin.tl .menu .s{background:#e9f1f3;color:#1d4a56;padding-left:26px}.admin.tl .menu .s.a{background:#1c6573;color:#fff;font-weight:700}
+.frow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.fi{border:1px solid #d5dde0;border-radius:3px;padding:6px 10px;font-size:12px;color:#777;background:#fff}
+.dd{position:absolute;right:30px;top:150px;background:#fff;border:1px solid #ddd;box-shadow:0 4px 14px rgba(0,0,0,.18);width:180px;z-index:5;text-align:center}
+.dd div{padding:9px;color:#2a9d57;font-weight:700;font-size:13px;cursor:pointer}.dd div:hover{background:#f0f8f4}.dd .hot{outline:2px solid #e03131;outline-offset:-3px}
+.nw2{background:#e03131;color:#fff;font-size:10px;padding:0 4px;border-radius:3px;font-weight:400}
+.kd{width:820px;max-width:94vw;max-height:92vh;padding:0;display:flex;flex-direction:column}
+.kh{padding:12px 18px;font-size:16px;border-bottom:1px solid #eee}.kb{padding:12px 20px;overflow:auto}.kf{padding:10px 18px;border-top:1px solid #eee;text-align:right}
+.kf button{margin-left:8px;padding:6px 18px;border-radius:3px;border:1px solid #cfd6dc;background:#fff;cursor:pointer}.kf .ok{background:#3d8fd8;color:#fff;border-color:#3d8fd8}
+.sec{background:#f3f5f7;border-left:3px solid #3d8fd8;padding:4px 10px;margin:10px 0;font-size:13px;color:#555}
+.r2,.r3{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px}.r3>label,.r2>label{width:70px;text-align:right;color:#555;flex:none}
+.r3>.fx{flex:1;min-width:0}
+.fx{border:1px solid #d5dde0;border-radius:3px;padding:6px 8px;min-height:30px;background:#fff;font-size:12px}.fx.ro{background:#f5f6f7;color:#a0a7ab}
+.hl2{color:#c92a2a!important;font-weight:700}
+select.fx:disabled{background:#f5f6f7;color:#777;cursor:not-allowed}
+.rot{color:#c92a2a;font-size:11px;margin-top:2px}
+.img{flex:1;height:70px;background:#f0f2f4;color:#a0a7ab;display:flex;align-items:center;justify-content:center;font-size:12px}
 .cmp td:first-child{white-space:nowrap;font-weight:600}
 </style>
 </head>
 <body>
 <div class="top">
-  <b>【789games / 789bingo】自研手动 KYC · 投注站</b><span class="ver">v0.1</span>
+  <b>【789games / 789bingo】自研手动 KYC · 投注站</b><span class="ver">v0.2</span>
   <span style="font-size:12px;color:#9fc">示例数据，非线上配置 · 时间均为 GMT+8</span>
   <div class="tabs">
     <button class="on" data-p="p1">玩家端（H5）</button>
@@ -143,8 +162,9 @@ th{background:#f5f7f9}
 
 <!-- 运营后台 -->
 <div class="pane" id="p2">
- <div class="admin">
-  <div class="ab1"><span class="t">当前时间: <span id="clock"></span> +08:00</span><span class="env">QA 环境</span>
+ <div class="admin tl">
+  <div class="ab1"><span class="t">当前时间: <span id="clock"></span> +08:00</span><span class="env">QA环境</span>
+   <span class="chip">在线人数: <b style="color:#ff8a8a">18</b></span><span class="chip">当日注册: <b style="color:#ffd24d">1</b></span><span class="chip">实名认证-待处理: <b>0</b></span>
    <div class="r">当前登录角色（模拟）：
      <select id="role">
        <option value="sup">运营主管</option>
@@ -152,57 +172,76 @@ th{background:#f5f7f9}
        <option value="ops">普通运营（未授权）</option>
      </select></div></div>
   <div class="amain">
-   <div class="menu"><div class="h">菜单 ☰</div><div>个人中心</div><div class="a">用户管理 <span class="nw">改动</span></div><div>财务管理</div><div>提现管理</div><div>数据报表</div><div>日志管理</div><div>系统管理</div></div>
+   <div class="menu"><div class="h">菜单 ☰</div><div class="g">个人中心</div><div class="g">用户管理 ︿</div>
+     <div class="s">▸ 投注站</div><div class="s">▸ 大代理</div><div class="s">▸ 代理</div><div class="s a">▸ 会员</div><div class="s">▸ 子账号</div><div class="s">▸ 会员代理标签配置</div><div class="s">▸ 会员等级</div><div class="s">▸ VIP特权</div><div class="s">▸ KYC审核</div><div class="s">▸ 会员资料修改审核</div>
+     <div class="g">财务管理</div><div class="g">实物奖品管理</div><div class="g">提现管理</div></div>
    <div class="acont">
-     <div class="crumb">位置 › 用户管理 › <span id="crumb">KYC 审核</span></div>
-     <div class="atabs"><span class="on" data-a="a1">KYC 审核</span><span data-a="a2">会员详情</span><span data-a="a3">调整记录</span></div>
-     <div class="apage" id="a1">
-       <div style="margin-bottom:10px">投注站：<select id="flt"><option value="">全部</option></select> <button class="pb">搜索</button> <span style="color:#6b7f78;font-size:12px">（新增筛选 + 新增列「投注站」）</span></div>
-       <table><thead><tr><th>会员 ID</th><th>手机号</th><th>姓名</th><th>通道</th><th class="hl">投注站（新增）</th><th>提交时间</th><th>状态</th><th>操作</th></tr></thead><tbody id="klist"></tbody></table>
-     </div>
-     <div class="apage" id="a2" style="display:none">
-       <h4 style="margin-top:0">会员详情 · KYC 信息</h4>
-       <div class="kv">
-         <div>会员 ID</div><div>10086241</div>
-         <div>手机号</div><div>0917****321</div>
-         <div>姓名</div><div>JUAN DELA CRUZ</div>
-         <div>KYC 通道 / 状态</div><div>自研手动 / <span class="tag tg">Verified</span></div>
-         <div class="hl">投注站</div><div class="hl"><b id="cur">PTT PASAY</b>
-           <button class="pb" id="adj" style="display:none">调整</button><span class="ro-tip" id="rotip" style="display:none">只读：当前角色无「调整投注站」权限</span></div>
+     <div class="crumb">位置 › 用户管理 › 会员</div>
+     <div class="apage" style="position:relative">
+       <div class="frow"><span class="fi">全部状态 ▾</span><span class="fi">所有用户层级 ▾</span><span class="fi">所有身份证件类别 ▾</span><span class="fi">所有投注站 ▾</span><span class="fi">设备类型 ▾</span><span class="fi">账号/名称/邮箱/手机号</span><button class="pb" style="margin:0">搜索</button></div>
+       <table><thead><tr><th>会员信息</th><th>层级&amp;团队</th><th>信用 &amp; 额度</th><th>存提款</th><th>状态</th><th>KYC状态</th><th>操作</th></tr></thead>
+       <tbody><tr>
+         <td style="line-height:1.7;font-size:12px">手机号：<span style="color:#2a9d57">099****9969</span><br>真实姓名：<br>昵称：PI***69<br>上级代理：google_vi<br>投注站名称：<b id="lstn">bb wave</b></td>
+         <td style="font-size:12px;line-height:1.7">会员层级：Default layer<br>等级：Lv 0</td>
+         <td style="font-size:12px;line-height:1.7">余额：<span style="color:#e03131">1.000</span><br>欠款：0.000</td>
+         <td style="font-size:12px;line-height:1.7">存款总额：0.000<br>提款总额：0.000</td>
+         <td><span class="tag tg">正常</span></td><td><span class="tag" style="background:#fff1e0;color:#c77700">从未认证</span></td>
+         <td style="text-align:center"><a href="#" id="more" style="color:#2a9d57;font-weight:700" onclick="return false">更多...</a></td></tr></tbody></table>
+       <div id="menu2" class="dd" style="display:none">
+         <div>编辑提款信息</div><div>额度修改</div><div>变更代理</div><div>第三方游戏</div><div id="openkyc" class="hot">KYC信息 <span class="nw2">本期改动</span></div><div>清除稽核记录</div><div>解锁金额</div><div>发送OTP</div><div>发送短信</div><div>修改密码</div><div>修改提款密码</div><div>修改手机号码</div>
        </div>
-       <div style="font-size:12px;color:#6b7f78">权限码（示意）：member_betting_station_edit（cate=3），默认仅运营主管；接口服务端校验。</div>
-     </div>
-     <div class="apage" id="a3" style="display:none">
-       <table><thead><tr><th>时间（GMT+8）</th><th>会员</th><th>变更</th><th>原因</th><th>操作人</th></tr></thead><tbody id="logs"></tbody></table>
+       <div style="font-size:12px;color:#6b7f78;margin-top:10px">入口：用户管理 › 会员 › 行内「更多...」› KYC信息（与现网一致）。点「更多...」展开菜单，再点 KYC信息。</div>
      </div>
    </div>
   </div>
  </div>
- <div class="stk s1"><b>现网读取</b>：尚未读取 QA 后台实际 KYC 审核 / 会员详情页（未登录），外壳按 design-style 现网截图还原；菜单位置与现网一致须开发核对。</div>
- <div class="stk s2"><b>本原型的取舍</b>：① 调整原因必填 ≤50 字符；② 普通运营默认无权限，需在角色管理勾选；③ 仅展示 KYC 审核列表 / 会员详情，不含导出。</div>
- <div class="stk s3"><b>待确认</b>：① 是否同步改写「用户 → 代理 → 投注站」归属（默认不改）② 存量已通过用户是否补填 ③ APP 是否纳入 ④「运营主管」对应现网角色名。</div>
+ <div class="stk s1"><b>现网读取（2026-12-11，依据 Koi 提供的 QA 后台截图 bo-qa.789node.com）</b>：会员列表有「所有投注站」筛选，行内「投注站名称」；「更多...」菜单含 KYC信息；KYC信息弹窗 › 基本信息 已有「投注站」下拉（现为「请选择」），在「收入来源」右侧。注：我这边的浏览器未登录后台，没有点进去核对，弹窗底部按钮和保存逻辑未读取，为示意。</div>
+ <div class="stk s2"><b>本原型的取舍</b>：① 调整放在现网 KYC信息 弹窗的「投注站」字段，不另建页面；② 运营主管该字段可改，PAGCOR / 未授权角色置灰只读；③ 修改后点保存，需填原因（≤50 字符）并二次确认，写操作日志；④ 弹窗其余字段、证件信息区沿用现网（示意，不改）。</div>
+ <div class="stk s3"><b>待确认</b>：① KYC信息里的「投注站」与会员列表「投注站名称」（用户→代理→投注站归属）是否同一字段、改一处是否联动（影响报表 / 返佣）② 存量用户 ③ APP ④「运营主管」现网角色名 ⑤ 是否在「KYC审核」列表加投注站列。</div>
 </div>
+
+<div class="mask" id="kyc"><div class="dlg kd">
+  <div class="kh">KYC信息 <span id="kx" style="float:right;cursor:pointer;color:#999">×</span></div>
+  <div class="kb">
+   <div class="sec">基本信息</div>
+   <div class="r2"><label>账号：</label><span>Player4a2et8892 <span style="color:#c77700">从未认证</span></span></div>
+   <div class="r2"><label>全名：</label><div class="fx ro" style="width:60%"></div></div>
+   <div class="r3"><label>名：</label><div class="fx ro"></div><label>中间名：</label><div class="fx ro"></div><label>姓：</label><div class="fx ro"></div></div>
+   <div class="r3"><label>国籍：</label><div class="fx ro">请选择 ▾</div><label>生日：</label><div class="fx ro">yyyy-MM-dd</div><label>出生地：</label><div class="fx ro"></div></div>
+   <div class="r3"><label>工作性质：</label><div class="fx ro">请选择 ▾</div><label>收入来源：</label><div class="fx ro">请选择 ▾</div>
+     <label class="hl2">投注站：</label>
+     <div style="flex:1"><select id="kst" class="fx" style="width:100%"></select><div id="kro" class="rot" style="display:none"></div></div></div>
+   <div class="r2"><label>当前地址：</label><div class="fx ro" style="width:60%">请选择 ▾</div></div>
+   <div class="r2"><label>永久居住地：</label><div class="fx ro" style="width:60%">请选择 ▾</div></div>
+   <div class="r2"><label>备注：</label><div class="fx ro" style="height:60px;width:70%"></div></div>
+   <div class="sec">证件信息</div>
+   <div class="r3"><label>证件类型：</label><div class="fx ro">请选择 ▾</div><label>证件号码：</label><div class="fx ro"></div></div>
+   <div class="r3"><label>证件照：</label><div class="img">加载失败</div><label>EKYC 截屏：</label><div class="img">加载失败</div></div>
+   <div id="klogwrap" style="display:none"><div class="sec">投注站调整记录</div>
+     <table><thead><tr><th>时间（GMT+8）</th><th>变更</th><th>原因</th><th>操作人</th></tr></thead><tbody id="logs"></tbody></table></div>
+  </div>
+  <div class="kf"><a href="#" id="klog" onclick="return false" style="color:#3d8fd8;float:left;line-height:30px">查看投注站调整记录</a><button id="kclose">关闭</button><button class="ok" id="ksave">保存</button></div>
+</div></div>
+
+<div class="mask" id="mask"><div class="dlg">
+  <h4>确认调整投注站</h4>
+  <div class="row">会员：Player4a2et8892<br>当前：<b id="m_cur"></b> → 新：<b id="m_new"></b></div>
+  <div class="row"><label>调整原因（必填，≤50 字符）</label><input id="m_reason" maxlength="50"><div class="er" id="e2"></div></div>
+  <div class="ft"><button id="m_cancel">取消</button><button class="ok" id="m_ok">确认调整</button></div>
+</div></div>
 
 <!-- 改动对照 -->
 <div class="pane" id="p3">
  <div class="panel"><h3>改动对照</h3>
  <table class="cmp"><thead><tr><th>位置</th><th>现网</th><th>本期</th></tr></thead><tbody>
   <tr><td>自研手动 KYC 补充信息</td><td>无投注站字段</td><td>新增必填 BETTING STATION 下拉（10 项）</td></tr>
-  <tr><td>KYC 审核列表 / 详情</td><td>无</td><td>新增「投注站」列、筛选、详情展示</td></tr>
-  <tr><td>会员详情</td><td>无</td><td>展示投注站；运营主管显示「调整」</td></tr>
+  <tr><td>后台 会员 › 更多 › KYC信息 弹窗</td><td>已有「投注站」下拉（基本信息区，请选择），未区分角色</td><td>运营主管可改；PAGCOR / 未授权角色只读置灰；修改后保存须填原因并二次确认</td></tr>
   <tr><td>权限</td><td>—</td><td>新增 member_betting_station_edit（cate=3）；PAGCOR 无此权限</td></tr>
   <tr><td>操作日志</td><td>—</td><td>记录旧 → 新、原因、操作人、时间</td></tr>
  </tbody></table></div>
  <div class="panel"><h3>投注站名单（顺序固定）</h3><ol id="stlist"></ol></div>
 </div>
 
-<div class="mask" id="mask"><div class="dlg">
-  <h4>调整投注站</h4>
-  <div class="row">会员：10086241 · JUAN DELA CRUZ<br>当前：<b id="m_cur"></b></div>
-  <div class="row"><label>新投注站 <span class="req" style="color:#e03131">*</span></label><select id="m_new"></select><div class="er" id="e1"></div></div>
-  <div class="row"><label>调整原因（必填，≤50 字符）</label><input id="m_reason" maxlength="50"><div class="er" id="e2"></div></div>
-  <div class="ft"><button id="m_cancel">取消</button><button class="ok" id="m_ok">确认调整</button></div>
-</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -228,31 +267,26 @@ $('submit').onclick=function(){
   $('form').style.display='none';$('done').style.display='block';$('dv').textContent=$('chan').value==='manual'?sel:'(n/a)'};
 $('reset').onclick=function(){sel=null;$('retry').checked=false;$('chan').value='manual';showSel();applyChan();$('fs').classList.remove('err');$('form').style.display='block';$('done').style.display='none'};
 /* 后台 */
-var cur="PTT PASAY",logs=[{t:"2026-12-09 15:21:08",m:"10086187",c:"- → LAGUNA",r:"KYC 补录",o:"supervisor01"}];
-var rows=[["10086241","0917****321","JUAN DELA CRUZ","自研手动","PTT PASAY","2026-12-08 10:12","Verified"],["10086302","0928****775","MARIA SANTOS","自研手动","MALATE","2026-12-10 18:40","Pending"],["10086187","0935****016","PEDRO REYES","自研手动","LAGUNA","2026-12-07 09:03","Verified"],["10085990","0966****554","ANA LIM","三方 Zoloz","-","2026-12-05 21:30","Verified"]];
-function renderList(){var f=$('flt').value,h='';rows.forEach(function(r){if(r[0]==="10086241")r[4]=cur;if(f&&r[4]!==f)return;
-  h+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td class="hl">'+r[4]+'</td><td>'+r[5]+'</td><td><span class="tag '+(r[6]==='Verified'?'tg':'tb')+'">'+r[6]+'</span></td><td><a href="#" style="color:#3d8fd8" onclick="goDetail();return false">详情</a></td></tr>'});$('klist').innerHTML=h||'<tr><td colspan="8" style="text-align:center;color:#999">暂无数据</td></tr>'}
-function renderLogs(){$('logs').innerHTML=logs.map(function(l){return '<tr><td>'+l.t+'</td><td>'+l.m+'</td><td>'+l.c+'</td><td>'+l.r+'</td><td>'+l.o+'</td></tr>'}).join('')}
-function applyRole(){var r=$('role').value;$('adj').style.display=r==='sup'?'inline-block':'none';$('rotip').style.display=r==='sup'?'none':'inline';
-  $('rotip').textContent=r==='pagcor'?'只读：PAGCOR 角色不可调整投注站':'只读：当前角色未授权「调整投注站」'}
-$('role').onchange=applyRole;
-var flt=$('flt');ST.forEach(function(s){var o=document.createElement('option');o.value=s;o.textContent=s;flt.appendChild(o)});flt.onchange=renderList;
-document.querySelectorAll('.atabs span').forEach(function(s){s.onclick=function(){
-  document.querySelectorAll('.atabs span').forEach(function(x){x.classList.remove('on')});s.classList.add('on');
-  ['a1','a2','a3'].forEach(function(a){$(a).style.display=a===s.dataset.a?'block':'none'});$('crumb').textContent=s.textContent}});
-function goDetail(){document.querySelector('.atabs span[data-a=a2]').click()}
-$('adj').onclick=function(){$('m_cur').textContent=cur;var s=$('m_new');s.innerHTML='<option value="">请选择</option>';ST.forEach(function(x){if(x!==cur)s.innerHTML+='<option>'+x+'</option>'});$('m_reason').value='';$('e1').textContent='';$('e2').textContent='';$('mask').classList.add('on')};
+var cur="PTT PASAY",logs=[{t:"2026-12-09 15:21:08",c:"- → LAGUNA",r:"KYC 补录",o:"supervisor01"}];
+var kst=$('kst');kst.innerHTML='<option value="">请选择</option>'+ST.map(function(x){return '<option>'+x+'</option>'}).join('');kst.value=cur;
+function renderLogs(){$('logs').innerHTML=logs.map(function(l){return '<tr><td>'+l.t+'</td><td>'+l.c+'</td><td>'+l.r+'</td><td>'+l.o+'</td></tr>'}).join('')}
+function applyRole(){var r=$('role').value,ok=r==='sup';kst.disabled=!ok;$('ksave').style.display=ok?'inline-block':'none';var t=$('kro');t.style.display=ok?'none':'block';t.textContent=r==='pagcor'?'只读：PAGCOR 角色不可调整投注站':'只读：当前角色未授权「调整投注站」'}
+$('role').onchange=function(){kst.value=cur;applyRole()};
+$('more').onclick=function(){var m=$('menu2');m.style.display=m.style.display==='none'?'block':'none'};
+$('openkyc').onclick=function(){$('menu2').style.display='none';kst.value=cur;renderLogs();$('kyc').classList.add('on')};
+$('kx').onclick=$('kclose').onclick=function(){$('kyc').classList.remove('on')};
+$('klog').onclick=function(){var w=$('klogwrap');w.style.display=w.style.display==='none'?'block':'none'};
+$('ksave').onclick=function(){if(kst.value===cur){toast('投注站未修改');return}if(!kst.value){toast('请选择投注站');return}
+  $('m_cur').textContent=cur;$('m_new').textContent=kst.value;$('m_reason').value='';$('e2').textContent='';$('mask').classList.add('on')};
 $('m_cancel').onclick=function(){$('mask').classList.remove('on')};
-$('m_ok').onclick=function(){var n=$('m_new').value,r=$('m_reason').value.trim(),ok=true;$('e1').textContent='';$('e2').textContent='';
-  if(!n){$('e1').textContent='请选择新投注站';ok=false}if(!r){$('e2').textContent='请填写调整原因';ok=false}if(!ok)return;
-  if(!confirm('确认将会员 10086241 的投注站由「'+cur+'」调整为「'+n+'」？'))return;
-  var d=new Date(Date.now()+(8*60+new Date().getTimezoneOffset())*60000),p=function(x){return('0'+x).slice(-2)};
-  logs.unshift({t:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()),m:'10086241',c:cur+' → '+n,r:r,o:'supervisor01'});
-  cur=n;$('cur').textContent=n;renderList();renderLogs();$('mask').classList.remove('on');toast('已调整，已写入操作日志')};
+$('m_ok').onclick=function(){var r=$('m_reason').value.trim();if(!r){$('e2').textContent='请填写调整原因';return}
+  var n=kst.value,d=new Date(Date.now()+(8*60+new Date().getTimezoneOffset())*60000),p=function(x){return('0'+x).slice(-2)};
+  logs.unshift({t:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()),c:cur+' → '+n,r:r,o:'supervisor01'});
+  cur=n;$('lstn').textContent=n;renderLogs();$('mask').classList.remove('on');$('klogwrap').style.display='block';toast('已调整，已写入操作日志')};
 function clock(){var d=new Date(Date.now()+(8*60+new Date().getTimezoneOffset())*60000),p=function(x){return('0'+x).slice(-2)};$('clock').textContent=d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}
 setInterval(clock,1000);clock();
 $('stlist').innerHTML=ST.map(function(s){return '<li>'+s+'</li>'}).join('');
-renderList();renderLogs();applyRole();applyChan();
+renderLogs();applyRole();applyChan();
 </script>
 </body>
 </html>

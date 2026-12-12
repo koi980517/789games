@@ -195,7 +195,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
 <body>
 <div class="top">
   <h1>用户行为触达管理 · 营销配置后台</h1>
-  <span class="ver">原型 V2.1</span>
+  <span class="ver">原型 V2.2</span>
   <span class="note">营销系统，玩家看不到规则 · 示例数据，非线上配置 · 时间均为 GMT+8 · 依据白板手写规则（2026-12-03）</span>
 </div>
 <div class="tabs" role="tablist" id="tabs">
@@ -1239,8 +1239,26 @@ function readPop(){
   var y=editing.sty,fo=$('#ePfont')?$('#ePfont').value:y.ts.f,wf=function(o){return {f:fo,c:o.c,s:o.s,bg:o.bg}};
   return {t:$('#ePt').value,b:$('#ePb').value,c:$('#ePc').value,go:$('#ePgo').value,msg:readMsg('eP'),f:'each',img:editing.img||'',ts:wf(y.ts),bs:wf(y.bs),cs:wf(y.cs),pos:y.pos};
 }
+function sendInfo(kind){
+  var tk=kind==='sms'?sTask($('#eStask').value):pTask($('#ePtask').value),nm=kind==='sms'?'短信':'Push';
+  if(!tk)return '<div class="empty" style="margin-top:6px">选择任务后，这里显示什么时间发、发给谁、发什么内容。</div>';
+  var c=readCond(),g=c.idt==='guest',chn=[];
+  [].forEach.call(document.querySelectorAll('[data-chn]'),function(x){if(x.checked)chn.push(x.dataset.chn)});
+  var rr={act:$('#eAct').value,rw:{src:$('#rwSrc').value,welfare:$('#rwWelf').value,cap:+$('#rwCap').value,tiers:curTiers}};
+  var tt=(isFinite(c.tm.val)&&c.tm.val>0)?tmTxt(c.tm):'时间条件待填写';
+  var ck=document.querySelector('[data-ch="'+kind+'"]'),on=ck&&ck.checked;
+  var body=kind==='sms'?fill(String(tk.text||'').split('{link}').join(smsLink(tk.link,rr.act)),rr):fill(tk.title||'',rr)+'｜'+fill(tk.text||'',rr);
+  var row=function(a,b){return '<tr><td style="white-space:nowrap;color:#667085;vertical-align:top;padding:3px 10px 3px 0">'+a+'</td><td style="padding:3px 0">'+b+'</td></tr>'};
+  return '<div class="panel" style="margin:8px 0 0;padding:10px 12px;font-size:12px;line-height:1.7"><b>'+nm+'任务 '+tk.id+' · '+esc(tk.name)+'</b>'+(tk.on?'':' <span style="color:#b42318">（已停用，不会发送）</span>')+(on?'':' <span style="color:#b42318">（上方未勾选「'+nm+'」，保存后不会发送）</span>')
+   +'<table style="border-collapse:collapse;margin-top:4px">'
+   +row('什么时间发','满足：<b>'+esc(tt)+'</b>（与上面的用户身份、存款次数同时满足）；仅在每日 '+esc($('#eTs').value)+'–'+esc($('#eTe').value)+'、生效周期 '+esc($('#eS').value)+' ～ '+esc($('#eE').value)+' 内；'+FQ[$('#eFq').value]+'；免打扰时段 22:00–09:00 顺延')
+   +row('发给谁','用户身份：'+IDT[c.idt]+'；累计存款 '+(g?'不适用':numTxt(c.cum))+'；当日存款 '+(g?'不适用':numTxt(c.day))+'；终端：'+esc(chnTxt({chn:chn}))+(kind==='sms'?'；需有已验证手机号':'；需已授权 Push 且有设备 token'))
+   +row('发什么内容','<span style="white-space:pre-wrap">'+esc(body)+'</span>'+(kind==='sms'?'<br><small>点击链接跳转：'+esc(tkPg(tk.link,rr))+'（'+esc(smsLink(tk.link,rr.act))+'）</small>':'<br><small>点击通知跳转：'+esc(tkPg(tk.link,rr))+'</small>'))
+   +'</table></div>';
+}
+function refreshSend(){var a=$('#eSinfo'),b=$('#ePinfo');if(a)a.innerHTML=sendInfo('sms');if(b)b.innerHTML=sendInfo('push')}
 function updatePreview(){
-  var box=$('#dPrev');if(!box||!editing)return;
+  var box=$('#dPrev');if(!box||!editing)return;refreshSend();
   var pv=editing.pv||'pop',rr={act:$('#eAct').value,rw:{src:$('#rwSrc').value,welfare:$('#rwWelf').value,tiers:curTiers}},h=sumHtml()+'<div class="row" style="margin-bottom:10px">'+[['pop','弹窗'],['rpop','奖励弹窗'],['push','Push'],['sms','短信']].map(function(t){return '<button type="button" class="ptab" data-pv="'+t[0]+'" aria-pressed="'+(pv===t[0])+'">'+t[1]+'</button>'}).join('')+'<span class="empty">界面效果（示意）</span></div>';
   if(pv==='pop'){
     var on=document.querySelector('[data-ch="popup"]').checked,a=aOf(rr.act);
@@ -1298,8 +1316,8 @@ function openEdit(i,isNew){
    +'<div class="f"><span class="req">按钮跳转页面</span><div><select id="ePgo" style="max-width:320px">'+opt(GOS,d.pop.go||'act')+'</select><small id="ePgoH"></small></div></div>'
   +'<div class="f"><span>弹窗出现位置</span><div><select id="ePp" style="max-width:200px">'+opt(Object.keys(PAGES).map(function(k){return [k,PAGES[k]]}),d.pp||'home')+'</select><small>默认在 Home 页弹出，玩家进入或回到该页时展示。</small></div></div>'
   +'<div class="f"><span>选择字库</span><div>'+fsel('ePfont',d.pop.ts.f)+'<small>从后台「字体库」里选艺术字体，作用于弹窗标题、正文和按钮；选「系统默认」则不用艺术字体。</small></div></div>'
-  +'<div class="f"><span>短信任务</span><div><select id="eStask"><option value="">请选择</option>'+stasks.map(function(t){return '<option value="'+t.id+'"'+(t.id===d.smsTask?' selected':'')+'>'+t.id+' '+esc(t.name)+(t.on?'':'（已停用）')+'</option>'}).join('')+'</select><small>勾选「短信」时必选；文案和第三方接口在「短信任务」里配置。</small></div></div>'
-  +'<div class="f"><span>Push 任务</span><div><select id="ePtask"><option value="">请选择</option>'+ptasks.map(function(t){return '<option value="'+t.id+'"'+(t.id===d.pushTask?' selected':'')+'>'+t.id+' '+esc(t.name)+(t.on?'':'（已停用）')+'</option>'}).join('')+'</select><small>勾选「Push」时必选；文案和第三方接口在「Push 任务」里配置。</small></div></div></fieldset>'
+  +'<div class="f"><span>短信任务</span><div><select id="eStask"><option value="">请选择</option>'+stasks.map(function(t){return '<option value="'+t.id+'"'+(t.id===d.smsTask?' selected':'')+'>'+t.id+' '+esc(t.name)+(t.on?'':'（已停用）')+'</option>'}).join('')+'</select><small>勾选「短信」时必选；文案和第三方接口在「短信任务」里配置。</small><div id="eSinfo"></div></div></div>'
+  +'<div class="f"><span>Push 任务</span><div><select id="ePtask"><option value="">请选择</option>'+ptasks.map(function(t){return '<option value="'+t.id+'"'+(t.id===d.pushTask?' selected':'')+'>'+t.id+' '+esc(t.name)+(t.on?'':'（已停用）')+'</option>'}).join('')+'</select><small>勾选「Push」时必选；文案和第三方接口在「Push 任务」里配置。</small><div id="ePinfo"></div></div></div></fieldset>'
   +styleHtml(d)
   +'<fieldset><legend>② 用户身份</legend><div class="f"><span class="req">用户身份</span><div><select id="eIdt" style="max-width:200px">'+opt(Object.keys(IDT).map(function(k){return [k,IDT[k]]}),d.idt)+'</select><small>游客与注册用户 = 所有访问用户；游客 = 当前无有效登录态；注册用户 = 已注册且当前账号身份可确认。注册状态与登录状态独立：已注册用户退出登录后按游客访问，但不会被当成从未注册。设备 ID 只做辅助识别。</small></div></div></fieldset>'
   +'<fieldset><legend>③ 累计存款次数</legend><div class="f"><span>累计存款次数</span><div>'+numRow('Cum',d.cum)+'<small id="eCumH">按服务端支付成功且入账的充值订单统计，同一订单只算一次；失败、取消、测试订单不计入；退款 / 冲正口径待与财务确认。例：非存款用户 = 0，首存用户 = 1，已存款用户 ≥ 1。</small></div></div></fieldset>'

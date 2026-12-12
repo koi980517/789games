@@ -195,7 +195,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
 <body>
 <div class="top">
   <h1>用户行为触达管理 · 营销配置后台</h1>
-  <span class="ver">原型 V2.2</span>
+  <span class="ver">原型 V2.3</span>
   <span class="note">营销系统，玩家看不到规则 · 示例数据，非线上配置 · 时间均为 GMT+8 · 依据白板手写规则（2026-12-03）</span>
 </div>
 <div class="tabs" role="tablist" id="tabs">
@@ -1342,7 +1342,7 @@ function openEdit(i,isNew){
   +'<div class="f" id="rwCapF"><span class="req">奖励最高金额（₱）</span><div><input type="number" id="rwCap" min="1" value="'+(d.rw.cap==null?6000:d.rw.cap)+'" style="width:140px"><small>每位用户完成此任务最多获得的奖励金额（奖金 + Freespin 单次价值）。梯度里任何一档超过它，保存会被拦住；运行时也不会发出超过它的金额。</small></div></div>'
   +'<div class="f"><span id="rwLbl">用户梯度</span><div><div class="row" style="margin-bottom:6px"><button class="btn sm" type="button" id="rwAdd">+ 新增一档</button><button class="btn sm" type="button" id="rwSeed">恢复示例梯度（22 档）</button><span class="empty" id="rwCnt"></span></div><div id="rwTbl" style="max-height:340px;overflow:auto;border:1px solid #e3e3e3;border-radius:4px"></div><small>每一档的 Freespin 在下拉里选择一个已配置的 Freespin 配置（停用的配置不能保存），不同档可以选不同配置。累计存款金额按服务端支付成功且入账的历史累计存款额统计（口径待确认）。第一档必须从 0 开始，金额逐档递增；打码量 = 奖金需完成的流水倍数；时效 = 奖励发放后的有效天数，过期作废；示例数据。</small></div></div>'
   +'</div></fieldset>'
-  +rpHtml(d)+goalHtml(d)
+  +rpHtml(d)
   +'<div class="err" id="eErr"></div></div><div class="dprev" id="dPrev"></div></div>'
   +'<div class="dfoot"><button class="btn" type="button" id="dCancel">取消</button><button class="btn pri" type="button" id="dSave">保存</button></div>';
   dr.classList.add('on');
@@ -1414,8 +1414,6 @@ function openEdit(i,isNew){
   };
   var tiersW=JSON.parse(JSON.stringify(d.rw.tiers));curTiers=tiersW;
   var stash=null;
-  var gSync=function(){var rg=$('#gType').value==='register';$('#gCnt').disabled=$('#gAmt').disabled=rg;if(rg){$('#gCnt').value=1;$('#gAmt').value=0}};
-  $('#gType').onchange=gSync;gSync();
   var rwRender=function(){
     var flat=isFlat($('#rwWelf').value),none=!$('#rwWelf').value;
     $('#rwTbl').parentNode.parentNode.style.display=none?'none':'';
@@ -1501,15 +1499,13 @@ function openEdit(i,isNew){
     else if(n.ch.popup&&$('#ePgo').value==='act'&&!n.act)e='按钮跳转到「活动详情页」，请先选择关联活动';
     else if($('#rpOn').checked&&(!$('#rpT').value.trim()||!$('#rpC').value.trim()))e='开启了奖励弹窗，请填写奖励弹窗标题和按钮文字';
     else if($('#rpOn').checked&&$('#rpGo').value==='act'&&!n.act)e='奖励弹窗按钮跳转到「活动详情页」，请先选择关联活动';
-    else if(!($('#gCnt').value>=1&&$('#gCnt').value<=999&&$('#gCnt').value%1===0)&&$('#gType').value!=='register')e='任务次数请填 1–999 的整数';
-    else if(!(+$('#gAmt').value>=0)&&$('#gType').value!=='register')e='任务金额不能是负数';
     else if(n.ch.sms&&!$('#eStask').value)e='勾选了短信，请选择短信任务';
     else if(n.ch.push&&!$('#ePtask').value)e='勾选了 Push，请选择 Push 任务';
     $('#eErr').textContent=e;if(e)return;
     codeBox(function(){
       var r=rules[editing.i];
       ['name','start','end','idt','cum','day','tm','fq','prio','act','ch','chn','tw','pp','rw'].forEach(function(k){r[k]=n[k]});
-      r.pop=readPop();r.rpop=readRPop();r.goal=$('#gType').value==='register'?{type:'register',count:1,amount:0}:{type:$('#gType').value,count:+$('#gCnt').value,amount:+$('#gAmt').value||0};r.smsTask=$('#eStask').value;r.pushTask=$('#ePtask').value;
+      r.pop=readPop();r.rpop=readRPop();r.smsTask=$('#eStask').value;r.pushTask=$('#ePtask').value;
       log(editing.isNew?'新增任务':'编辑任务',r.id+' '+r.name+'：'+audTxt(r).replace(/<br>/g,'；')+'；'+tmTxt(r.tm)+'；优先级 '+r.prio+'；'+FQ[r.fq]+'；终端 '+chnTxt(r,true)+'；活动 '+(r.act||'无')+'；完成条件 '+goalTxt(r)+'；奖励 '+(r.rw.welfare?'上限 ₱'+r.rw.cap+'，梯度 '+r.rw.tiers.length+' 档':'不关联')+'；弹窗位置 '+PAGES[r.pp]);
       editing.saved=true;$('#drawer').classList.remove('on');editing=null;renderAdmin();renderPlayer();toast('设置成功');
     });

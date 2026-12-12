@@ -195,7 +195,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
 <body>
 <div class="top">
   <h1>用户行为触达管理 · 营销配置后台</h1>
-  <span class="ver">原型 V2.3</span>
+  <span class="ver">原型 V2.4</span>
   <span class="note">营销系统，玩家看不到规则 · 示例数据，非线上配置 · 时间均为 GMT+8 · 依据白板手写规则（2026-12-03）</span>
 </div>
 <div class="tabs" role="tablist" id="tabs">
@@ -316,7 +316,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
       <tr><th>配置</th><th>说明</th></tr>
       <tr><td>累计存款金额分层</td><td>每档一个「≥ 金额」，上限自动取下一档的起点；第一档从 0 开始，金额逐档递增。示例 22 档：0 / 100 / 300 / 500 / 1000 … 1,000,000+（₱）。</td></tr>
       <tr><td>每档奖励</td><td>奖金（₱）、打码量（倍）、时效（天）、Freespin 配置（下拉选择「Freespin 配置」页里已建好的配置，留空表示不发）；打码量 = 奖金需完成的流水倍数；时效 = 发放后有效天数，过期作废。</td></tr>
-      <tr><td>任务达成福利</td><td>用户达成任务后，将弹出对应的奖励内容；目前采用弹窗模式，弹窗样式和文案在编辑任务的「⑧ 奖励弹窗」里配置。可选「存款任务达成福利」（按累计存款金额分档）和「游客转化注册奖励福利」（没有梯度，只配一份奖励）。</td></tr>
+      <tr><td>任务达成福利</td><td>用户达成任务后，将弹出对应的奖励内容；目前采用弹窗模式，弹窗样式和文案在编辑任务的「⑦ 奖励弹窗」里配置。可选「存款任务达成福利」（按累计存款金额分档）和「游客转化注册奖励福利」（没有梯度，只配一份奖励）。</td></tr>
       <tr><td>Freespin 配置</td><td>每一档单独选择一个 Freespin 配置；游戏、Bet Amount、转数、有效期、预算、彩金兜底都在「Freespin 配置」页维护（字段对照现网「新增任务 · Freespin」）。示例：低档 Sweet Bonanza、中档 Gates of Olympus、高档 Fortune Tiger。</td></tr>
       <tr><td>弹窗出现位置</td><td>引导弹窗默认在 Home 页弹出，也可选充值页、钱包页、活动页。</td></tr>
     </table></div>
@@ -962,7 +962,7 @@ function uxHtml(){
 /* ---------- Freespin 配置 ---------- */
 function fspUse(id){var n=0;rules.forEach(function(r){if(r.rw&&r.rw.tiers)r.rw.tiers.forEach(function(t){if(t.fp===id)n++})});return n}
 function fspHtml(){
-  var h='<div class="a-tip">Freespin 配置 = 厂商 + 关联游戏 + Bet Amount + 每次发放转数 + 有效期 + 预算。在规则的「⑦ 奖励配置」梯度表里，每一档选择一个 Freespin 配置，用户命中该档时按此配置发放免费转。预算只能调增；预算用完后，若开启「彩金兜底」，改发等值彩金。数据为示例，字段对照现网「新增任务 · Freespin」。</div>';
+  var h='<div class="a-tip">Freespin 配置 = 厂商 + 关联游戏 + Bet Amount + 每次发放转数 + 有效期 + 预算。在规则的「⑧ 奖励配置」梯度表里，每一档选择一个 Freespin 配置，用户命中该档时按此配置发放免费转。预算只能调增；预算用完后，若开启「彩金兜底」，改发等值彩金。数据为示例，字段对照现网「新增任务 · Freespin」。</div>';
   h+='<div class="sec">Freespin 配置 <button class="btn pri sm" type="button" id="addFsp">+ 新增配置</button><span class="empty">共 '+fspCfgs.length+' 个</span></div>'
    +'<table class="t" style="min-width:1100px"><tr><th>编号</th><th>名称</th><th>厂商</th><th>关联游戏</th><th>Bet Amount</th><th>每次转数</th><th>单次价值</th><th>有效期</th><th>预算 / 已用</th><th>彩金兜底</th><th>被引用档位</th><th>状态</th><th>操作</th></tr>'
    +fspCfgs.map(function(c,i){
@@ -1212,11 +1212,11 @@ function goalHtml(d){var g=d.goal||{type:'deposit',count:1,amount:0};
    +'<div class="f"><span class="req">完成动作</span><div><select id="gType" style="max-width:200px">'+GOALS.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===g.type?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><small>玩家点击弹窗跳到指定页面后，在页面里完成这个动作。</small></div></div>'
    +'<div class="f"><span class="req">任务次数</span><div><input type="number" id="gCnt" min="1" max="999" value="'+g.count+'" style="width:110px"> 次<small>例如充值 3 次、投注 10 次。</small></div></div>'
    +'<div class="f"><span>任务金额（₱）</span><div><input type="number" id="gAmt" min="0" value="'+g.amount+'" style="width:140px"><small>每一次要求的单笔金额至少多少；0 = 金额不限。</small></div></div>'
-   +'<div class="f"><span>发奖方式</span><div>达成条件后自动到账，玩家不用领取，奖励金额不超过「⑦ 奖励最高金额」。</div></div></fieldset>';
+   +'<div class="f"><span>发奖方式</span><div>达成条件后自动到账，玩家不用领取，奖励金额不超过「⑧ 奖励最高金额」。</div></div></fieldset>';
 }
 function rpHtml(d){
   var p=d.rpop;
-  return '<fieldset><legend>⑧ 奖励弹窗（完成任务后）</legend>'
+  return '<fieldset><legend>⑦ 奖励弹窗（完成任务后）</legend>'
    +'<div class="f"><span>开启奖励弹窗</span><div><label><input type="checkbox" id="rpOn"'+(p.on?' checked':'')+'> 玩家完成任务、获得奖励后弹出</label><small>配置方式与引导弹窗一致；{reward} {wager} {days} 自动替换为命中那一档的奖励、打码量和时效。</small></div></div>'
    +'<div class="f"><span>标题区域</span><div><input type="text" id="rpT" value="'+esc(p.t)+'" maxlength="40"><small>English</small></div></div>'
    +'<div class="f"><span>文字填写区域</span><div><textarea id="rpB" maxlength="120">'+esc(p.b)+'</textarea></div></div>'
@@ -1335,14 +1335,14 @@ function openEdit(i,isNew){
   +'<div class="f"><span class="req">任务优先级</span><div><input type="number" id="ePrio" min="0" max="999" value="'+d.prio+'" style="width:100px"><small>数值越大越优先；同时命中多个任务时，弹窗只展示优先级最高的，同一优先级按创建顺序。</small></div></div>'
   +'<div class="f"><span class="req">每日触发时段</span><div class="row"><input type="time" id="eTs" value="'+d.tw.s+'" style="width:120px"> 至 <input type="time" id="eTe" value="'+d.tw.e+'" style="width:120px"><small style="flex-basis:100%">GMT+8，默认全天；弹窗只在时段内展示。</small></div></div>'
   +'<div class="f"><span class="req">生效周期</span><div class="row"><input type="date" id="eS" value="'+d.start+'"> 至 <input type="date" id="eE" value="'+d.end+'"><small style="flex-basis:100%">GMT+8，含首尾两天。</small></div></div></fieldset>'
-  +'<fieldset><legend>⑦ 奖励配置</legend>'
+  +rpHtml(d)
+  +'<fieldset><legend>⑧ 奖励配置</legend>'
   +'<input type="hidden" id="rwSrc" value="tier">'
   +'<div id="rwBox">'
-  +'<div class="f"><span>任务达成福利</span><div><select id="rwWelf" style="max-width:320px">'+opt(WELF,d.rw.welfare)+'</select><small>用户达成任务后，将弹出对应的奖励内容，目前采用弹窗模式，在下方「⑧ 奖励弹窗」配置。选「游客转化注册奖励福利」时没有梯度，只配一份奖励。</small></div></div>'
+  +'<div class="f"><span>任务达成福利</span><div><select id="rwWelf" style="max-width:320px">'+opt(WELF,d.rw.welfare)+'</select><small>用户达成任务后，将弹出对应的奖励内容，目前采用弹窗模式，在下方「⑦ 奖励弹窗」配置。选「游客转化注册奖励福利」时没有梯度，只配一份奖励。</small></div></div>'
   +'<div class="f" id="rwCapF"><span class="req">奖励最高金额（₱）</span><div><input type="number" id="rwCap" min="1" value="'+(d.rw.cap==null?6000:d.rw.cap)+'" style="width:140px"><small>每位用户完成此任务最多获得的奖励金额（奖金 + Freespin 单次价值）。梯度里任何一档超过它，保存会被拦住；运行时也不会发出超过它的金额。</small></div></div>'
   +'<div class="f"><span id="rwLbl">用户梯度</span><div><div class="row" style="margin-bottom:6px"><button class="btn sm" type="button" id="rwAdd">+ 新增一档</button><button class="btn sm" type="button" id="rwSeed">恢复示例梯度（22 档）</button><span class="empty" id="rwCnt"></span></div><div id="rwTbl" style="max-height:340px;overflow:auto;border:1px solid #e3e3e3;border-radius:4px"></div><small>每一档的 Freespin 在下拉里选择一个已配置的 Freespin 配置（停用的配置不能保存），不同档可以选不同配置。累计存款金额按服务端支付成功且入账的历史累计存款额统计（口径待确认）。第一档必须从 0 开始，金额逐档递增；打码量 = 奖金需完成的流水倍数；时效 = 奖励发放后的有效天数，过期作废；示例数据。</small></div></div>'
   +'</div></fieldset>'
-  +rpHtml(d)
   +'<div class="err" id="eErr"></div></div><div class="dprev" id="dPrev"></div></div>'
   +'<div class="dfoot"><button class="btn" type="button" id="dCancel">取消</button><button class="btn pri" type="button" id="dSave">保存</button></div>';
   dr.classList.add('on');
@@ -1397,7 +1397,7 @@ function openEdit(i,isNew){
   }});
   var sync=function(){
     var a=aOf($('#eAct').value);
-    $('#eActH').textContent=a?(a.type+' · '+a.cn+(a.wager?' · 流水 '+a.wager+'x':'')+' · 截止 '+a.end+(a.on?'':' · 已结束，保存后不会触发')+'。奖励见下方「⑦ 奖励配置」，关联活动用于按钮跳转和活动有效性校验。'):'没有关联活动时，按钮跳转到充值页。';
+    $('#eActH').textContent=a?(a.type+' · '+a.cn+(a.wager?' · 流水 '+a.wager+'x':'')+' · 截止 '+a.end+(a.on?'':' · 已结束，保存后不会触发')+'。奖励见下方「⑧ 奖励配置」，关联活动用于按钮跳转和活动有效性校验。'):'没有关联活动时，按钮跳转到充值页。';
     var g=$('#eIdt').value==='guest';
     ['Cum','Day'].forEach(function(k){
       var op=$('#e'+k+'Op');op.disabled=g;$('#e'+k+'A').disabled=g;$('#e'+k+'B').disabled=g;

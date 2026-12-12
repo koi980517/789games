@@ -174,6 +174,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .dprev .ppw .tg{color:#667}
 .pp{position:relative;width:100%;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#632f81,#c0396b);display:flex;flex-direction:column;align-items:center;padding:20px 18px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .pp.img{background-size:cover;background-position:center}
+.pp .pm{margin-top:10px;background:rgba(255,255,255,.2);border-radius:8px;padding:6px 10px;font-size:11px;color:#fff;width:88%;text-align:left;line-height:1.7;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.pp .pm div{display:flex;justify-content:space-between;gap:8px}
 .pp .pt,.pp .pb{text-shadow:0 1px 4px rgba(0,0,0,.5);max-width:100%;overflow-wrap:anywhere}
 .pp .pc{margin-top:14px;border:0;border-radius:24px;padding:9px 28px;font-weight:800;cursor:pointer;max-width:100%}
 .warn{color:#b26a00;font-size:12px;margin-top:3px}.ok{color:#1c7a3c;font-size:12px;margin-top:3px}
@@ -193,7 +195,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
 <body>
 <div class="top">
   <h1>用户行为触达管理 · 营销配置后台</h1>
-  <span class="ver">原型 V1.8.1</span>
+  <span class="ver">原型 V1.9</span>
   <span class="note">营销系统，玩家看不到规则 · 示例数据，非线上配置 · 时间均为 GMT+8 · 依据白板手写规则（2026-12-03）</span>
 </div>
 <div class="tabs" role="tablist" id="tabs">
@@ -489,13 +491,18 @@ CHN.forEach(function(g){
   else{LEAF.push(g.k);LNAME[g.k]='App · iOS'}
 });
 var ARTFONTS=[['','系统默认'],['Baloo 2','Baloo 2 · 圆润粗体'],['Lilita One','Lilita One · 厚重'],['Luckiest Guy','Luckiest Guy · 卡通'],['Bangers','Bangers · 漫画'],['Fredoka','Fredoka · 圆体']];
-function normPop(p){p=p||{};p.img=p.img||'';p.ts=p.ts||{f:'Baloo 2',c:'#ffffff',s:28};p.bs=p.bs||{f:'',c:'#ffffff',s:14};p.cs=p.cs||{f:'Baloo 2',c:'#7a4a00',s:16,bg:'#ffe3a3'};p.pos=p.pos||'mid';return p}
+function normPop(p){p=p||{};p.img=p.img||'';p.ts=p.ts||{f:'Baloo 2',c:'#ffffff',s:28};p.bs=p.bs||{f:'',c:'#ffffff',s:14};p.cs=p.cs||{f:'Baloo 2',c:'#7a4a00',s:16,bg:'#ffe3a3'};p.pos=p.pos||'mid';p.msg=p.msg||{on:false,items:['bonus','wager','days']};return p}
+var MSGI=[['task','任务名称'],['bonus','奖励金额'],['wager','打码量'],['days','时效'],['fs','Freespin'],['time','发放时间']];
+function msgHtml(p,r){var m=p.msg;if(!m||!m.on)return '';var tr=r&&r.rw?rwInfo(r):null,t=tr?tr.t:null,fc=t&&t.fp?fpOf(t.fp):null,L=[];
+  m.items.forEach(function(k){var v='';if(k==='task')v=r&&r.name?r.name:'';else if(k==='bonus'&&t)v='₱'+t.bonus;else if(k==='wager'&&t)v=t.wager+'x';else if(k==='days'&&t)v=t.days+' 天';else if(k==='fs')v=fc?fc.spins+' 转 · '+fc.games.map(fsName).join('/'):(t?'无':'');else if(k==='time')v='2026-12-12 14:30';if(v)L.push('<div><span>'+MSGI.filter(function(x){return x[0]===k})[0][1]+'</span><b>'+esc(v)+'</b></div>')});
+  return '<div class="pm">'+(L.join('')||'<div><span>后端实时推送内容</span></div>')+'</div>'}
 function popHTML(p,r,btnId){
   var st=function(o,x){return "font-family:"+(o.f?"'"+o.f+"',":"")+"sans-serif;color:"+o.c+";font-size:"+o.s+"px;"+(x||'')};
   var jc={top:'flex-start',mid:'center',bot:'flex-end'}[p.pos]||'center';
   return '<div class="pp'+(p.img?' img':'')+'" style="'+(p.img?"background-image:url('"+p.img+"');":'')+'justify-content:'+jc+'">'
    +'<div class="pt" style="'+st(p.ts,'font-weight:800;line-height:1.1;')+'">'+esc(fill(p.t,r))+'</div>'
    +'<div class="pb" style="'+st(p.bs,'margin-top:10px;')+'">'+esc(fill(p.b,r))+'</div>'
+   +msgHtml(p,r)
    +'<button class="pc" type="button"'+(btnId?' id="'+btnId+'"':'')+' style="'+st(p.cs,'background:'+p.cs.bg+';')+'">'+esc(p.c||'OK')+'</button></div>';
 }
 var FREQ={each:'每次进入首页',daily:'每天一次',once:'仅一次'};
@@ -535,11 +542,11 @@ function normRule(r){
   r.smsTask=r.smsTask||'';r.pushTask=r.pushTask||'';
   if(r.sms){var id='S'+(stasks.length+1);stasks.push({id:id,name:r.name,rid:r.id,text:r.sms,link:'deposit',api:'auto',on:true});r.smsTask=id}
   if(r.push&&r.push.t){var pid='P'+(ptasks.length+1);ptasks.push({id:pid,name:r.name,rid:r.id,title:r.push.t,text:r.push.b,link:'act',api:'EL',on:true});r.pushTask=pid}
-  if(!r.rpop){var y=JSON.parse(JSON.stringify(r.pop));r.rpop={on:true,t:'Congratulations!',b:'You got {reward}. {wager}x wagering · valid {days} days.',c:'View my reward',go:'act',f:'each',img:'',ts:y.ts,bs:y.bs,cs:y.cs,pos:y.pos}}
+  if(!r.rpop){var y=JSON.parse(JSON.stringify(r.pop));r.rpop={on:true,t:'Congratulations!',b:'You got {reward}. {wager}x wagering · valid {days} days.',c:'View my reward',go:'act',msg:{on:true,items:['bonus','wager','days','fs']},f:'each',img:'',ts:y.ts,bs:y.bs,cs:y.cs,pos:y.pos}}
   delete r.sms;delete r.push;return r;
 }
 rules.forEach(normRule);
-rules.forEach(function(r){if(!r.rpop){var y=JSON.parse(JSON.stringify(r.pop));r.rpop={on:true,t:'Congratulations!',b:'You got {reward}. {wager}x wagering · valid {days} days.',c:'View my reward',go:'act',f:'each',img:'',ts:y.ts,bs:y.bs,cs:y.cs,pos:y.pos}}});
+rules.forEach(function(r){if(!r.rpop){var y=JSON.parse(JSON.stringify(r.pop));r.rpop={on:true,t:'Congratulations!',b:'You got {reward}. {wager}x wagering · valid {days} days.',c:'View my reward',go:'act',msg:{on:true,items:['bonus','wager','days','fs']},f:'each',img:'',ts:y.ts,bs:y.bs,cs:y.cs,pos:y.pos}}});
 rules.forEach(function(r){if(r.pop&&!r.pop.go)r.pop.go=({J1:'register',J2:'deposit',J7:'deposit'})[r.id]||'act'});
 function cloneCfg(kind){var a=JSON.parse(JSON.stringify(APIS[kind][0]));return {url:a.url,method:a.method,auth:a.auth,key:a.key,sender:a.sender,body:a.body,timeout:a.timeout,retry:a.retry}}
 var _cfgInit=false;
@@ -1149,12 +1156,16 @@ function styleHtml(d){
   return '<fieldset><legend>① 活动内容 · 弹窗底图</legend>'
    +'<div class="f"><span>弹窗底图</span><div><input type="file" id="eImg" accept="image/png,image/jpeg,image/webp"><div id="eImgMsg"></div><div class="imgbox" id="eImgBox"></div><small>jpg / png / webp，≤800KB，建议 3:4（如 600×800）。</small></div></div></fieldset>';
 }
+function msgCfg(pre,m){m=m||{on:false,items:[]};
+  return '<div class="f"><span>后端消息推送区域</span><div><label><input type="checkbox" id="'+pre+'Mon"'+(m.on?' checked':'')+'> 弹窗里显示后端推送区域</label><div style="margin-top:4px">'+MSGI.map(function(x){return '<label style="display:inline-block;margin-right:12px"><input type="checkbox" data-'+pre+'mi="'+x[0]+'"'+(m.items.indexOf(x[0])>=0?' checked':'')+'> '+x[1]+'</label>'}).join('')+'</div><small>这一块由后端按玩家实时推送（如奖励金额、打码量、时效），运营不用填文字，只选展示哪些项；标题区域和文字填写区域由运营填写。</small></div></div>'}
+function readMsg(pre){return {on:$('#'+pre+'Mon').checked,items:[].filter.call(document.querySelectorAll('[data-'+pre+'mi]'),function(c){return c.checked}).map(function(c){return c.getAttribute('data-'+pre+'mi')})}}
 function rpHtml(d){
   var p=d.rpop;
   return '<fieldset><legend>⑧ 奖励弹窗（完成任务后）</legend>'
    +'<div class="f"><span>开启奖励弹窗</span><div><label><input type="checkbox" id="rpOn"'+(p.on?' checked':'')+'> 玩家完成任务、获得奖励后弹出</label><small>配置方式与引导弹窗一致；{reward} {wager} {days} 自动替换为命中那一档的奖励、打码量和时效。</small></div></div>'
-   +'<div class="f"><span>弹窗标题</span><div><input type="text" id="rpT" value="'+esc(p.t)+'" maxlength="40"><small>English</small></div></div>'
-   +'<div class="f"><span>弹窗正文</span><div><textarea id="rpB" maxlength="120">'+esc(p.b)+'</textarea></div></div>'
+   +'<div class="f"><span>标题区域</span><div><input type="text" id="rpT" value="'+esc(p.t)+'" maxlength="40"><small>English</small></div></div>'
+   +'<div class="f"><span>文字填写区域</span><div><textarea id="rpB" maxlength="120">'+esc(p.b)+'</textarea></div></div>'
+   +msgCfg('rp',p.msg)
    +'<div class="f"><span>按钮文字</span><div><input type="text" id="rpC" value="'+esc(p.c)+'" maxlength="20"></div></div>'
    +'<div class="f"><span class="req">按钮跳转页面</span><div><select id="rpGo" style="max-width:320px">'+GOS.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===(p.go||'act')?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select><small>选「活动详情页」需先在上面选关联活动。</small></div></div>'
    +'<div class="f"><span>选择字库</span><div>'+fsel('rpFont',p.ts.f)+'</div></div>'
@@ -1162,7 +1173,7 @@ function rpHtml(d){
 }
 function readRPop(){
   var y=editing.rsty,fo=$('#rpFont').value,wf=function(o){return {f:fo,c:o.c,s:o.s,bg:o.bg}};
-  return {on:$('#rpOn').checked,t:$('#rpT').value,b:$('#rpB').value,c:$('#rpC').value,go:$('#rpGo').value,f:'each',img:editing.rimg||'',ts:wf(y.ts),bs:wf(y.bs),cs:wf(y.cs),pos:y.pos};
+  return {on:$('#rpOn').checked,t:$('#rpT').value,b:$('#rpB').value,c:$('#rpC').value,go:$('#rpGo').value,msg:readMsg('rp'),f:'each',img:editing.rimg||'',ts:wf(y.ts),bs:wf(y.bs),cs:wf(y.cs),pos:y.pos};
 }
 function refreshRImg(){
   var b=$('#rpImgBox');
@@ -1171,7 +1182,7 @@ function refreshRImg(){
 }
 function readPop(){
   var y=editing.sty,fo=$('#ePfont')?$('#ePfont').value:y.ts.f,wf=function(o){return {f:fo,c:o.c,s:o.s,bg:o.bg}};
-  return {t:$('#ePt').value,b:$('#ePb').value,c:$('#ePc').value,go:$('#ePgo').value,f:'each',img:editing.img||'',ts:wf(y.ts),bs:wf(y.bs),cs:wf(y.cs),pos:y.pos};
+  return {t:$('#ePt').value,b:$('#ePb').value,c:$('#ePc').value,go:$('#ePgo').value,msg:readMsg('eP'),f:'each',img:editing.img||'',ts:wf(y.ts),bs:wf(y.bs),cs:wf(y.cs),pos:y.pos};
 }
 function updatePreview(){
   var box=$('#dPrev');if(!box||!editing)return;
@@ -1225,8 +1236,9 @@ function openEdit(i,isNew){
   +'<div class="f"><span class="req">规则名称</span><div><input type="text" id="eName" value="'+esc(d.name)+'" maxlength="30"></div></div>'
   +'<div class="f"><span>关联活动</span><div><select id="eAct"><option value="">无（仅提醒）</option>'+acts.map(function(a){return '<option value="'+a.id+'"'+(a.id===d.act?' selected':'')+'>'+a.id+' '+a.name+(a.on?'':'（已结束）')+'</option>'}).join('')+'</select><small id="eActH"></small></div></div>'
   +'<div class="f"><span class="req">触达方式</span><div class="row">'+CH.map(function(c){return '<label><input type="checkbox" data-ch="'+c[0]+'"'+(d.ch[c[0]]?' checked':'')+'> '+c[1]+'</label>'}).join('')+'</div></div>'
-  +'<div class="f"><span>弹窗标题</span><div><input type="text" id="ePt" value="'+esc(d.pop.t)+'" maxlength="40"><small>English，{reward} 自动替换为活动奖励</small></div></div>'
-  +'<div class="f"><span>弹窗正文</span><div><textarea id="ePb" maxlength="120">'+esc(d.pop.b)+'</textarea></div></div>'
+  +'<div class="f"><span>标题区域</span><div><input type="text" id="ePt" value="'+esc(d.pop.t)+'" maxlength="40"><small>English，{reward} 自动替换为活动奖励</small></div></div>'
+  +'<div class="f"><span>文字填写区域</span><div><textarea id="ePb" maxlength="120">'+esc(d.pop.b)+'</textarea></div></div>'
+  +msgCfg('eP',d.pop.msg)
   +'<div class="f"><span>按钮文字</span><div><input type="text" id="ePc" value="'+esc(d.pop.c)+'" maxlength="20"><small>点击按钮后跳转的页面，在下一项选择。</small></div></div>'
    +'<div class="f"><span class="req">按钮跳转页面</span><div><select id="ePgo" style="max-width:320px">'+opt(GOS,d.pop.go||'act')+'</select><small id="ePgoH"></small></div></div>'
   +'<div class="f"><span>弹窗出现位置</span><div><select id="ePp" style="max-width:200px">'+opt(Object.keys(PAGES).map(function(k){return [k,PAGES[k]]}),d.pp||'home')+'</select><small>默认在 Home 页弹出，玩家进入或回到该页时展示。</small></div></div>'
@@ -1262,6 +1274,7 @@ function openEdit(i,isNew){
   dr.classList.add('on');
   editing.img=d.pop.img;editing.pv='pop';editing.sty={ts:d.pop.ts,bs:d.pop.bs,cs:d.pop.cs,pos:d.pop.pos};
   editing.rimg=d.rpop.img;editing.rsty={ts:d.rpop.ts,bs:d.rpop.bs,cs:d.rpop.cs,pos:d.rpop.pos};
+  ['eP','rp'].forEach(function(pr){[].forEach.call(document.querySelectorAll('#'+pr+'Mon,[data-'+pr+'mi]'),function(c){c.onchange=function(){editing.pv=pr==='rp'?'rpop':'pop';updatePreview()}})});
   refreshRImg();
   $('#rpImg').onchange=function(){
     var inp=this,f=inp.files&&inp.files[0],m=$('#rpImgMsg');m.className='';m.textContent='';

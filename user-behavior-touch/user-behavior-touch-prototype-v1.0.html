@@ -193,7 +193,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
 <body>
 <div class="top">
   <h1>用户行为触达管理 · 营销配置后台</h1>
-  <span class="ver">原型 V1.8</span>
+  <span class="ver">原型 V1.8.1</span>
   <span class="note">营销系统，玩家看不到规则 · 示例数据，非线上配置 · 时间均为 GMT+8 · 依据白板手写规则（2026-12-03）</span>
 </div>
 <div class="tabs" role="tablist" id="tabs">
@@ -467,7 +467,7 @@ function fsName(k){var f=FSG.filter(function(x){return x[0]===k})[0];return f?f[
 function welfName(k){var f=WELF.filter(function(x){return x[0]===k})[0];return f?f[1]:k}
 function rwEng(t){var p=[],f=t.fp&&fpOf(t.fp);if(t.bonus)p.push('₱'+t.bonus+' bonus');if(f)p.push(f.spins+' Free Spins');return p.join(' + ')||'a bonus'}
 function rwInfo(r){
-  if(!r.rw||r.rw.src!=='tier')return null;
+  if(!r.rw||r.rw.src!=='tier'||!r.rw.welfare)return null;
   var tr=tierOf(r.rw,sim.amt);if(!tr)return null;var i=r.rw.tiers.indexOf(tr);
   return {t:tr,txt:(isFlat(r.rw.welfare)?'奖励（无梯度）：':'第 '+(i+1)+' 档：')+'奖金 ₱'+tr.bonus+' · 打码 '+tr.wager+'x · 时效 '+tr.days+' 天'+(tr.fp&&fpOf(tr.fp)?' · Freespin '+fpOf(tr.fp).spins+' 转（'+fpOf(tr.fp).games.map(fsName).join('/')+'，每转 ₱'+fpOf(tr.fp).bet+'）':'')+(r.rw.welfare?' · 福利：'+welfName(r.rw.welfare):'')};
 }
@@ -527,6 +527,7 @@ var rules=[
 (function(){
   var j7=mk('J7','老用户上次存款间隔 30 分钟引导再存','user',N('ge',1),N('any'),TM('lastdep',30,'m'),'',{popup:1,sms:0,push:0},{t:'Top up again, get {reward}',b:'It has been a while since your last deposit. Deposit now to claim your reward.',c:'Deposit Now',f:'each'},'',{t:'',b:''},45,[120,104,19]);
   j7.rw.src='tier';j7.rw.welfare='W1';rules.push(j7);
+  rules.forEach(function(r){if(['J2','J3','J4','J5','J6'].indexOf(r.id)>=0)r.rw.welfare='W1'});
   rules.forEach(function(r){if(r.id==='J1')r.rw={src:'tier',welfare:'W5',tiers:[{min:0,bonus:10,wager:8,days:7,fp:''}]}});
 })();
 var stasks=[],ptasks=[];
@@ -605,7 +606,7 @@ function funHtml(){
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fmtEl(m){return m<60?m+' 分钟':(m%60===0?m/60+' 小时':Math.floor(m/60)+' 小时 '+(m%60)+' 分钟')}
-function fill(s,r){var rp,a=aOf(r.act);if(r.rw&&r.rw.src==='tier'){var tr=r.rw.tiers&&tierOf(r.rw,sim.amt);rp=tr?rwEng(tr):'a bonus'}else rp=a?a.rw:'a bonus';var tw=r.rw&&r.rw.src==='tier'&&r.rw.tiers?tierOf(r.rw,sim.amt):null;return String(s||'').replace(/\{reward\}/g,rp).replace(/\{wager\}/g,tw?tw.wager:'').replace(/\{days\}/g,tw?tw.days:'')}
+function fill(s,r){var rp,a=aOf(r.act);if(r.rw&&r.rw.src==='tier'&&r.rw.welfare){var tr=r.rw.tiers&&tierOf(r.rw,sim.amt);rp=tr?rwEng(tr):'a bonus'}else rp=a?a.rw:'a bonus';var tw=r.rw&&r.rw.src==='tier'&&r.rw.welfare&&r.rw.tiers?tierOf(r.rw,sim.amt):null;return String(s||'').replace(/\{reward\}/g,rp).replace(/\{wager\}/g,tw?tw.wager:'').replace(/\{days\}/g,tw?tw.days:'')}
 function toMin(t){var p=t.split(':');return (+p[0])*60+(+p[1])}
 function inQuiet(t){var x=toMin(t),a=toMin(glob.qs),b=toMin(glob.qe);return a>b?(x>=a||x<b):(x>=a&&x<b)}
 function toast(m){var e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove('on')},2200)}
@@ -628,7 +629,7 @@ function chnTxt(r,plain){
   });
   return out.join(plain?'；':'<br>');
 }
-function actTxt(r){var a=aOf(r.act);return (isFlat(r.rw.welfare)?'单一奖励（无梯度）':'梯度奖励 '+r.rw.tiers.length+' 档')+'<br><small>'+(r.rw.welfare?esc(welfName(r.rw.welfare)):'未关联福利')+(a?' · 活动：'+esc(a.id+' '+a.name):'')+'</small>'}
+function actTxt(r){var a=aOf(r.act);return (!r.rw.welfare?'未配置奖励':(isFlat(r.rw.welfare)?'单一奖励（无梯度）':'梯度奖励 '+r.rw.tiers.length+' 档'))+'<br><small>'+(r.rw.welfare?esc(welfName(r.rw.welfare)):'未关联福利')+(a?' · 活动：'+esc(a.id+' '+a.name):'')+'</small>'}
 function nowStr(){
   var z=new Date(Date.now()+(8*60+new Date().getTimezoneOffset())*60000),p=function(x){return String(x).padStart(2,'0')};
   return z.getFullYear()+'-'+p(z.getMonth()+1)+'-'+p(z.getDate())+' '+p(z.getHours())+':'+p(z.getMinutes())+':'+p(z.getSeconds());
@@ -894,11 +895,11 @@ function uxHtml(){
     if(r.ch.push){var po=pushOf(r);pv+='<div style="width:230px"><div class="empty" style="margin-bottom:4px">Push</div>'+(po.t?pushHTML(po.t,po.b,r):'<div class="empty">未选择可用的 Push 任务</div>')+'</div>'}
     if(r.ch.sms){var st=smsTextOf(r);pv+='<div style="width:230px"><div class="empty" style="margin-bottom:4px">短信</div>'+(st?smsHTML(st,r):'<div class="empty">未选择可用的短信任务</div>')+'</div>'}
     if(r.rpop&&r.rpop.on)pv+='<div style="width:190px"><div class="empty" style="margin-bottom:4px">奖励弹窗 · 完成任务后</div><div class="ppw">'+popHTML(r.rpop,r)+'</div></div>';
-    var ri=r.rw&&r.rw.tiers?tierOf(r.rw,sim.amt):null;
+    var rI=rwInfo(r),ri=rI?rI.t:null;
     h+='<div style="border:1px solid #d8dfe5;border-radius:8px;padding:12px;margin-bottom:12px;'+(r.on?'':'opacity:.55')+'"><div><b>'+r.id+'</b> '+esc(r.name)+(r.on?'':' <span class="st-bad">已停用</span>')+' <small class="empty">优先级 '+r.prio+' · '+(FQ[r.fq]||'')+'</small></div>'
      +'<div class="empty" style="margin:4px 0 8px">触发：'+cond+'　触达：'+chips(r)+'</div>'
      +'<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start">'+(pv||'<div class="empty">未勾选任何触达方式，玩家看不到。</div>')
-     +'<div style="flex:1 1 220px;min-width:220px"><div class="empty" style="margin-bottom:4px">玩家之后的体验</div><div style="font-size:13px;line-height:1.7">① 看到上面的触达内容<br>② 点击后进入：'+esc([r.ch.popup?'弹窗 → '+goPg(r):'',r.ch.push?'Push → '+tkPg((pTask(r.pushTask)||{}).link||'act',r):'',r.ch.sms?'短信 → '+tkPg((sTask(r.smsTask)||{}).link||'act',r):''].filter(Boolean).join('；')||'—')+'<br>③ 完成要求后获得：'+(ri?'₱'+ri.bonus+' 奖金 · 打码 '+ri.wager+'x · 有效 '+ri.days+' 天'+(ri.fp&&fpOf(ri.fp)?' · '+fpOf(ri.fp).spins+' 转 Freespin':''):'按梯度发放')+'<br>④ '+(r.rpop&&r.rpop.on?'弹出奖励弹窗，点击按钮进入：'+esc(goPg(r,r.rpop)):'自动打开：'+esc(donePg(r)))+'<br>⑤ 此任务不再对该玩家出现</div></div></div></div>';
+     +'<div style="flex:1 1 220px;min-width:220px"><div class="empty" style="margin-bottom:4px">玩家之后的体验</div><div style="font-size:13px;line-height:1.7">① 看到上面的触达内容<br>② 点击后进入：'+esc([r.ch.popup?'弹窗 → '+goPg(r):'',r.ch.push?'Push → '+tkPg((pTask(r.pushTask)||{}).link||'act',r):'',r.ch.sms?'短信 → '+tkPg((sTask(r.smsTask)||{}).link||'act',r):''].filter(Boolean).join('；')||'—')+'<br>③ 完成要求后获得：'+(!r.rw.welfare?'未配置奖励（任务达成福利选了「不关联」）':ri?'₱'+ri.bonus+' 奖金 · 打码 '+ri.wager+'x · 有效 '+ri.days+' 天'+(ri.fp&&fpOf(ri.fp)?' · '+fpOf(ri.fp).spins+' 转 Freespin':''):'按梯度发放')+'<br>④ '+(r.rpop&&r.rpop.on?'弹出奖励弹窗，点击按钮进入：'+esc(goPg(r,r.rpop)):'自动打开：'+esc(donePg(r)))+'<br>⑤ 此任务不再对该玩家出现</div></div></div></div>';
     sim.amt=sv;
   });
   return h;
@@ -1174,7 +1175,7 @@ function readPop(){
 }
 function updatePreview(){
   var box=$('#dPrev');if(!box||!editing)return;
-  var pv=editing.pv||'pop',rr={act:$('#eAct').value,rw:{src:$('#rwSrc').value,tiers:curTiers}},h=sumHtml()+'<div class="row" style="margin-bottom:10px">'+[['pop','弹窗'],['rpop','奖励弹窗'],['push','Push'],['sms','短信']].map(function(t){return '<button type="button" class="ptab" data-pv="'+t[0]+'" aria-pressed="'+(pv===t[0])+'">'+t[1]+'</button>'}).join('')+'<span class="empty">界面效果（示意）</span></div>';
+  var pv=editing.pv||'pop',rr={act:$('#eAct').value,rw:{src:$('#rwSrc').value,welfare:$('#rwWelf').value,tiers:curTiers}},h=sumHtml()+'<div class="row" style="margin-bottom:10px">'+[['pop','弹窗'],['rpop','奖励弹窗'],['push','Push'],['sms','短信']].map(function(t){return '<button type="button" class="ptab" data-pv="'+t[0]+'" aria-pressed="'+(pv===t[0])+'">'+t[1]+'</button>'}).join('')+'<span class="empty">界面效果（示意）</span></div>';
   if(pv==='pop'){
     var on=document.querySelector('[data-ch="popup"]').checked,a=aOf(rr.act);
     h+=(on?'':'<div class="warn" style="margin:0 0 8px">未勾选「引导弹窗」，保存后玩家不会看到弹窗。</div>')+'<div class="ppw">'+popHTML(readPop(),rr)+'</div><div class="empty" style="margin-top:6px">位置：'+PAGES[$('#ePp').value]+' · 按钮跳转：'+(a?'活动详情 · '+esc(a.name):'充值页')+'</div>';
@@ -1327,7 +1328,9 @@ function openEdit(i,isNew){
   var tiersW=JSON.parse(JSON.stringify(d.rw.tiers));curTiers=tiersW;
   var stash=null;
   var rwRender=function(){
-    var flat=isFlat($('#rwWelf').value);
+    var flat=isFlat($('#rwWelf').value),none=!$('#rwWelf').value;
+    $('#rwTbl').parentNode.parentNode.style.display=none?'none':'';
+    if(none)return;
     if(flat){if(tiersW.length>1)tiersW.splice(1);tiersW[0].min=0}
     $('#rwLbl').textContent=flat?'奖励（无梯度）':'用户梯度';
     $('#rwAdd').style.display=$('#rwSeed').style.display=flat?'none':'';
@@ -1377,7 +1380,7 @@ function openEdit(i,isNew){
     n.rw={src:$('#rwSrc').value,welfare:$('#rwWelf').value,tiers:tiersW.map(function(t){return {min:t.min,bonus:t.bonus,wager:t.wager,days:t.days,fp:t.fp}})};
     var e='';
     var badT=function(){
-      if(n.rw.src!=='tier')return '';
+      if(n.rw.src!=='tier'||!n.rw.welfare)return '';
       var T=n.rw.tiers;if(T[0].min!==0)return '梯度第一档的累计存款金额必须从 0 开始';
       for(var i=0;i<T.length;i++){var t=T[i];
         if(!(t.min>=0)||!isFinite(t.min))return '第 '+(i+1)+' 档累计存款金额请填数字';

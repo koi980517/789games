@@ -195,7 +195,7 @@ pre.req{background:#10241f;color:#cfe8dd;border-radius:8px;padding:10px;font-siz
 <body>
 <div class="top">
   <h1>用户行为触达管理 · 营销配置后台</h1>
-  <span class="ver">原型 V2.0</span>
+  <span class="ver">原型 V2.1</span>
   <span class="note">营销系统，玩家看不到规则 · 示例数据，非线上配置 · 时间均为 GMT+8 · 依据白板手写规则（2026-12-03）</span>
 </div>
 <div class="tabs" role="tablist" id="tabs">
@@ -502,7 +502,7 @@ CHN.forEach(function(g){
 var ARTFONTS=[['','系统默认'],['Baloo 2','Baloo 2 · 圆润粗体'],['Lilita One','Lilita One · 厚重'],['Luckiest Guy','Luckiest Guy · 卡通'],['Bangers','Bangers · 漫画'],['Fredoka','Fredoka · 圆体']];
 function normPop(p){p=p||{};p.img=p.img||'';p.ts=p.ts||{f:'Baloo 2',c:'#ffffff',s:28};p.bs=p.bs||{f:'',c:'#ffffff',s:14};p.cs=p.cs||{f:'Baloo 2',c:'#7a4a00',s:16,bg:'#ffe3a3'};p.pos=p.pos||'mid';p.msg=p.msg||{on:false,items:['bonus','wager','days']};return p}
 var MSGI=[['task','任务名称'],['bonus','奖励金额'],['wager','打码量'],['days','时效'],['fs','Freespin'],['time','发放时间']];
-function msgHtml(p,r){var m=p.msg;if(!m||!m.on)return '';var tr=r&&r.rw?rwInfo(r):null,t=tr?tr.t:null,fc=t&&t.fp?fpOf(t.fp):null,L=[];
+function msgHtml(p,r){return '';var m=p.msg;if(!m||!m.on)return '';var tr=r&&r.rw?rwInfo(r):null,t=tr?tr.t:null,fc=t&&t.fp?fpOf(t.fp):null,L=[];
   m.items.forEach(function(k){var v='';if(k==='task')v=r&&r.name?r.name:'';else if(k==='bonus'&&t)v='₱'+t.bonus;else if(k==='wager'&&t)v=t.wager+'x';else if(k==='days'&&t)v=t.days+' 天';else if(k==='fs')v=fc?fc.spins+' 转 · '+fc.games.map(fsName).join('/'):(t?'无':'');else if(k==='time')v='2026-12-12 14:30';if(v)L.push('<div><span>'+MSGI.filter(function(x){return x[0]===k})[0][1]+'</span><b>'+esc(v)+'</b></div>')});
   return '<div class="pm">'+(L.join('')||'<div><span>后端实时推送内容</span></div>')+'</div>'}
 function popHTML(p,r,btnId){
@@ -1204,9 +1204,9 @@ function styleHtml(d){
   return '<fieldset><legend>① 活动内容 · 弹窗底图</legend>'
    +'<div class="f"><span>弹窗底图</span><div><input type="file" id="eImg" accept="image/png,image/jpeg,image/webp"><div id="eImgMsg"></div><div class="imgbox" id="eImgBox"></div><small>jpg / png / webp，≤800KB，建议 3:4（如 600×800）。</small></div></div></fieldset>';
 }
-function msgCfg(pre,m){m=m||{on:false,items:[]};
+function msgCfg(pre,m){return '';m=m||{on:false,items:[]};
   return '<div class="f"><span>后端消息推送区域</span><div><label><input type="checkbox" id="'+pre+'Mon"'+(m.on?' checked':'')+'> 弹窗里显示后端推送区域</label><div style="margin-top:4px">'+MSGI.map(function(x){return '<label style="display:inline-block;margin-right:12px"><input type="checkbox" data-'+pre+'mi="'+x[0]+'"'+(m.items.indexOf(x[0])>=0?' checked':'')+'> '+x[1]+'</label>'}).join('')+'</div><small>这一块由后端按玩家实时推送（如奖励金额、打码量、时效），运营不用填文字，只选展示哪些项；标题区域和文字填写区域由运营填写。</small></div></div>'}
-function readMsg(pre){return {on:$('#'+pre+'Mon').checked,items:[].filter.call(document.querySelectorAll('[data-'+pre+'mi]'),function(c){return c.checked}).map(function(c){return c.getAttribute('data-'+pre+'mi')})}}
+function readMsg(pre){return {on:false,items:[]};return {on:$('#'+pre+'Mon').checked,items:[].filter.call(document.querySelectorAll('[data-'+pre+'mi]'),function(c){return c.checked}).map(function(c){return c.getAttribute('data-'+pre+'mi')})}}
 function goalHtml(d){var g=d.goal||{type:'deposit',count:1,amount:0};
   return '<fieldset><legend>⑨ 任务完成条件（达成后自动发奖）</legend>'
    +'<div class="f"><span class="req">完成动作</span><div><select id="gType" style="max-width:200px">'+GOALS.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===g.type?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><small>玩家点击弹窗跳到指定页面后，在页面里完成这个动作。</small></div></div>'

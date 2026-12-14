@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>789bingo 次日返水与投注奖励活动（1.5%+2%）原型 v2.7.1</title>
+<title>789bingo 次日返水与投注奖励活动（1.5%+2%）原型 v2.8</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",Nunito,sans-serif;background:#EEF0F4;color:#1F2430}
@@ -313,8 +313,8 @@ td.ops{min-width:190px;max-width:220px}td.ops a.lk{display:inline-block;white-sp
 .clog-ft{margin-top:10px;font-size:12px;color:#6B7480}
 </style>
 
-<div class="top"><b>789bingo · 次日返水与投注奖励活动（1.5%+2%）原型</b><span class="ver">v2.7.1</span><span class="note" style="color:#aab">示例数据，非线上配置 · 时间均为 GMT+8</span>
-<div class="tabs"><button class="on" data-v="front">前台 H5 / APP</button><button data-v="admin">运营后台</button><button data-v="pig">小金猪（游戏内）</button><button data-v="p2">二期需求</button><button data-v="log">更新日志</button></div></div>
+<div class="top"><b>789bingo · 次日返水与投注奖励活动（1.5%+2%）原型</b><span class="ver">v2.8</span><span class="note" style="color:#aab">示例数据，非线上配置 · 时间均为 GMT+8</span>
+<div class="tabs"><button class="on" data-v="front">前台 H5 / APP</button><button data-v="admin">运营后台</button><button data-v="pig">小金猪（游戏内）</button><button data-v="ubb">Bet Bonus 配置紧急优化</button><button data-v="p2">二期需求</button><button data-v="log">更新日志</button></div></div>
 
 <div id="front">
   <div class="side">
@@ -655,6 +655,14 @@ seg('pg_segOn',v=>{st.on=v==='1';pgSync()});
       </div></div>
   </div>
 </div>
+<div id="ubbv" style="display:none;padding:20px 24px"><div style="max-width:1280px;margin:0 auto">
+  <div class="sec"><div class="sec-h"><span class="no">1</span>后台：⑦ 活动 2 · Bet Bonus<span class="note" style="color:#B26A00;font-weight:400;font-size:12.5px">虚线所框为本次改动，其余为现有内容</span><span class="sec-r note">后台「活动配置 › ⑦」</span></div><div id="ubbCfg"></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><span class="note">演示用</span><button class="ab p" onclick="ubbPub()">提交发布</button></div></div>
+  <div class="sec"><div class="sec-h"><span class="no">2</span>用户侧：活动页<span class="sec-r note">前台 H5 / APP</span></div>
+    <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap"><div style="width:260px;font-size:13px"><div class="note" style="margin-bottom:6px">演示用：手机画面</div><div class="ptabs2" id="ubbSeg" style="flex-direction:column;align-items:stretch"></div></div>
+    <div class="pvphone" style="height:720px;width:360px"><div class="scr" id="ubbPh"></div></div></div></div>
+  <div class="sec"><div class="sec-h"><span class="no">3</span>后台：返水记录 › 明细（Bet Bonus）<span class="sec-r note">每个玩家每天 1 条记录，明细按组显示</span></div><div id="ubbRec"></div></div>
+</div></div>
 <div id="modal"></div>
 <div id="clog"><div class="clog"><div class="clog-top"><b>更新日志</b><span>按时间倒序，点击展开 / 收起</span></div><div id="clogList"></div></div></div>
 
@@ -713,9 +721,9 @@ const allBet=u=>Object.entries(S.bets[u]).reduce((a,[k,v])=>a+(k.startsWith('fea
 let bbOut=null;
 let bbUpPop=false;
 function bbAdd(x){const b0=bbBet(user),r0=bbReward(b0);S.bb.tBet[user]=x?b0+x:0;bbUpPop=x>0&&bbReward(bbBet(user))>r0;popup=null;rq=[];view='act';fv='today';render();bbUpPop=false}
-function bbSection(){const b=bbBet(user),r=bbReward(b),T=S.bb.tiers,done=T.filter(t=>b>=t[0]).length,max=T.at(-1)[0];
+function bbSection(g){const b=g?g.bet:bbBet(user),T=g?g.tiers:S.bb.tiers,r=g?ubbRw(T,b):bbReward(b),done=T.filter(t=>b>=t[0]).length,max=T.at(-1)[0];
   const nx=T[done],tgt=nx?nx[0]:max,p=Math.min(100,b/tgt*100);
-  return `<div class="h3">Daily Bet Bonus</div><div class="bbp"><div class="bbp-top"><span class="bbp-coin"><i>₱</i><i>₱</i><b>₱${(+(nx||T.at(-1))[1]).toLocaleString('en-US')}</b><em class="bbp-up ${bbUpPop?'upa':''}">${nx?'▲UP':'MAX'}</em></span><div class="bbp-l"><small>Today's Bet</small><b>${pesoI(Math.floor(b))} ${nx?`<span>/ ${pesoI(tgt)}</span>`:''}</b></div><div class="bbp-rw"><small>Today's reward</small><b>${pesoI(r)}</b><small class="bbp-when">${P3Y?'Credited at '+P3Y.bb+' tomorrow':'Credited from '+S.bb.autoAt+' tomorrow'}</small></div></div>
+  return `<div class="h3">Daily Bet Bonus${g?' · '+g.name:''}</div><div class="bbp"><div class="bbp-top"><span class="bbp-coin"><i>₱</i><i>₱</i><b>₱${(+(nx||T.at(-1))[1]).toLocaleString('en-US')}</b><em class="bbp-up ${bbUpPop?'upa':''}">${nx?'▲UP':'MAX'}</em></span><div class="bbp-l"><small>Today's Bet</small><b>${pesoI(Math.floor(b))} ${nx?`<span>/ ${pesoI(tgt)}</span>`:''}</b></div><div class="bbp-rw"><small>Today's reward</small><b>${pesoI(r)}</b><small class="bbp-when">${P3Y?'Credited at '+P3Y.bb+' tomorrow':'Credited from '+S.bb.autoAt+' tomorrow'}</small></div></div>
   <div class="bbp-bar"><i style="width:${p}%"></i><span class="bbp-tip" style="left:${Math.max(8,Math.min(92,p))}%">${pesoI(Math.floor(b))}</span></div>
   <div class="bbp-next">${nx?`Bet <b>${pesoI(Math.ceil(nx[0]-b))}</b> more to reach Level ${done+1} and get <b>${pesoI(nx[1])}</b>`:`All levels completed! <b>${pesoI(r)}</b> will be credited tomorrow.`}</div></div>
   `}
@@ -807,13 +815,13 @@ function act(){
   ${S.cfg.on?'':'<div class="card" style="background:#FFF4E5;color:#9A5B00;font-size:12px;margin-top:0;margin-bottom:8px">This event has ended. Rewards already generated will still be credited.</div>'}${(()=>{const k=[M().cb&&S.cfg.kyc==='需要 KYC'?'Daily Cashback':'',M().bb&&S.bb.kyc==='需要 KYC'?'Daily Bet Bonus':''].filter(Boolean);return k.length&&user==='new'?'<div class="card" style="background:#EAF2FF;color:#1D4ED8;font-size:12px;margin-top:0;margin-bottom:8px">Complete KYC verification to join '+k.join(' and ')+'.</div>':''})()}
   <div class="seg2" style="margin-top:0"><button class="${fv==='today'?'on':''}" onclick="fv='today';render()">Today</button><button class="${fv==='yday'?'on':''}" onclick="fv='yday';render()">Yesterday</button></div>`;
   if(fv==='today'){
-    const bbr=bbReward(bbBet(user));
+    const bbr=UBB?ubbSum('bet'):bbReward(bbBet(user));
     if(cbOn&&bbOn) h+=`<div class="card total two"><div><div class="lb">Cashback (est.)</div><div class="amt">${pesoI(c.total)}</div></div><i class="vl"></i><div><div class="lb">Bet Bonus (est.)</div><div class="amt g">${pesoI(bbr)}</div></div><div class="note" style="grid-column:1/-1">Updates every 10 min${c.capped?` · Daily cap ${pesoI(S.cfg.cap)}`:''}</div></div>`;
     else if(bbOn) h+=`<div class="card total"><div class="lb">Bet Bonus (estimated)</div><div class="amt g">${pesoI(bbr)}</div><div class="note">Updates every 10 min</div></div>`;
     else h+=`<div class="card total"><div class="lb">Cashback (estimated) ${user==='vip'?'<span class="vip">VIP</span>':''}</div><div class="amt">${pesoI(c.total)}</div><div class="note">Updates every 10 min${c.capped?` · Daily cap ${pesoI(S.cfg.cap)}`:''}${c.below?' · Below ₱1, not credited':''}</div></div>`;
   }else{
     const y=S.history[user].find(x=>x.d==='11-17');
-    const yb=bbReward(S.bb.yBet[user]||0), btn='';
+    const yb=UBB?ubbSum('ybet'):bbReward(S.bb.yBet[user]||0), btn='';
     const cbAmt=!y?`<div class="amt" style="color:#9AA1AD">₱0</div><div class="note">No cashback</div>`:P3Y?`<div class="amt" style="color:#9AA1AD">${pesoI(y.amt)}</div><div class="note">Available at ${P3Y.cb}</div>`:P3?`<div class="amt" style="color:#9AA1AD">${pesoI(y.amt)}</div><div class="note">Expired</div>`:`<div class="amt" style="color:#17914A">${pesoI(y.amt)}</div><div class="note">Credited</div>`;
     const bbAmt=!yb?`<div class="amt g" style="color:#9AA1AD">₱0</div><div class="note">No bet bonus</div>`:P3Y?`<div class="amt g" style="color:#9AA1AD">${pesoI(yb)}</div><div class="note">Available at ${P3Y.bb}</div>`:P3?`<div class="amt g" style="color:#9AA1AD">${pesoI(yb)}</div><div class="note">Expired</div>`:`<div class="amt g" style="color:#17914A">${pesoI(yb)}</div><div class="note">Credited</div>`;
     if(cbOn&&bbOn) h+=`<div class="card total two"><div><div class="lb">Cashback (11-17)</div>${cbAmt}</div><i class="vl"></i><div><div class="lb">Bet Bonus (11-17)</div>${bbAmt}</div>${btn}</div>`;
@@ -827,8 +835,9 @@ function act(){
     h+=`<div class="card" style="font-size:12.5px;color:#6B7480;text-align:center">Place your first bet today — your ${cbOn?'cashback':'bet bonus'} is credited tomorrow.</div>`;
   }
   if(cbOn) h+=ratesTable();
-  if(bbOn&&fv==='today') h+=bbSection();
-  if(bbOn) h+=bbTable();
+  if(bbOn&&UBB) h+=UBBG.map(g=>(fv==='today'?bbSection(g):'')+bbTable(g)).join('');
+  else{if(bbOn&&fv==='today') h+=bbSection();
+  if(bbOn) h+=bbTable();}
   return h+`</div>`;
 }
 function gtRow(x){
@@ -844,8 +853,8 @@ function ratesTable(){
   ACATS().forEach(c=>{const rs=S.tiers.map(t=>t.r[c.k]);h+=`<tr><td style="text-align:left">${c.n}</td><td>${Math.min(...rs)}–${Math.max(...rs)}%</td></tr>`});
   return h+`</table></div>`;
 }
-function bbTable(){const T=[...S.bb.tiers].sort((a,b)=>a[0]-b[0]),b=bbBet(user),me=T.filter(t=>b>=t[0]).length-1;
-  return `<div class="h3">Bet Bonus Rewards</div><div class="bbtb"><table><tr><th>Betting Amount</th><th>Bonus</th></tr>${T.map((t,i)=>`<tr class="${i===me?'me':''}"><td>${i===me?'🎁 ':''}≥ ₱${(+t[0]).toLocaleString('en-US')}</td><td>₱${(+t[1]).toLocaleString('en-US')}${i===me?'<span class="bbtb-me">YOURS</span>':''}</td></tr>`).join('')}</table></div>`}
+function bbTable(g){const T=[...(g?g.tiers:S.bb.tiers)].sort((a,b)=>a[0]-b[0]),b=g?(fv==='yday'?g.ybet:g.bet):bbBet(user),me=T.filter(t=>b>=t[0]).length-1;
+  return `<div class="h3">Bet Bonus Rewards${g?' · '+g.name:''}</div><div class="bbtb"><table><tr><th>Betting Amount</th><th>Bonus</th></tr>${T.map((t,i)=>`<tr class="${i===me?'me':''}"><td>${i===me?'🎁 ':''}≥ ₱${(+t[0]).toLocaleString('en-US')}</td><td>₱${(+t[1]).toLocaleString('en-US')}${i===me?'<span class="bbtb-me">YOURS</span>':''}</td></tr>`).join('')}</table></div>`}
 function fmtLeft(h){return `${Math.floor(h)}h ${Math.round((h%1)*60)}m`}
 let hShown=20;
 function hrec(){if(window.__HREC&&__HREC.u===user)return __HREC.L;let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const L=[];
@@ -1060,7 +1069,7 @@ function drawPick(){if(pickMode==='bbt')return drawPickAll();
 }
 function pickOne(g){pick.has(g)?pick.delete(g):pick.add(g);drawPick()}
 function pickAll(arr){const full=arr.every(g=>pick.has(g));arr.forEach(g=>full?pick.delete(g):pick.add(g));drawPick()}
-function savePick(){if(pickMode==='bbt'){const n=LIB.filter(x=>pick.has(x[0])).map(x=>x[0]);if(!n.length)return alert('至少选择 1 个游戏');S.bb.games=n;log('活动配置','Bet Bonus 参与活动游戏',bbScope().txt);pick=null;document.getElementById('modal').innerHTML='';mark();arender();return}if(pickMode==='sel'){const f=S.featured[selG];const ow={};f.games.forEach((g,j)=>ow[g]=f.w[j]);const n=LIB.filter(x=>pick.has(x[0])).map(x=>x[0]);f.games=n;f.w=n.map(g=>ow[g]??10);log('活动配置','Selected Games 游戏',n.length+' 款');pick=null;document.getElementById('modal').innerHTML='';mark();arender();return}const cur=CATS[selCat];const before=cur.games.length;cur.games=LIB.filter(x=>x[2]===cur.k&&pick.has(x[0])).map(x=>x[0]);S.featured.forEach(f=>{for(let j=f.games.length-1;j>=0;j--){if(!CATS.some(c=>c.games.includes(f.games[j]))){f.games.splice(j,1);f.w.splice(j,1)}}});log('活动配置','配置游戏',`${cur.n}：${before} → ${cur.games.length} 款`);pick=null;document.getElementById('modal').innerHTML='';mark();arender()}
+function savePick(){if(pickMode==='bbt'){const n=LIB.filter(x=>pick.has(x[0])).map(x=>x[0]);if(!n.length)return alert('至少选择 1 个游戏');if(ubbPI!=null){UBBG[ubbPI].games=n;ubbS.err[ubbPI]='';ubbPI=null;pick=null;document.getElementById('modal').innerHTML='';ubbRender();return}S.bb.games=n;log('活动配置','Bet Bonus 参与活动游戏',bbScope().txt);pick=null;document.getElementById('modal').innerHTML='';mark();arender();return}if(pickMode==='sel'){const f=S.featured[selG];const ow={};f.games.forEach((g,j)=>ow[g]=f.w[j]);const n=LIB.filter(x=>pick.has(x[0])).map(x=>x[0]);f.games=n;f.w=n.map(g=>ow[g]??10);log('活动配置','Selected Games 游戏',n.length+' 款');pick=null;document.getElementById('modal').innerHTML='';mark();arender();return}const cur=CATS[selCat];const before=cur.games.length;cur.games=LIB.filter(x=>x[2]===cur.k&&pick.has(x[0])).map(x=>x[0]);S.featured.forEach(f=>{for(let j=f.games.length-1;j>=0;j--){if(!CATS.some(c=>c.games.includes(f.games[j]))){f.games.splice(j,1);f.w.splice(j,1)}}});log('活动配置','配置游戏',`${cur.n}：${before} → ${cur.games.length} 款`);pick=null;document.getElementById('modal').innerHTML='';mark();arender()}
 function addCat(){const n=document.getElementById('newCat').value.trim();if(!n)return alert('请输入分类名称');if(CATS.some(c=>c.n===n))return alert('分类名称不能重复');const k='c'+Date.now();const pal=['#0EA5A4','#B45309','#6D28D9','#BE185D','#047857'];CATS.push({k,n,c:pal[CATS.length%pal.length],games:[],on:true});S.tiers.forEach(t=>t.r[k]=0.3);S.vip[k]=1;selCat=CATS.length-1;mark();log('活动配置','新增分类',n);arender()}
 function delCat(i){if(!confirm(`删除分类「${CATS[i].n}」？其 ${CATS[i].games.length} 款游戏将不返水；引用该分类的 Selected Games 组需改类型（原型）`))return;log('活动配置','删除分类',CATS[i].n);CATS.splice(i,1);selCat=0;mark();arender()}
 function mvCat(i,d){const t=CATS[i];CATS[i]=CATS[i+d];CATS[i+d]=t;selCat=i+d;mark();arender()}
@@ -1099,6 +1108,34 @@ function repMock(k){const fr=(crumb,body)=>`<div class="frame"><div class="topba
  if(k==='bill')return fr('财务管理 › 资金明细',`<div class="flt"><span class="i">用户账号</span><span class="i hl">"活动金额"</span><span class="i hl">"Activity Amount"</span><span class="i">今日明细</span><span class="b">搜索</span></div><table><tr><th>交易时间</th><th>所属投注站</th><th>所属代理</th><th>会员名</th><th>交易类型</th><th>交易金额</th><th>余额</th><th>订单号</th><th>备注</th></tr>
   <tr class="hl"><td>2026-12-08 05:30:02</td><td>bb wave</td><td>google_vi</td><td>juan88</td><td>"活动金额"</td><td>96.00(PHP)</td><td>4,796.00(PHP)</td><td>A0157953…7408</td><td>Cashback</td></tr><tr class="hl"><td>2026-12-08 05:30:02</td><td>bb wave</td><td>google_vi</td><td>juan88</td><td>"活动金额"</td><td>5.00(PHP)</td><td>4,801.00(PHP)</td><td>A0157953…7409</td><td>Bet Bonus</td></tr><tr><td>2026-12-08 05:12:40</td><td>bb wave</td><td>ddltomas</td><td>maria_c</td><td>"recharge"</td><td>500.00(PHP)</td><td>4,700.00(PHP)</td><td>R0157953…7680</td><td>User recharge, amount: 500.0</td></tr></table>`);
  return ''}
+let UBB=false;const UBBG=[{name:'Slots',games:['Super Ace','Fortune Gems','Money Coming','Boxing King','Mahjong Ways','Fortune Tiger','Gates of Olympus','Sweet Bonanza'],tiers:[[1000,1],[5000,5],[10000,10]],bet:6200,ybet:12350},{name:'Live Casino',games:['Evo Baccarat','Speed Baccarat','Crazy Time','Lightning Roulette'],tiers:[[2000,1],[10000,8],[30000,25]],bet:3500,ybet:11800}];
+const ubbS={ph:'today',err:[]};
+function ubbRw(T,b){const h=T.filter(t=>b>=t[0]);return h.length?Math.max(...h.map(t=>t[1])):0}
+function ubbSum(k){return UBBG.reduce((a,g)=>a+ubbRw(g.tiers,g[k]),0)}
+function ubbAdd(){if(UBBG.length>=5)return;UBBG.push({name:'',games:[],tiers:[[1000,1]],bet:0,ybet:0});ubbRender()}
+function ubbDel(i){if(UBBG.length<=1)return;UBBG.splice(i,1);ubbRender()}
+let ubbPI=null;function ubbPick(i){ubbPI=i;pickMode='bbt';pickQ='';pick=new Set(UBBG[i].games);drawPick()}
+function ubbScope(g){const v=new Set(LIB.filter(x=>g.games.includes(x[0])).map(x=>x[1]));return g.games.length?`已选择 ${v.size} 个厂商 / ${g.games.length} 个游戏`:'未选择'}
+function ubbPub(){const seen={};ubbS.err=UBBG.map(g=>{if(!g.name.trim())return '请输入组名称';if(!g.games.length)return '请选择参与活动游戏';const d=g.games.filter(n=>seen[n]);g.games.forEach(n=>seen[n]=seen[n]||g.name);return d.length?`「${d[0]}」${d.length>1?'等 '+d.length+' 个游戏':''}已在「${seen[d[0]]}」中，同一游戏只能属于一组`:''});if(!ubbS.err.some(Boolean))flash('已提交发布（原型）');ubbRender()}
+function ubbGroup(g,i){
+  return `<div style="outline:2px dashed #F59E0B;outline-offset:2px;border-radius:8px;background:#fff;padding:12px 14px;margin-bottom:14px">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b>配置 ${i+1}</b>${UBBG.length>1?`<a class="lk" style="margin-left:auto" onclick="ubbDel(${i})">删除本组</a>`:''}</div>
+  <div class="form" style="grid-template-columns:130px 1fr">
+  <label><i>*</i> 组名称</label><div><input value="${g.name.replace(/"/g,'&quot;')}" placeholder="请输入组名称" style="width:220px" onchange="UBBG[${i}].name=this.value;ubbS.err[${i}]='';ubbRender()">${ubbS.err[i]==='请输入组名称'?'<div style="color:#E5484D;font-size:12px;margin-top:4px">请输入组名称</div>':''}</div>
+  <label><i>*</i> 参与活动游戏</label><div><button class="ab" onclick="ubbPick(${i})">选择参与活动游戏</button><span style="margin-left:10px">${ubbScope(g)}</span>${ubbS.err[i]&&ubbS.err[i]!=='请输入组名称'?`<div style="color:#E5484D;font-size:12px;margin-top:4px">${ubbS.err[i]}</div>`:''}</div>
+  <label style="align-self:start;padding-top:8px"><i>*</i> 返奖档位</label><div><table class="at bbt" style="max-width:560px"><tr><th style="width:56px">档位</th><th>每日有效投注额</th><th>奖励金额</th><th style="width:70px">操作</th></tr>${g.tiers.map((t,k)=>`<tr><td>${k+1}</td><td>投注额 ≥ <input class="rin" style="width:100px" value="${t[0]}" onchange="UBBG[${i}].tiers[${k}][0]=+this.value;ubbRender()"> ₱</td><td>返 <input class="rin" style="width:100px" value="${t[1]}" onchange="UBBG[${i}].tiers[${k}][1]=+this.value;ubbRender()"> ₱</td><td>${g.tiers.length>1?`<a class="lk" onclick="UBBG[${i}].tiers.splice(${k},1);ubbRender()">删除</a>`:''}</td></tr>`).join('')}</table><button class="ab" style="margin-top:6px" onclick="UBBG[${i}].tiers.push([0,0]);ubbRender()">+ 添加档位</button></div>
+  </div></div>`}
+function ubbRender(){const v=document.getElementById('ubbv');if(!v||v.style.display!=='block')return;
+  const b=S.bb;document.getElementById('ubbCfg').innerHTML=`<div class="subt">档位配置</div>`+UBBG.map((g,i)=>ubbGroup(g,i)).join('')+
+   `<div style="outline:2px dashed #F59E0B;outline-offset:2px;border-radius:6px;display:inline-block;margin-bottom:14px"><button class="ab" ${UBBG.length>=5?'disabled':''} onclick="ubbAdd()">+ 新增配置</button></div><span class="note" style="margin-left:8px">${UBBG.length} / 5</span>
+   <div class="form" style="grid-template-columns:150px 1fr;margin-top:6px"><label>是否需要 KYC</label><div>${tg(b.kyc==='需要 KYC','setBbKyc','是','否')}</div><label>计算方式</label><div><span class="dis">每组只取达到的最高一档（不累加），各组奖励相加</span></div><label>结算</label><div><span class="dis">每天 ${b.settleAt} 结算前一天 00:00—23:59 的有效投注（只算不发）</span></div></div>
+   <div class="subt">发放与预算</div><div class="form" style="grid-template-columns:150px 1fr"><label>发放方式</label><div><span class="dis">自动发放</span></div><label>发放时间</label><div><span class="dis">次日 ${b.autoAt}</span></div><label><i>*</i> 活动预算</label><div><input value="${b.budget}" style="width:140px"> ₱</div></div>`;
+  const PH=[['today','Today'],['ydayb','Yesterday']];
+  document.getElementById('ubbSeg').innerHTML=PH.map(([k,t])=>`<button class="${ubbS.ph===k?'on':''}" onclick="ubbS.ph='${k}';ubbRender()">${t}</button>`).join('');
+  UBB=true;const kk=[view,fv,popup,user,bbAutoN];try{user='std';popup=null;let h;if(ubbS.ph==='pop'){bbAutoN={amt:ubbSum('ybet'),d:'12-13'};fv='today';h=act()+bbPop()}else{fv=ubbS.ph==='ydayb'?'yday':ubbS.ph;h=act()}document.getElementById('ubbPh').innerHTML=h;
+   if(ubbS.ph==='today'||ubbS.ph==='ydayb'){const bp=document.querySelector(ubbS.ph==='today'?'#ubbPh .bbp':'#ubbPh .bbtb');if(bp){const bd=bp.closest('.body');if(bd)bd.scrollTop=bp.getBoundingClientRect().top-bd.getBoundingClientRect().top-50}}
+  }finally{UBB=false;[view,fv,popup,user,bbAutoN]=kk}
+  const tot=ubbSum('ybet');document.getElementById('ubbRec').innerHTML=`<div class="panel" style="border:1px solid #E3E6EA;max-width:760px"><div style="font-weight:600;margin-bottom:8px">明细 · 2026-12-13 · 10230007 juan88 · Bet Bonus</div><table class="at"><tr><th>组名称</th><th>有效投注</th><th>达到档位</th><th>奖励</th></tr>${UBBG.map(g=>{const T=[...g.tiers].sort((a,b)=>a[0]-b[0]),lv=T.filter(t=>g.ybet>=t[0]).length;return `<tr><td>${g.name||'—'}</td><td>${peso(g.ybet)}</td><td>${lv?'第 '+lv+' 档':'未达到'}</td><td>${pesoI(ubbRw(g.tiers,g.ybet))}</td></tr>`}).join('')}<tr><td><b>合计</b></td><td>${peso(UBBG.reduce((a,g)=>a+g.ybet,0))}</td><td></td><td><b>${pesoI(tot)}</b></td></tr></table></div>`}
 const p3S={img:'assets/popup.webp',err:false,ph:'hist',fb:'06:00',pv:'yday',an:'cb',rp:'cost',exp:'3',expErr:false};
 function p3Anim(){if(p3S.an!=='cb'&&p3S.an!=='bb')return;const nx=p3S.an==='cb'?'bb':'done';p3S.an='fx_'+nx;p2render();setTimeout(()=>{p3S.an=nx;p2render()},1500)} let P3Y=null;
 function persPay(fb){if(!fb)return null;const [h,m]=fb.split(':').map(Number),t=h*60+m;if(t<120||t>540)return null;if(t<=180)return '02:30';const x=t-30;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')} let RS={k:'',dir:0};
@@ -1274,8 +1311,10 @@ function aRecords(){
 }
 
 
-document.querySelectorAll('.top .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.top .tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById('front').style.display=b.dataset.v==='front'?'flex':'none';document.getElementById('admin').style.display=b.dataset.v==='admin'?'block':'none';document.getElementById('clog').style.display=b.dataset.v==='log'?'block':'none';document.getElementById('p2v').style.display=b.dataset.v==='p2'?'block':'none';if(b.dataset.v==='p2')p2render();document.getElementById('pigv').style.display=b.dataset.v==='pig'?'block':'none';if(b.dataset.v==='pig'&&window.pgSync)pgSync();if(b.dataset.v==='front')render();else if(b.dataset.v==='admin')arender()});
+document.querySelectorAll('.top .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.top .tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById('front').style.display=b.dataset.v==='front'?'flex':'none';document.getElementById('admin').style.display=b.dataset.v==='admin'?'block':'none';document.getElementById('clog').style.display=b.dataset.v==='log'?'block':'none';document.getElementById('p2v').style.display=b.dataset.v==='p2'?'block':'none';document.getElementById('ubbv').style.display=b.dataset.v==='ubb'?'block':'none';if(b.dataset.v==='ubb')ubbRender();if(b.dataset.v==='p2')p2render();document.getElementById('pigv').style.display=b.dataset.v==='pig'?'block':'none';if(b.dataset.v==='pig'&&window.pgSync)pgSync();if(b.dataset.v==='front')render();else if(b.dataset.v==='admin')arender()});
 const CLOG=[
+  {v:'v2.8',d:'2026-12-14',sum:'新增「Bet Bonus 配置紧急优化」页签',
+   sec:[['Bet Bonus 配置紧急优化',['新增【⑦ Bet Bonus › 多组配置】：最多 5 组，每组可设组名称、参与活动游戏（沿用现有选择方式）、返奖档位；同一游戏只能属于一组，提交发布时校验；各组奖励相加。','修改【活动页】：每组显示一张进度卡和奖励表；Yesterday 下方按组显示奖励表。','补充【返水记录 › 明细】：Bet Bonus 按组显示。']]]},
   {v:'v2.7.1',d:'2026-12-11',sum:'短信发送时间改为下拉选择；报表联动新增余额对账；领取有效期最长 7 天',
    sec:[['二期',['修改【短信推送 › 发送时间】：改为「时 : 分」下拉选择，可选范围固定为 11:00—20:00，范围外的时间不展示。','修改【领取有效期】：最大可配 7 天，填写 1–7 的整数（后端限制，避免服务器负担）。','新增【报表联动 › 余额对账】：本活动到账金额计入「② 活动彩金」（每小时、每日）；第 9 块新增「余额对账」页签。']],['说明修正',['补充原型说明：第 8 块标题旁注明虚线框内为新增内容，上方内容只示意新增位置。','修改原型：二期页签「返水记录」去掉结算日期筛选，只演示排序与状态。']]]},
   {v:'v2.7',d:'2026-12-09',sum:'领取有效期改为后台可配；短信推送改为在活动配置页配置，按发送时间推送',

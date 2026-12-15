@@ -1160,8 +1160,9 @@ function nucRender(){const v=document.getElementById('nucv');if(!v||v.style.disp
    <div style="padding:10px 0 0">`+sec(2,'Category 配置',cCategory())+sec(3,'Selected Games 配置',cSelected(),`<span class="sec-r">${tg(S.sel.on,'setSel')}</span>`)+sec(4,'返水等级',bTiers())+
    `<div class="sec"><div class="sec-h">返水设置</div><div class="form"><label>是否需要 KYC</label><div>${tg(S.cfg.kyc==='需要 KYC','setKyc','是','否')}</div><label><i>*</i> 返水提现流水倍数</label><div><input value="${S.cfg.turnover}" style="width:80px" onchange="S.cfg.turnover=+this.value;mark();arender()"> 倍</div></div></div>`+
    sec(7,'活动 2 · Bet Bonus（每日投注奖）',cBB().split('<div class="subt">发放与预算</div>')[0]+'</div>')+`</div></div>`;
-  const tail=`<div class="sec"><div class="sec-h"><span class="no">5</span>页面素材</div><div class="note">…</div></div><div class="sec"><div class="sec-h"><span class="no">6</span>活动规则页</div><div class="note">…</div></div><div class="pubbar" style="position:static"><span>有未发布的修改</span><button class="ab">取消</button><button class="ab p" onclick="if(!NUC.err)flash('已提交发布（原型）')">提交发布</button></div>`;
-  box.innerHTML='<div class="cfgmain">'+shared+tabs+tail+'</div>';cfgMode=cm;box.scrollTop=st;
+  const pub56=`<div class="sec"><div class="sec-h"><span class="no">5</span>页面素材</div><div class="note">…</div></div><div class="sec"><div class="sec-h"><span class="no">6</span>活动规则页</div><div class="note">…</div></div>`;
+  const tail=`<div class="pubbar" style="position:static"><span>有未发布的修改</span><button class="ab">取消</button><button class="ab p" onclick="if(!NUC.err)flash('已提交发布（原型）')">提交发布</button></div>`;
+  box.innerHTML='<div class="cfgmain">'+shared+pub56+tabs+tail+'</div>';cfgMode=cm;box.scrollTop=st;
   NUCF=true;try{document.getElementById('nucRec').innerHTML=aRecords()}finally{NUCF=false}}
 const p3S={img:'assets/popup.webp',err:false,ph:'hist',fb:'06:00',pv:'yday',an:'cb',rp:'cost',exp:'3',expErr:false};
 function p3Anim(){if(p3S.an!=='cb'&&p3S.an!=='bb')return;const nx=p3S.an==='cb'?'bb':'done';p3S.an='fx_'+nx;p2render();setTimeout(()=>{p3S.an=nx;p2render()},1500)} let P3Y=null;

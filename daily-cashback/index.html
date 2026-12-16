@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>789bingo 次日返水与投注奖励活动（1.5%+2%）原型 v2.9</title>
+<title>789bingo 次日返水与投注奖励活动（1.5%+2%）原型 v2.9.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",Nunito,sans-serif;background:#EEF0F4;color:#1F2430}
@@ -313,7 +313,7 @@ td.ops{min-width:190px;max-width:220px}td.ops a.lk{display:inline-block;white-sp
 .clog-ft{margin-top:10px;font-size:12px;color:#6B7480}
 </style>
 
-<div class="top"><b>789bingo · 次日返水与投注奖励活动（1.5%+2%）原型</b><span class="ver">v2.9</span><span class="note" style="color:#aab">示例数据，非线上配置 · 时间均为 GMT+8</span>
+<div class="top"><b>789bingo · 次日返水与投注奖励活动（1.5%+2%）原型</b><span class="ver">v2.9.1</span><span class="note" style="color:#aab">示例数据，非线上配置 · 时间均为 GMT+8</span>
 <div class="tabs"><button class="on" data-v="front">前台 H5 / APP</button><button data-v="admin">运营后台</button><button data-v="pig">小金猪（游戏内）</button><button data-v="nuc">新用户紧急配置</button><button data-v="ubb">Bet Bonus 配置紧急优化</button><button data-v="p2">二期需求</button><button data-v="log">更新日志</button></div></div>
 
 <div id="front">
@@ -616,7 +616,7 @@ seg('pg_segOn',v=>{st.on=v==='1';pgSync()});
     <div class="sec"><div class="sec-h"><span class="no">3</span>活动弹窗图片<span class="sec-r note">后台「活动配置 › ⑤ 页面素材」</span></div>
       <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap"><div class="form" id="p3img" style="flex:1;min-width:420px"></div>
       <div style="width:220px"><div class="note" style="margin-bottom:6px">演示用</div><div class="ptabs2" style="flex-direction:column;align-items:stretch"><button onclick="p3S.img='';p3S.err=false;p2render()">清空图片</button><button onclick="p3S.err=!p3S.img;if(p3S.img)flash('已提交发布（原型）');p2render()">提交发布</button></div></div></div></div>
-    <div class="sec"><div class="sec-h"><span class="no">4</span>返水记录：状态与排序<span class="sec-r note">后台「活动列表 › 操作 › 返水记录」</span></div><div id="p3rec"></div></div>
+    <div class="sec"><div class="sec-h"><span class="no">4</span>返水记录：状态与排序、用户类型<span class="sec-r note">后台「活动列表 › 操作 › 返水记录」</span></div><div id="p3rec"></div></div>
     <div class="sec"><div class="sec-h"><span class="no">5</span>登录领取 · 有效期<span class="sec-r note">后台「活动配置 › ① 基本信息」新增「领取有效期」（橙色虚线框）· 前台</span></div>
       <div id="p3basic" style="height:420px;overflow:auto;background:#EEF0F4;border:1px solid #E3E6EA;border-radius:8px;padding:12px;margin-bottom:14px"></div>
       <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
@@ -1141,8 +1141,9 @@ function ubbRender(){const v=document.getElementById('ubbv');if(!v||v.style.disp
    if(ubbS.ph==='today'||ubbS.ph==='ydayb'){const bp=document.querySelector(ubbS.ph==='today'?'#ubbPh .bbp':'#ubbPh .bbtb');if(bp){const bd=bp.closest('.body');if(bd)bd.scrollTop=bp.getBoundingClientRect().top-bd.getBoundingClientRect().top-50}}
   }finally{UBB=false;[view,fv,popup,user,bbAutoN]=kk}
   const tot=ubbSum('ybet');document.getElementById('ubbRec').innerHTML=`<div class="panel" style="border:1px solid #E3E6EA;max-width:760px"><div style="font-weight:600;margin-bottom:8px">明细 · 2026-12-13 · 10230007 juan88 · Bet Bonus</div><table class="at"><tr><th>组名称</th><th>有效投注</th><th>达到档位</th><th>奖励</th></tr>${UBBG.map(g=>{const T=[...g.tiers].sort((a,b)=>a[0]-b[0]),lv=T.filter(t=>g.ybet>=t[0]).length;return `<tr><td>${g.name||'—'}</td><td>${peso(g.ybet)}</td><td>${lv?'第 '+lv+' 档':'未达到'}</td><td>${pesoI(ubbRw(g.tiers,g.ybet))}</td></tr>`}).join('')}<tr><td><b>合计</b></td><td>${peso(UBBG.reduce((a,g)=>a+g.ybet,0))}</td><td></td><td><b>${pesoI(tot)}</b></td></tr></table></div>`}
-let NUCF=false;function recUT(r){return (+r.id+r.d.charCodeAt(9))%4===0?'新用户':'老用户'}
-const NUC={tab:'old',id:'new',days:'3',err:'',on:false,data:{}};
+let NUCF=false;function recUT(r){if(P3&&(+r.id)%7===0)return '黑名单';return (P3||NUC.sw)&&(+r.id+r.d.charCodeAt(9))%4===0?'新用户':'老用户'}
+const NUC={tab:'old',id:'new',days:'3',err:'',on:false,data:{},sw:false};
+function nucSw(v){NUC.sw=v;nucRender()}
 function nucPick(){return structuredClone({cats:S.cats,tiers:S.tiers,vip:S.vip,featured:S.featured,sel:S.sel,kyc:S.cfg.kyc,turnover:S.cfg.turnover,bb:{tiers:S.bb.tiers,games:S.bb.games,kyc:S.bb.kyc}})}
 function nucApply(d){const x=structuredClone(d);S.cats=x.cats;CATS=S.cats;S.tiers=x.tiers;S.vip=x.vip;S.featured=x.featured;S.sel=x.sel;S.cfg.kyc=x.kyc;S.cfg.turnover=x.turnover;S.bb.tiers=x.bb.tiers;S.bb.games=x.bb.games;S.bb.kyc=x.bb.kyc;__REC=null;__HREC_reset()}
 function __HREC_reset(){window.__HREC=null}
@@ -1156,7 +1157,7 @@ function nucRender(){const v=document.getElementById('nucv');if(!v||v.style.disp
   const box=document.getElementById('nucCfg'),st=box.scrollTop,cm=cfgMode;cfgMode='edit';const a=curAct(),b=S.bb;
   const shared=`<div class="sec"><div class="sec-h"><span class="no">1</span>基本信息配置</div><div class="form"><label><i>*</i> 活动名称</label><div><input value="${a.name}" style="width:260px"></div><label><i>*</i> 活动别名</label><div><input value="${S.assets.wid.label}" style="width:120px"></div><label><i>*</i> 活动时间</label><div><input type="date" value="${a.s}"> 00:00 ~ <input type="date" value="${a.e}"> 23:59:59</div><label>结算时间</label><div><span class="dis">次日 ${S.cfg.settle}</span></div><label>发放时间</label><div><span class="dis">次日 ${S.cfg.pay}</span></div><label><i>*</i> 活动预算</label><div><input value="${S.budget.cap}" style="width:140px"> ₱</div><label><i>*</i> Bet Bonus 预算</label><div><input value="${b.budget}" style="width:140px"> ₱</div><label><i>*</i> 活动状态</label><div>${tg(S.cfg.on,'setOn')}</div></div></div>`;
   const tabs=`<div style="outline:2px dashed #F59E0B;outline-offset:3px;border-radius:8px;margin:6px 0 14px"><div style="display:flex;gap:0;border-bottom:1px solid #D5D9E0;background:#fff;border-radius:8px 8px 0 0">${[['old','老用户'],['new','新用户']].map(([k,t])=>`<div onclick="nucTab('${k}')" style="cursor:pointer;padding:10px 22px;font-weight:600;${NUC.tab===k?'color:#2A6FDB;border-bottom:2px solid #2A6FDB;margin-bottom:-1px':'color:#6B7480'}">${t}</div>`).join('')}</div>
-   ${NUC.tab==='new'?`<div class="sec" style="margin:10px 0 0"><div class="sec-h">新用户判定</div><div class="form"><label><i>*</i> 首充后</label><div><input type="number" min="1" step="1" value="${NUC.days}" style="width:80px" onchange="nucDays(this.value)"> 天${NUC.err?`<div style="color:#E5484D;font-size:12px;margin-top:4px">${NUC.err}</div>`:''}</div></div></div>`:''}
+   ${NUC.tab==='new'?`<div class="sec" style="margin:10px 0 0"><div class="sec-h">新用户判定</div><div class="form"><label>新用户配置</label><div><span class="sw ${NUC.sw?'':'off'}" onclick="nucSw(${!NUC.sw})"></span></div><label><i>*</i> 首充后</label><div><input type="number" min="1" step="1" value="${NUC.days}" style="width:80px" onchange="nucDays(this.value)"> 天${NUC.err?`<div style="color:#E5484D;font-size:12px;margin-top:4px">${NUC.err}</div>`:''}</div></div></div>`:''}
    <div style="padding:10px 0 0">`+sec(2,'Category 配置',cCategory())+sec(3,'Selected Games 配置',cSelected(),`<span class="sec-r">${tg(S.sel.on,'setSel')}</span>`)+sec(4,'返水等级',bTiers())+
    `<div class="sec"><div class="sec-h">返水设置</div><div class="form"><label>是否需要 KYC</label><div>${tg(S.cfg.kyc==='需要 KYC','setKyc','是','否')}</div><label><i>*</i> 返水提现流水倍数</label><div><input value="${S.cfg.turnover}" style="width:80px" onchange="S.cfg.turnover=+this.value;mark();arender()"> 倍</div></div></div>`+
    sec(7,'活动 2 · Bet Bonus（每日投注奖）',cBB().split('<div class="subt">发放与预算</div>')[0]+'</div>')+`</div></div>`;
@@ -1321,7 +1322,7 @@ function recDetail(i){const r=recData()[i];const cb=r.act==='cb';
 function aRecords(){
   const all=recData();const AL={cb:'Cashback',bb:'Bet Bonus'};
   const q=RQ.q.trim().toLowerCase();
-  const rows=all.map((r,i)=>({...r,i})).filter(r=>(P3||!RQ.d||r.d===RQ.d)&&(!q||r.id.includes(q)||r.acc.toLowerCase().includes(q))&&(!RQ.s||r.act===RQ.s)&&(!P3||!RQ.st||recSt(r)===RQ.st)&&(!NUCF||!RQ.ut||recUT(r)===RQ.ut));
+  const rows=all.map((r,i)=>({...r,i})).filter(r=>(P3||!RQ.d||r.d===RQ.d)&&(!q||r.id.includes(q)||r.acc.toLowerCase().includes(q))&&(!RQ.s||r.act===RQ.s)&&(!P3||!RQ.st||recSt(r)===RQ.st)&&(!(NUCF||P3)||!RQ.ut||recUT(r)===RQ.ut));
   if(P3&&RS.k){const kf={bet:r=>r.allBet,raw:r=>r.act==='cb'?r.raw:null,amt:r=>r.amt}[RS.k];rows.sort((a,b)=>{const x=kf(a),y=kf(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (x-y)*RS.dir})}
   const sum=f=>rows.reduce((a,r)=>a+(!P3||recSt(r)==='ok'?f(r):0),0);const STN3={wait:'待发放',ok:'已发放',exp:'已过期'},STC3={wait:'#B26A00',ok:'#17914A',exp:'#9AA1AD'};
   const pages=Math.max(1,Math.ceil(rows.length/RQ.ps));if(RQ.p>=pages)RQ.p=pages-1;const pg=rows.slice(RQ.p*RQ.ps,RQ.p*RQ.ps+RQ.ps);
@@ -1329,20 +1330,22 @@ function aRecords(){
   <div class="panel"><div class="rq">
     ${P3?'':`<label>结算日期 <select onchange="RQin.d=this.value"><option value="" ${RQin.d===''?'selected':''}>全部日期</option>${REC_DAYS.map(d=>`<option ${RQin.d===d?'selected':''}>${d}</option>`).join('')}</select></label>`}
     <label>会员 ID / 账号 <input placeholder="输入会员 ID 或账号" value="${RQin.q}" oninput="RQin.q=this.value" onkeydown="if(event.key==='Enter')recSearch()" style="width:180px"></label>
-    <label>活动 <select onchange="RQin.s=this.value">${[['','全部'],...(M().cb?[['cb','Cashback']]:[]),...(M().bb?[['bb','Bet Bonus']]:[])].map(([v,t])=>`<option value="${v}" ${RQin.s===v?'selected':''}>${t}</option>`).join('')}</select></label>${NUCF?`<label>用户类型 <select onchange="RQin.ut=this.value">${[['','全部'],['新用户','新用户'],['老用户','老用户']].map(([v,t])=>`<option value="${v}" ${(RQin.ut||'')===v?'selected':''}>${t}</option>`).join('')}</select></label>`:''}${P3?`<label>状态 <select onchange="RQin.st=this.value">${[['','全部'],['wait','待发放'],['ok','已发放'],['exp','已过期']].map(([v,t])=>`<option value="${v}" ${(RQin.st||'')===v?'selected':''}>${t}</option>`).join('')}</select></label>`:''}
+    <label>活动 <select onchange="RQin.s=this.value">${[['','全部'],...(M().cb?[['cb','Cashback']]:[]),...(M().bb?[['bb','Bet Bonus']]:[])].map(([v,t])=>`<option value="${v}" ${RQin.s===v?'selected':''}>${t}</option>`).join('')}</select></label>${NUCF||P3?`<label>用户类型 <select onchange="RQin.ut=this.value">${[['','全部'],['新用户','新用户'],['老用户','老用户'],...(P3?[['黑名单','黑名单']]:[])].map(([v,t])=>`<option value="${v}" ${(RQin.ut||'')===v?'selected':''}>${t}</option>`).join('')}</select></label>`:''}${P3?`<label>状态 <select onchange="RQin.st=this.value">${[['','全部'],['wait','待发放'],['ok','已发放'],['exp','已过期']].map(([v,t])=>`<option value="${v}" ${(RQin.st||'')===v?'selected':''}>${t}</option>`).join('')}</select></label>`:''}
     <button class="ab p" onclick="recSearch()">查询</button><button class="ab" onclick="recReset()">重置</button><button class="ab" style="margin-left:auto" onclick="alert('导出当前筛选结果 ${rows.length} 条（原型）')">导出 Excel</button>
   </div></div>
   <div class="kpis"><div>发放人数<b>${new Set(rows.map(r=>r.id)).size}</b></div><div>记录数<b>${rows.length}</b></div>${M().cb?`<div>Cashback 发放合计<b>${pesoI(sum(r=>r.act==='cb'?r.amt:0))}</b></div>`:''}${M().bb?`<div>Bet Bonus 发放合计<b>${pesoI(sum(r=>r.act==='bb'?r.amt:0))}</b></div>`:''}</div>
-  <div class="panel"><table class="at"><tr><th>结算日期</th><th>会员 ID</th><th>账号</th><th>活动</th>${NUCF?'<th>用户类型</th>':''}${P3?sth('bet','有效投注')+sth('raw','计算金额（2 位小数）')+sth('amt','发放金额')+'<th>状态</th>':'<th>有效投注</th><th>计算金额（2 位小数）</th><th>发放金额</th>'}<th>发放时间</th><th>操作</th></tr>
-  ${pg.map(r=>`<tr><td>${r.d}</td><td>${r.id}</td><td>${r.acc}</td><td><span class="chip ${r.act==='cb'?'b':'g'}">${AL[r.act]}</span></td>${NUCF?`<td>${recUT(r)}</td>`:''}<td>${peso(r.allBet)}</td><td>${r.act==='cb'?peso(r.raw):'—'}</td><td><b>${pesoI(r.amt)}</b></td>${P3?`<td><b style="color:${STC3[recSt(r)]}">${STN3[recSt(r)]}</b></td><td>${recSt(r)==='ok'?r.t:'—'}</td>`:`<td>${r.t}</td>`}<td><a class="lk" onclick="recDetail(${r.i})">明细</a></td></tr>`).join('')||`<tr><td colspan="${(P3?10:9)+(NUCF?1:0)}" class="note" style="text-align:center;padding:18px">没有符合条件的记录</td></tr>`}</table>
+  <div class="panel"><table class="at"><tr><th>结算日期</th><th>会员 ID</th><th>账号</th><th>活动</th>${NUCF||P3?'<th>用户类型</th>':''}${P3?sth('bet','有效投注')+sth('raw','计算金额（2 位小数）')+sth('amt','发放金额')+'<th>状态</th>':'<th>有效投注</th><th>计算金额（2 位小数）</th><th>发放金额</th>'}<th>发放时间</th><th>操作</th></tr>
+  ${pg.map(r=>`<tr><td>${r.d}</td><td>${r.id}</td><td>${r.acc}</td><td><span class="chip ${r.act==='cb'?'b':'g'}">${AL[r.act]}</span></td>${NUCF||P3?`<td>${recUT(r)}</td>`:''}<td>${peso(r.allBet)}</td><td>${r.act==='cb'?peso(r.raw):'—'}</td><td><b>${pesoI(r.amt)}</b></td>${P3?`<td><b style="color:${STC3[recSt(r)]}">${STN3[recSt(r)]}</b></td><td>${recSt(r)==='ok'?r.t:'—'}</td>`:`<td>${r.t}</td>`}<td><a class="lk" onclick="recDetail(${r.i})">明细</a></td></tr>`).join('')||`<tr><td colspan="${(P3?10:9)+(NUCF||P3?1:0)}" class="note" style="text-align:center;padding:18px">没有符合条件的记录</td></tr>`}</table>
   <div class="foot"><span class="note">共 ${rows.length} 条 · 第 ${RQ.p+1} / ${pages} 页</span><select style="margin-left:8px" onchange="RQ.ps=+this.value;RQ.p=0;arender()">${[15,30,50].map(n=>`<option value="${n}" ${RQ.ps===n?'selected':''}>${n} 条/页</option>`).join('')}</select><button class="ab" ${RQ.p?'':'disabled'} onclick="RQ.p--;arender()">上一页</button><button class="ab" ${RQ.p<pages-1?'':'disabled'} onclick="RQ.p++;arender()">下一页</button></div></div>`;
 }
 
 
 document.querySelectorAll('.top .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.top .tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById('front').style.display=b.dataset.v==='front'?'flex':'none';document.getElementById('admin').style.display=b.dataset.v==='admin'?'block':'none';document.getElementById('clog').style.display=b.dataset.v==='log'?'block':'none';document.getElementById('p2v').style.display=b.dataset.v==='p2'?'block':'none';document.getElementById('ubbv').style.display=b.dataset.v==='ubb'?'block':'none';if(b.dataset.v==='ubb')ubbRender();if(b.dataset.v!=='nuc')nucLeave();document.getElementById('nucv').style.display=b.dataset.v==='nuc'?'block':'none';if(b.dataset.v==='nuc'){nucEnter();nucRender()}if(b.dataset.v==='p2')p2render();document.getElementById('pigv').style.display=b.dataset.v==='pig'?'block':'none';if(b.dataset.v==='pig'&&window.pgSync)pgSync();if(b.dataset.v==='front')render();else if(b.dataset.v==='admin')arender()});
 const CLOG=[
+  {v:'v2.9.1',d:'2026-12-16',sum:'新用户配置开关默认关闭；二期返水记录用户类型新增黑名单',
+   sec:[['新用户紧急配置',['修改【新用户配置】开关：默认关闭。']],['二期',['新增【黑名单优先级】：黑名单 > 新用户 > 老用户，用户侧显示与实际返奖按判定结果（规则见 PRD，无界面改动）。','新增【返水记录 › 用户类型】：新增「黑名单」选项；第 4 块同步展示。']]]},
   {v:'v2.9',d:'2026-12-15',sum:'新增「新用户紧急配置」页签',
-   sec:[['新用户紧急配置',['新增【活动配置 › 老用户 / 新用户】标签：两边配置内容相同，新用户标签新增「首充后 N 天」；活动名称、时间、预算、页面素材、规则页等共用。','新增【返水记录 › 用户类型】：新增列与筛选，导出同步。']]]},
+   sec:[['新用户紧急配置',['新增【活动配置 › 老用户 / 新用户】标签：两边配置内容相同，新用户标签新增「首充后 N 天」；活动名称、时间、预算、页面素材、规则页等共用。','新增【返水记录 › 用户类型】：新增列与筛选，导出同步。','新增【新用户 › 新用户配置】开关：关闭后所有玩家按老用户配置计算。']]]},
   {v:'v2.8',d:'2026-12-14',sum:'新增「Bet Bonus 配置紧急优化」页签',
    sec:[['Bet Bonus 配置紧急优化',['新增【⑦ Bet Bonus › 多组配置】：最多 5 组，每组可设组名称、参与活动游戏（沿用现有选择方式）、返奖档位；同一游戏只能属于一组，提交发布时校验；各组奖励相加。','修改【活动页】：每组显示一张进度卡和奖励表；Yesterday 下方按组显示奖励表。','补充【返水记录 › 明细】：Bet Bonus 按组显示。']]]},
   {v:'v2.7.1',d:'2026-12-11',sum:'短信发送时间改为下拉选择；报表联动新增余额对账；领取有效期最长 7 天',

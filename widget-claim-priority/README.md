@@ -3,6 +3,7 @@
 首页右侧「JOIN NOW」挂件：玩家有可领取的奖励或次数时，对应挂件显示小红点并排到最前；领完后红点清除，恢复默认顺序。
 
 - 原型：[widget-claim-priority-prototype-v1.0.html](https://koi980517.github.io/789games/widget-claim-priority/widget-claim-priority-prototype-v1.0.html)（单文件，GitHub 上点 Download raw file 可下载，浏览器直接打开）
+- Jira：GAM-1665（子任务 GAM-1666 后端、GAM-1667 H5 前端、GAM-1668 APP 前端、GAM-1669 H5 后台、GAM-1670 美术）
 - 页签：玩家端演示 / H5 后台说明页 / 现有挂件盘点 / 规则与待确认
 
 | 默认顺序 | 挂件 | 可领取状态 |

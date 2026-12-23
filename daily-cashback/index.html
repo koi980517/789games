@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>789bingo 次日返水与投注奖励活动（1.5%+2%）原型 v2.16.1</title>
+<title>789bingo 次日返水与投注奖励活动（1.5%+2%）原型 v2.17</title>
 <meta name="claude:search" content="Interactive product prototype for a daily cashback and bet bonus promotion: player-facing H5/APP screens, the operations back office configuration pages, phase-two changes and a change log. Click the top tabs to switch views; demo controls beside each phone mock-up change the preview. Looks like a dark top bar with Chinese admin forms and mobile phone frames.">
 <style>
 *{box-sizing:border-box}
@@ -313,7 +313,7 @@ td.ops{min-width:190px;max-width:220px}td.ops a.lk{display:inline-block;white-sp
 .clog-b{padding:4px 22px 16px}.clog-b h5{margin:12px 0 4px;font-size:13px}.clog-b ol{margin:0;padding-left:20px;font-size:13px;line-height:1.8;color:#2B2F3A}
 .clog-ft{margin-top:10px;font-size:12px;color:#6B7480}
 .d1b{position:absolute;right:3px;top:3px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;z-index:3;pointer-events:none}
-.d1b-i{min-width:28px;white-space:nowrap;padding:2px 4px;border-radius:5px;text-align:center;line-height:1;color:#fff;border:1px solid #FFD66B;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.d1b-i{width:46px;overflow:hidden;padding:2px 2px;border-radius:5px;text-align:center;line-height:1;color:#fff;border:1px solid #FFD66B;box-shadow:0 1px 2px rgba(0,0,0,.35)}
 .d1b-i b{display:block;font-weight:900;white-space:nowrap}
 .d1b-i span{display:block;font-weight:800;margin-top:1px;white-space:nowrap;letter-spacing:.2px}
 .d1pv{position:relative;width:110px;height:110px;border-radius:12px;background:linear-gradient(150deg,#F59E0B,#B45309);display:flex;align-items:flex-end;justify-content:center;padding:8px;color:#fff;font-weight:800;font-size:12px;overflow:hidden}.d1pv .d1b{right:4px;top:4px}
@@ -345,7 +345,7 @@ td.ops{min-width:190px;max-width:220px}td.ops a.lk{display:inline-block;white-sp
 @media (prefers-reduced-motion:reduce){.pgf-float{animation:none}}
 </style>
 
-<div class="top"><b>789bingo · 次日返水与投注奖励活动（1.5%+2%）原型</b><span class="ver">v2.16.1</span><span class="note" style="color:#aab">示例数据，非线上配置 · 时间均为 GMT+8</span>
+<div class="top"><b>789bingo · 次日返水与投注奖励活动（1.5%+2%）原型</b><span class="ver">v2.17</span><span class="note" style="color:#aab">示例数据，非线上配置 · 时间均为 GMT+8</span>
 <div class="tabs"><button class="on" data-v="front">前台 H5 / APP</button><button data-v="admin">运营后台</button><button data-v="pig">小金猪（游戏内）</button><button data-v="p2">二期需求</button><button data-v="d1221">三期需求</button><button data-v="log">更新日志</button></div></div>
 
 <div id="front">
@@ -1399,19 +1399,15 @@ function d1Tags(g){if(!D1S.act)return [];const L=[],f=S.featured[0];
   if(M().cb){let t=null;if(S.sel.on&&f&&f.games.includes(g))t=d1Full(D1S.sg)?D1S.sg:d1Full(D1S.tier)?D1S.tier:null;else if(d1Full(D1S.tier)&&S.cats.some(c=>c.on!==false&&c.games.includes(g)))t=D1S.tier;if(t)L.push(['cb',t])}
   if(M().bb){const grp=UBBG.find(x=>x.games.includes(g));if(grp&&d1Full(grp.tag))L.push(['bb',grp.tag])}
   return L}
-function d1BadgeHtml(k,t){return `<div class="d1b-i d1b-${k}"><b style="font-size:${t.bs||12}px">${d1Esc(t.big)}</b><span style="font-size:${t.ss||7}px">${d1Esc(t.small)}</span></div>`}
+function d1W(t){return [...t].reduce((a,c)=>a+(c.charCodeAt(0)>255?1:.62),0)}
+function d1Fs(t,base,box){return Math.max(2.5,Math.min(base,box/Math.max(1,d1W(t)))).toFixed(2)}
+function d1BadgeHtml(k,t){return `<div class="d1b-i d1b-${k}"><b style="font-size:${d1Fs(t.big,11,40)}px">${d1Esc(t.big)}</b><span style="font-size:${d1Fs(t.small,6,40)}px">${d1Esc(t.small)}</span></div>`}
 function d1Badge(g){const L=d1Tags(g);return L.length?`<div class="d1b">${L.map(([k,t])=>d1BadgeHtml(k,t)).join('')}</div>`:''}
 function d1Path(o){return o===D1S.sg?'D1S.sg':o===D1S.tier?'D1S.tier':'UBBG['+UBBG.findIndex(x=>x.tag===o)+'].tag'}
-function d1Fz(path,k,v){const o=eval(path),n=+v;D1S.err[path+k]=/^\d+$/.test(String(v).trim())&&n>=6&&n<=30?'':'请输入 6–30 的整数';if(!D1S.err[path+k])o[k]=n;D1S.msg='';d1render()}
-function d1Row(label,obj,cols){const P=d1Path(obj),k=P==='D1S.sg'||P==='D1S.tier'?'cb':'bb',e=D1S.err[P+'bs']||D1S.err[P+'ss'];
-  const txt=(f,ph)=>`<input value="${d1Esc(obj[f])}" maxlength="16" placeholder="选填" style="width:130px" onchange="${P}.${f}=this.value.trim();D1S.msg='';d1render()">`;
-  const fz=f=>`<input type="number" min="6" max="30" step="1" value="${obj[f]||(f==='bs'?12:7)}" style="width:62px" onchange="d1Fz('${P}','${f}',this.value)"> px`;
-  return `<div style="grid-column:1/-1;outline:2px dashed #F59E0B;outline-offset:3px;border-radius:6px;display:grid;grid-template-columns:${cols||150}px 1fr;gap:10px 14px;align-items:start;margin:6px 0;padding:4px 0">
-  <label style="padding-top:6px">${label}</label><div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap"><div style="display:grid;grid-template-columns:auto auto auto auto auto;gap:8px 8px;align-items:center">
-   <span style="color:#4A5262">大字</span>${txt('big')}<span class="h" style="margin-left:0">≤ 16 字符</span><span style="color:#4A5262;margin-left:8px">字号</span><span>${fz('bs')}</span>
-   <span style="color:#4A5262">小字</span>${txt('small')}<span class="h" style="margin-left:0">≤ 16 字符</span><span style="color:#4A5262;margin-left:8px">字号</span><span>${fz('ss')}</span>
-   ${e?`<span></span><span style="grid-column:2/-1;color:#E5484D;font-size:12px">${e}</span>`:''}</div>
-   <div class="d1pv-w"><div class="d1pv"><span class="d1pv-n">Super Ace</span>${d1Full(obj)?`<div class="d1b">${d1BadgeHtml(k,obj)}</div>`:''}</div><div class="h" style="margin:4px 0 0;text-align:center">${d1Full(obj)?'预览':'未填写完整，不显示'}</div></div></div></div>`}
+function d1FzOld(path,k,v){const o=eval(path),n=+v;D1S.err[path+k]=/^\d+$/.test(String(v).trim())&&n>=6&&n<=30?'':'请输入 6–30 的整数';if(!D1S.err[path+k])o[k]=n;D1S.msg='';d1render()}
+function d1Row(label,obj,cols){const P=d1Path(obj);
+  const txt=f=>`<input value="${d1Esc(obj[f])}" maxlength="16" placeholder="选填" style="width:160px" onchange="${P}.${f}=this.value.trim();D1S.msg='';d1render()">`;
+  return `<div style="grid-column:1/-1;outline:2px dashed #F59E0B;outline-offset:3px;border-radius:6px;display:grid;grid-template-columns:${cols||150}px 1fr;gap:10px 14px;align-items:center;margin:6px 0"><label>${label}</label><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="color:#4A5262">大字</span>${txt('big')}<span class="h" style="margin-left:0">≤ 16 字符</span><span style="color:#4A5262;margin-left:8px">小字</span>${txt('small')}<span class="h" style="margin-left:0">≤ 16 字符</span></div></div>`}
 
 const D1DEL='outline:2px dashed #E5484D;outline-offset:-2px;background:#FFF1F1';
 function d1DelRows(f){return `<div style="grid-column:1/-1;outline:2px dashed #E5484D;outline-offset:3px;border-radius:6px;background:#FFF5F5;display:grid;grid-template-columns:150px 1fr;gap:10px 14px;align-items:center;margin:6px 0;padding:6px 0;position:relative;pointer-events:none;opacity:.85">${p2SelRows(f)}<span style="position:absolute;right:10px;top:6px;color:#E5484D;font-size:12px;font-weight:700">本次删除</span></div>`}
@@ -1433,8 +1429,7 @@ const D1P={all:['都配置',()=>{D1S.sg=D1T('1.5%','CASHBACK');D1S.tier=D1T('1%'
   tier:['Selected Games 未配置（用返水等级角标）',()=>{D1S.sg=D1T('','');D1S.tier=D1T('1%','CASHBACK')}],
   bbonly:['只配置 Bet Bonus（Bet Bonus 排第一）',()=>{D1S.sg=D1T('','');D1S.tier=D1T('','')}],
   half:['Selected Games 只填大字（该角标不显示）',()=>{D1S.sg=D1T('1.5%','');D1S.tier=D1T('','')}],
-  long:['填满 16 个字符、调小字号',()=>{D1S.sg=D1T('1.5%CASHBACKXXXX','DAILY CASHBACK!!',6,6);UBBG[0].tag=D1T('2.3%','RETURN')}],
-  big:['字号调大',()=>{D1S.sg=D1T('1.5%','CASHBACK',18,9);D1S.tier=D1T('1%','CASHBACK',18,9);UBBG[0].tag=D1T('2.3%','RETURN',18,9)}]};
+  long:['填满 16 个字符（字号自适应缩小）',()=>{D1S.sg=D1T('1.5%CASHBACKXXXX','DAILY CASHBACK!!');UBBG[0].tag=D1T('2.3%','RETURN')}]};
 function d1Preset(k){D1P[k][1]();d1render()}
 function d1render(){const v=document.getElementById('d1v');if(!v||v.style.display!=='block')return;
   const box=document.getElementById('d1Cfg'),st=box.scrollTop,cm=cfgMode;cfgMode='edit';D1=true;try{
@@ -1488,6 +1483,8 @@ function d1PopPaint(){const el=document.getElementById('d1Pop');if(!el)return;co
   document.getElementById('d1PopMsg').textContent=D1S.popMsg}
 
 const CLOG=[
+  {v:'v2.17',d:'2026-12-23',sum:'三期：删除角标字号配置和预览，文字较长时前台自适应',
+   sec:[['三期需求',['删除【角标 › 大字字号、小字字号】【角标 › 预览】：Selected Games、返水等级、Bet Bonus 各组的角标只配置大字、小字。','修改【前台 › 角标字号】：文字较长时字号自适应缩小，具体以设计稿为准。']]]},
   {v:'v2.16.1',d:'2026-12-22',sum:'活动弹窗图片大小限制按现网改为 ≤ 300KB',
    sec:[['三期需求',['修改【⑤ 页面素材 › 活动弹窗图片】：大小限制显示为 ≤ 300KB，与现网一致（修改前后矛盾的描述，规则不变）。']]]},
   {v:'v2.16',d:'2026-12-22',sum:'三期：活动弹窗关闭时不显示「活动弹窗图片」',

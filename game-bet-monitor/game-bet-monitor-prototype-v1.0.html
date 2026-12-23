@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>游戏投注监控原型 v1.0</title>
+<meta name="claude:search" content="监控大盘新增游戏投注监控的后台交互原型，含大盘分组和单游戏数据表两个界面。可按游戏品类和厂商多选筛选，对比昨日和前日，查看每款游戏的去重人数、次数、投注金额、GGR、维护时长和异常提醒，并列出已确认的统计口径和后端待办。布局按现网监控大盘还原，数据均为示例。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--top:#17504c;--pri:#0b766c;--soft:#e4f2f0;--bg:#f1f4f4;--card:#fff;--line:#dde4e4;--ink:#22302f;--sub:#5c6b6a;--pin:#c2255c;--pins:#fdeaf1;--warn:#8a5200;--warns:#fff2dc;--red:#c62f2f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pin);outline-offset:2px}
+h1,h2,h3,p{margin:0}.scroll{overflow-x:auto}.sub{color:var(--sub);font-size:13px}[hidden]{display:none!important}
+.btn{border:1px solid #c3cfce;background:#fff;border-radius:4px;padding:5px 14px;min-height:34px}.btn:hover{border-color:var(--pri);color:var(--pri)}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}
+.pin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:0;background:var(--pin);color:#fff;font-size:13px;font-weight:700;line-height:1;padding:0;vertical-align:middle;flex:none}
+.pin.ok{background:#2b8a3e}
+.tag{display:inline-block;border-radius:3px;padding:0 7px;font-size:13px;background:#e9eeee;color:var(--sub);white-space:nowrap}.tag.w{background:var(--warns);color:var(--warn)}.tag.g{background:var(--soft);color:var(--pri)}.tag.r{background:#fdeaea;color:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wb{background:#fff;border-bottom:1px solid var(--line);padding:12px 20px 0}
+.wb h1{font-size:20px;line-height:1.3}.wb .hd{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.tabs{display:flex;gap:4px;margin-top:8px;overflow-x:auto}.tabs button{border:0;background:none;padding:9px 14px;border-bottom:3px solid transparent;white-space:nowrap;color:var(--sub)}
+.tabs button[aria-selected=true]{color:var(--pri);border-color:var(--pri);font-weight:600}.tabs b{color:var(--pin)}
+</style>
+<header class="wb">
+  <div class="hd"><h1>监控大盘新增游戏投注监控</h1><span class="tag g">原型 v1.0</span><span class="sub">布局按现网还原，数据均为示例。</span></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</header>
+<style>
+.shell{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:stretch}
+.bar{background:#155a6b;color:#fff;padding:7px 14px;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;font-weight:600}.bar+.bar{background:#134e5e;border-top:1px solid #2f7485}.bar i{font-style:normal;color:#7fe6d0}.bar u{text-decoration:none;background:#e6a23c;border-radius:3px;padding:0 8px;font-size:13px}.bar .y{color:#ffd166}.bar .rd{color:#ff8f8f}
+.side{background:#f8fcfb;border-right:1px solid #dcebe8}.side span{display:grid;place-items:center;height:44px;border-bottom:1px solid #e3efec}.side span::before{content:"";width:15px;height:13px;border:1.5px solid #4a9db5;border-radius:2px;background:linear-gradient(#4a9db5,#4a9db5) 3px 3px/6px 1.5px no-repeat,linear-gradient(#4a9db5,#4a9db5) 3px 7px/6px 1.5px no-repeat}
+.ptabs{display:flex;overflow-x:auto;border-bottom:1px solid #e4e7ed;background:#f5f7fa}.ptabs button{border:0;background:none;padding:10px 18px;color:#7b8288;font-weight:600;white-space:nowrap}.ptabs button.on{background:#fff;color:var(--pri)}.ptabs button:disabled{cursor:default}
+.box{background:#fff;border:1px solid #ddd;border-radius:4px;margin-bottom:18px}.in{padding:14px}
+.info{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;border:1px solid #e4e7ed;border-radius:4px;padding:9px 12px;margin-bottom:12px;font-size:13px;color:#606266}.info b{color:#e0656f;font-size:15px}
+.grp{border-left:4px solid;font-size:16px;font-weight:700;padding:7px 12px;margin:0 0 10px;line-height:22px}
+.g1{color:#2f8ae0;background:linear-gradient(90deg,#ecf5ff,#fff0)}.g2{color:#c77a1c;background:linear-gradient(90deg,#fdf3e6,#fff0)}.g3{color:#0b8f86;background:linear-gradient(90deg,#e3f5f3,#fff0)}
+.g4{color:#6a4fc4;background:linear-gradient(90deg,#f0edfb,#fff0)}.c4 .kpi{border-top-color:#7d63d6}.lk{cursor:pointer!important}
+.cp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 8px;font-size:13px}.cp span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;color:#606266}.cp .up{color:#3f8522!important}.cp .dn,.cp .neg{color:#c62f2f!important}
+.flt{display:grid;gap:8px;margin-bottom:14px}.flt>div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center}.flt b{display:flex;gap:6px;align-items:center;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid #c3cfce;background:#fff;border-radius:4px;padding:4px 12px;min-height:32px}.chip:hover:not(:disabled){border-color:var(--pri)}.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}.chip:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex}.seg .chip{border-radius:0}.seg .chip:first-child{border-radius:4px 0 0 4px}.seg .chip:last-child{border-radius:0 4px 4px 0;margin-left:-1px}
+.sq{border:1px solid #ebeef5;border-radius:4px;padding:12px 14px;margin-bottom:16px}.sqh{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:6px}.sq h3,dialog h3{font-size:15px;margin-bottom:6px}
+.two svg{max-width:1100px;margin:auto}.lg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--sub);margin-bottom:4px}.lg i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:middle}
+.tb td{font-size:13px;white-space:nowrap;vertical-align:top}.tb td>div{font-size:12px;color:var(--sub)}.sm{font-size:12px;color:var(--sub)}.br{height:4px;background:#eef1f1;margin-top:5px;border-radius:2px}.br i{display:block;height:4px;background:#7d63d6;border-radius:2px}
+.gt th:first-child,.gt td:first-child{position:sticky;left:0;background:#fff;z-index:1;box-shadow:1px 0 0 var(--line)}.so{border:0;background:none;padding:4px 0;font-weight:600;color:inherit;white-space:nowrap}.so:hover{color:var(--pri)}.gn{border:0;background:none;padding:0;color:#1769b5;font-weight:600;text-align:left}.gn:hover{text-decoration:underline}
+.ctl input[type=search]{border:1px solid #dcdfe6;border-radius:4px;padding:5px 10px;width:180px;min-height:34px}.pr{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--sub);margin-bottom:8px}.pr span{display:flex;gap:6px;align-items:center}
+.cb{display:grid;gap:12px;background:#f7fafa;border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin-bottom:12px}.cb>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 14px}.cb b{grid-column:1/-1}.cb label{display:flex;gap:7px;align-items:flex-start}.cb input{margin-top:5px}.cb small{display:block;color:var(--sub);font-size:12px;line-height:1.4}.emp{text-align:center;padding:36px 12px;color:var(--sub)}
+main{padding:12px 14px 48px;background:#f7fafc}.crumb{color:var(--sub);font-size:13px;margin-bottom:10px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:16px}
+.panel>h2{font-size:16px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{position:relative;background:#fff;border:1px solid #ebeef5;border-top:2px solid #409eff;border-radius:4px;padding:12px 14px;min-height:131px;text-align:left;font-size:13px;color:#909399;display:block;width:100%;cursor:default;line-height:1.5}
+.c2 .kpi{border-top-color:#e6a23c}.c3 .kpi{border-top-color:#11a59b}
+.kpi .h{display:flex;gap:5px;align-items:center;color:#606266;min-height:20px}.kpi .h::after{content:"";width:8px;height:8px;border-radius:50%;background:#67c23a;margin-left:auto;flex:none}.kpi .h>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi strong{display:block;font-size:24px;line-height:34px;color:#303133;margin:4px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:#4a9b27}.dn{color:#d9484f}.bd{background:#ecf5ff;color:#2f7fd0;border-radius:3px;padding:0 5px;font-size:12px;white-space:nowrap}.bd.w{background:var(--warns);color:var(--warn)}
+.dlgh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:-20px -20px 14px;padding:10px 20px;background:#f5f7fa;border-radius:8px 8px 0 0}.dlgh h2{margin:0;font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 0}.ctl select{border:1px solid #dcdfe6;border-radius:4px;padding:6px 10px;background:#fff}
+.neg{color:var(--red)}
+.miss{background:var(--warns);color:var(--warn);border-radius:4px;padding:6px 10px;margin:6px 0;font-size:13px}
+table{border-collapse:collapse;width:100%}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{color:var(--sub);font-weight:600;font-size:13px;white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}tr.in td:first-child{padding-left:28px;color:var(--sub)}
+dialog{border:0;border-radius:8px;padding:20px;width:min(760px,calc(100vw - 32px));max-height:88vh;color:var(--ink);box-shadow:0 12px 40px #0005}dialog::backdrop{background:#0b1c1a80}
+dialog h2{font-size:18px;margin-bottom:10px}.form{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;margin:14px 0}.form input,.form select{border:1px solid #c3cfce;border-radius:4px;padding:7px 9px;width:100%;background:#fff;font-size:16px}
+.foot{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+@media(max-width:1180px){.cards{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}}
+@media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}.side{display:none}.wb,.sim{padding-left:16px;padding-right:16px}}
+@media(max-width:560px){.flt>div{grid-template-columns:minmax(0,1fr);gap:4px}.gt td:first-child{max-width:132px;white-space:normal}.c4{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}}
+@media(max-width:460px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{padding:10px}.kpi strong{font-size:18px}}
+</style>
+<div class="bar"><span>当前时间：<i>2026-12-22 14:30:00</i> <u>原型</u></span></div>
+<div class="bar"><span>在线人数：<span class="rd">25</span></span><span>当日注册：<span class="y">65</span></span><span>实名认证-待处理：<i>0</i></span><span>当日充值成功：<span class="y">128</span></span></div>
+<div class="shell">
+  <div class="side" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <main id="main"></main>
+</div>
+<dialog id="dlg"></dialog>
+
+<style>
+.rl td{vertical-align:top}.rl td:first-child,.rl td:nth-last-child(2){white-space:nowrap}.rl td:last-child{min-width:240px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:20px}.notes section{border-radius:6px;padding:14px 16px;background:#e6f0fa}.notes section+section{background:#fff0df}.notes ul{margin:6px 0 0;padding-left:18px}
+</style>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const f=(v)=>v==null?'—':(v<0?'-':'')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+/* 示例注单：厂商编码, 类型, 今日[投注,有效投注,GGR], 昨日同一时刻[...], 12-21 全天[...], 12-20 全天[...] */
+const D=[
+['JILI','Slot',[620000,610000,27900],[598000,590000,25100],[1190000,1172000,53600],[1105000,1090000,48900]],
+['JILI','Fishing',[84000,82000,3360],[79000,77500,3900],[160000,157000,7200],[151000,149000,6400]],
+['EvoLive','Casino',[310000,296000,-6200],[288000,275000,9400],[566000,541000,15800],[540000,517000,-4300]],
+['PG','Slot',[142000,141000,8520],[150000,148500,7100],[295000,292000,14900],[281000,279000,13100]],
+['PP','Slot',[96000,95000,4800],[91000,90000,4100],[180000,178000,8300],[176000,174000,8800]],
+['SA','Casino',[22300,21000,800],[19800,18900,1200],[40100,38200,1900],[38800,37000,1500]],
+['FCFISH','Fishing',[40000,39500,1600],[37000,36400,1450],[74000,73000,2900],[70000,69100,2700]],
+['JILI','Poker',[38600,38600,1930],[35200,35200,1510],[71800,71800,3260],[69400,69400,2980]],
+['JILI','Bingo',[27400,27400,2190],[29100,29100,2360],[57500,57500,4540],[55200,55200,4310]],
+['JILI','Arcade',[18900,18700,760],[16200,16100,690],[33800,33500,1420],[31900,31600,1290]]];
+const VEND=[...new Set(D.map(r=>r[0]))];
+const RULES=[
+['游戏品类','用前台类别：Slot、Casino、Poker、Bingo、Arcade、Fishing，名称和顺序跟随后台「游戏入口设置」。每款游戏只归一个主品类，不统计 Hot，不显示小写的「new」，各品类金额和次数相加等于合计。'],
+['游戏人数','有投注的会员按会员去重。同一会员会玩多个品类、厂商或游戏，合计人数单独去重，不等于各行相加。'],
+['游戏次数','按注单数统计。'],
+['维护时长','统计到厂商和单游戏两级。同一款游戏的维护时段重叠时只算一次；维护中的按当前时间计时。'],
+['统计时间','与大盘「投注金额」「GGR」卡片用同一种时间，数据表合计必须与卡片一致。'],
+['对比方式','今日对比昨日、前日的同一时刻；历史日期按全天对比。对比值为 0 或负数时只显示差额，杀率变化用百分点。'],
+['杀率','GGR ÷ 投注金额，与大盘卡片一致。'],
+['异常提醒','① 没有维护，但超过 60 分钟无注单；② 剔除维护时段后，投注较昨日同一时刻下降超过 50%；③ 单游戏 GGR 低于 -3,000。阈值为示例，上线前再定。']];
+const TODO=[
+['后端','主品类字段','一款游戏在「游戏入口设置」里可能挂在多个类别下，需要明确主品类取哪个字段。只挂在 Hot 下的游戏也要有主品类。'],
+['后端','维护日志','厂商设置里只看到当前维护状态，没有起止时间，也没看到单游戏维护。需新增日志：级别、开始时间、结束时间、来源、操作人。上线前的维护无法补算。'],
+['后端','大盘卡片的统计时间','确认「投注金额」「GGR」卡片现在按下单时间还是结算时间，本功能沿用同一种。'],
+['产品','异常提醒阈值','上线前确定三条规则的阈值，并给冷门游戏设最低投注门槛，避免误报。']];
+
+const fresh=()=>({g:{cat:[],ven:[],dim:'cat',base:'y',day:'today',q:'',mt:false,al:false,sort:'bet',dir:-1,cols:null},a:{},note:{},v:4});
+const KEY='game-monitor-v0.4';
+let S=fresh();
+/* 旧版（v0.3）的问题 8–12 现为 1–5，备注随之改号 */
+const load=d=>{if(!d||!d.a)return;const note=d.v===4?d.note:Object.fromEntries(Object.entries(d.note||{}).filter(([n])=>n>7).map(([n,x])=>[n-7,x]));S={...fresh(),a:d.a,note:note||{},g:{...fresh().g,...d.g}}};
+try{load(JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('ngr-proto-v0.2')))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let page='mon';
+
+const num=v=>`<span class="${v<0?'neg':''}">${f(v)}</span>`;
+/* ---------- 界面 ---------- */
+/* 现网卡片顺序，数值为示例。[名称, 今日, 昨日同期, 类型, 附注] 类型 i 整数 m 金额 p 百分比 */
+const G1=[['访问人次',1331,1226,'i'],['新用户注册数',65,72,'i'],['总活跃人数',823,790,'i'],['当前在线人数',25,null,'i'],['充值人数',96,90,'i'],['今日注册且充值',31,28,'i'],['首充率',47.69,38.89,'p'],['每日新增裂变人数',12,9,'i'],['每日新增裂变人数占比',18.46,12.5,'p'],['总裂变人数当日充值人数',22,25,'i'],['总裂变人数当日充值占比',22.92,27.78,'p'],['今日首充人数',34,30,'i'],['今日裂变首存人数',8,6,'i'],['今日裂变首存占比',23.53,20,'p']];
+const G3=[['OTP登录成功率',98.58,98.29,'p'],['充值成功率',88.78,87.45,'p','（发起订单口径）'],['提款成功率',95.18,96.2,'p'],['三方建单成功率',98.46,null,'p'],['三方充值错误率',3.48,null,'p'],['Auto KYC认证成功率',81.2,79.6,'p'],['KYC认证成功率',96.4,null,'p'],['客服咨询次数',42,51,'i'],['客服咨询人数',30,37,'i']];
+const show=(v,t)=>t==='i'?v.toLocaleString('en-US'):t==='p'?v.toFixed(2)+'%':f(v);
+const trendTag=(d,x)=>d===0?x:`<span class="${d>0?'up':'dn'}">${d>0?'↑ +':'↓ -'}${x}</span>`;
+function kpi([n,t,y,k,note,abs]){
+  const d=y==null?null:t-y,cmp=y==null?(n==='当前在线人数'?'实时指标':'—'):`较昨日同期 ${trendTag(d,abs?f(Math.abs(d)):(y?Math.abs(d/y*100).toFixed(2):'0.00')+'%')}<br>昨日：${show(y,k)}`;
+  return `<div class="kpi"><div class="h"><span title="${n}${note||''}">${n}${note||''}</span></div><strong>${show(t,k)}</strong>${cmp}</div>`;
+}
+function mon(){
+  const b=(i,k=0)=>D.reduce((s,r)=>s+r[i][k],0),kill=(g,x)=>+(g/x*100).toFixed(2);
+  const m=[['充值成功笔数',128,119,'i'],['充值成功金额',86400,81250,'m'],['投注金额',b(2),b(3),'m'],['投注人数',412,398,'i'],['GGR',b(2,2),b(3,2),'m'],['杀率',kill(b(2,2),b(2)),kill(b(3,2),b(3)),'p','（前端计算）'],['提款成功笔数',36,33,'i'],['提款成功金额',51200,47900,'m'],['活动金额',11919.6,10840,'m'],['红包发送总金额',300,280,'m'],['红包领取总金额',260,255,'m'],['充提差',35200,33350,'m','（前端计算）',1],['回流恢复人数',12,15,'i'],['回流首存金额',2600,2100,'m']].map(kpi);
+  return `<div class="crumb">位置 › 平台概况 › 监控大盘</div><section class="box"><div class="ptabs"><button class="on">监控大盘</button><button data-pg="game">单游戏数据表 <span class="bd">新增</span></button><button disabled>预警配置</button><button disabled>预警记录</button></div><div class="in">
+  <div class="info"><span>以下数据为今日的实时数据，统计的起始时间为：00:00:00 ~ 23:59:59。（本页自动刷新倒计时：5:00）</span><b>点击卡片 可查看曲线图</b></div>
+  <div class="grp g1">用户与转化</div><div class="cards">${G1.map(kpi).join('')}</div>
+  <div class="grp g2" id="biz">资金与经营</div><div class="cards c2">${m.join('')}</div>${gameSec()}
+  <div class="grp g3">系统与服务</div><div class="cards c3">${G3.map(kpi).join('')}</div></div></section>`;
+}
+function ruleP(){const tb=(h,l)=>`<div class="scroll"><table class="rl"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${l.map(r=>`<tr>${r.map((x,i)=>`<td>${i===r.length-2?`<b>${x}</b>`:x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<section class="panel"><h2>已确认的统计口径 <span class="tag g">2026-12-23 确认</span></h2>${tb(['项目','规则'],RULES)}</section><section class="panel"><h2>上线前要处理 <span class="tag w">${TODO.length} 项</span></h2>${tb(['负责','事项','说明'],TODO)}</section>${notes}`}
+const PG={mon:['监控大盘',mon],game:['单游戏数据表',gameP],rule:['口径与待办',ruleP]};
+function draw(){
+  $('#tabs').innerHTML=Object.entries(PG).map(([k,v])=>`<button role="tab" aria-selected="${k===page}" data-pg="${k}">${v[0]}</button>`).join('');
+  $('#main').innerHTML=PG[page][1]();
+}
+const notes=`<div class="notes"><section><h3>现网读取（QA 后台，2026-12-23 11:53）</h3><ul><li>监控大盘每行 6 张卡，分「用户与转化」14 张、「资金与经营」14 张、「系统与服务」9 张，只有平台合计，不能按品类或厂商查看。</li><li>前台游戏类别在「游戏入口设置」里维护，可开关和排序。前台首页有年龄与条款确认弹窗，未进入首页逐一比对。</li><li>大盘杀率的公式是 GGR ÷ 投注金额。</li><li>厂商设置按厂商编码管理，有当前的「三方维护状态」，列表里没有维护起止时间。</li><li>第三方对局查询有订单时间、结算时间、游戏名称、厂商、下注金额、有效投注额、派彩金额、局号等字段。</li><li>下拉选项和卡片弹窗未逐一点开核对。</li></ul></section><section><h3>本原型的取舍</h3><ul><li>「游戏投注监控」放在「资金与经营」之后；今日对比昨日和前日的同一时刻，不拿半天对比全天。</li><li>「单游戏数据表」做成监控大盘的新页签，历史日期在这里查。</li><li>对比值为 0 或负数时只显示差额；杀率变化用百分点。</li><li>品类跟随「游戏入口设置」：后台启用、关闭或调整排序后，大盘筛选同步变化。</li><li>厂商级与单游戏级维护时间重叠时只算一次。</li><li>游戏名称、金额、人数和维护时间均为示例。</li></ul></section></div>`;
+const shut=()=>{if($('#dlg').open)$('#dlg').close()};
+function go(p,push=true){page=PG[p]?p:'mon';if(push)history.replaceState(null,'','#'+page);draw()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.pg)go(d.pg);  else if(d.act==='close')shut();
+});
+addEventListener('hashchange',()=>go(location.hash.slice(1),false));
+/* ================= 游戏投注监控 + 单游戏数据表（v0.3） ================= */
+/* 示例游戏：[厂商编码, 品类, 游戏名称, 组内投注权重, 每注均额]；金额按上面 D 的厂商合计拆分，保证与大盘卡片一致 */
+const GM=[['JILI','Slot','Super Ace',.34,12],['JILI','Slot','Fortune Gems',.24,9],['JILI','Slot','Golden Empire',.16,14],['JILI','Slot','Boxing King',.14,11],['JILI','Slot','Money Coming',.12,8],
+['JILI','Fishing','Mega Fishing',.6,3],['JILI','Fishing','Royal Fishing',.4,4],
+['EvoLive','Casino','No Commission Baccarat DNT',.4,320],['EvoLive','Casino','Lightning Roulette',.25,85],['EvoLive','Casino','Crazy Time',.2,60],['EvoLive','Casino','Dragon Tiger',.15,150],
+['PG','Slot','Mahjong Ways 2',.5,10],['PG','Slot','Treasures of Aztec',.3,12],['PG','Slot','Wild Bandito',.2,9],
+['PP','Slot','Gates of Olympus',.55,16],['PP','Slot','Sweet Bonanza',.45,13],
+['SA','Casino','Pok Deng',.6,55],['SA','Casino','Baccarat',.4,140],
+['FCFISH','Fishing','Monkey King Fishing',.6,4],['FCFISH','Fishing','Bao Chuan Fishing',.4,3],
+['JILI','Poker','Tongits Go',.6,15],['JILI','Poker','Pusoy Go',.4,18],['JILI','Bingo','iRich Bingo',.6,10],['JILI','Bingo','Super Bingo',.4,9],['JILI','Arcade','Go Rush',.55,12],['JILI','Arcade','Mines',.45,10]];
+/* 类别与顺序取自后台「游戏入口设置 › 游戏类别管理」，每款游戏只归一个主品类 */
+const CATS=['Slot','Casino','Poker','Bingo','Arcade','Fishing'],NOW=870;
+/* 维护记录（示例），单位为当天第几分钟；e 为 null 表示仍在维护 */
+const MT=[{v:'EvoLive',d:'12-22',s:540,e:640,src:'三方通知'},{g:'Lightning Roulette',d:'12-22',s:620,e:670,src:'平台手动'},{v:'PP',d:'12-22',s:180,e:205,src:'三方通知'},{g:'Mahjong Ways 2',d:'12-22',s:830,e:null,src:'平台手动'},{v:'JILI',d:'12-21',s:120,e:180,src:'三方通知'}];
+/* 时段：T0 今日至今；Y0/B0 昨日/前日同一时刻；F21/F20/F19 全天 */
+const PD={T0:{c:2,k:1,u:412,d:'12-22',n:29},Y0:{c:3,k:1,u:398,d:'12-21',n:29},B0:{c:5,k:.505,u:381,d:'12-20',n:29},F21:{c:4,k:1,u:655,d:'12-21',n:48},F20:{c:5,k:1,u:640,d:'12-20',n:48},F19:{c:5,k:.96,u:628,d:'12-19',n:48}};
+const hh=s=>{let x=2166136261;for(const c of String(s))x=Math.imul(x^c.charCodeAt(0),16777619);x^=x>>>15;x=Math.imul(x,2246822507);x^=x>>>13;x=Math.imul(x,3266489909);return((x^x>>>16)>>>0)/4294967296};
+const r2=v=>Math.round(v*100)/100,GC={};
+function pdata(p){
+  if(GC[p])return GC[p];
+  const P=PD[p],out=GM.map(()=>({}));
+  for(const row of D){
+    const ix=GM.map((g,i)=>g[0]===row[0]&&g[1]===row[1]?i:-1).filter(i=>i>=0),[B,V,W]=row[P.c].map(v=>r2(v*P.k));
+    const w=ix.map(i=>GM[i][3]*(.85+.3*hh(GM[i][2]+p))*(p==='T0'&&GM[i][2]==='Wild Bandito'?.33:1)),s=w.reduce((a,b)=>a+b,0),sh=w.map(x=>x/s);
+    const nz=ix.map((i,j)=>B*sh[j]*(hh('n'+GM[i][2]+p)-.5)*.07),ns=nz.reduce((a,b)=>a+b,0);
+    let b=0,v=0,g=0;
+    ix.forEach((i,j)=>{const z=j===ix.length-1,o=out[i];o.bet=z?r2(B-b):r2(B*sh[j]);o.vb=z?r2(V-v):r2(V*sh[j]);o.ggr=z?r2(W-g):r2(W*sh[j]+nz[j]-ns*sh[j]);b+=o.bet;v+=o.vb;g+=o.ggr;o.us=new Set()});
+  }
+  const cw=[];out.reduce((a,o,i)=>cw[i]=a+Math.sqrt(o.bet),0);
+  for(let u=0;u<P.u;u++){const k=1+Math.floor(hh('k'+u+p)**2*5);for(let j=0;j<k;j++){const t=hh(u+'.'+j+p)*cw[cw.length-1];out[cw.findIndex(x=>x>=t)].us.add(u)}}
+  out.forEach((o,i)=>{const n=GM[i][2];o.rd=Math.max(o.us.size*2,Math.round(o.bet/GM[i][4]*(.9+.2*hh('r'+n+p))));o.uns=p==='T0'?r2(o.bet*.012*hh('u'+n)):0;o.max=r2((o.bet-o.ggr)*(.03+.09*hh('m'+n+p)));
+    o.last=p==='T0'?(n==='Money Coming'?768:n==='Mahjong Ways 2'?829:NOW-1-Math.floor(hh('l'+n)*9)):PD[p].n*30-1-Math.floor(hh('l'+n+p)*12)});
+  return GC[p]=out;
+}
+const mAll=(i,p,all)=>{ // 合并重叠维护时段，避免厂商级和单游戏级重复计时
+  const end=PD[p].n*30,l=MT.filter(m=>m.d===PD[p].d&&(m.v===GM[i][0]||(m.g===GM[i][2]))&&m.s<end).map(m=>({...m,live:m.e==null&&p==='T0',e:Math.min(m.e??end,end)})).sort((a,b)=>a.s-b.s),mg=[];
+  for(const m of l){const z=mg[mg.length-1];if(z&&m.s<=z.e){z.e=Math.max(z.e,m.e);z.live=z.live||m.live}else mg.push({s:m.s,e:m.e,live:m.live})}
+  return{raw:l,mg,min:mg.reduce((s,m)=>s+m.e-m.s,0),live:mg.some(m=>m.live)};
+};
+const freeOf=(mg,j)=>1-mg.reduce((s,m)=>s+Math.max(0,Math.min(m.e,j*30+30)-Math.max(m.s,j*30)),0)/30;
+function slots(i,p){const mg=mAll(i,p,1).mg,o=pdata(p)[i];const w=Array.from({length:PD[p].n},(_,j)=>(.35+.65*Math.sin(Math.PI*Math.max(0,Math.min(1,(j-8)/44)))**1+(j<4?.35:0))*(.65+.7*hh(GM[i][2]+p+j))*Math.max(0,freeOf(mg,j))*(j*30>o.last?0:1));const s=w.reduce((a,b)=>a+b,0);return w.map(x=>x/s*o.bet)}
+function agg(ix,p){const d=pdata(p),o={bet:0,vb:0,ggr:0,rd:0,uns:0,max:0,last:0},us=new Set();for(const i of ix){const x=d[i];o.bet+=x.bet;o.vb+=x.vb;o.ggr+=x.ggr;o.rd+=x.rd;o.uns+=x.uns;o.max=Math.max(o.max,x.max);o.last=Math.max(o.last,x.last);x.us.forEach(u=>us.add(u))}
+  o.us=us.size;o.neu=[...us].filter(u=>hh('new'+u+p+(ix.length===1?ix[0]:''))<.14).length;o.pay=o.bet-o.ggr;o.kill=o.bet?o.ggr/o.bet*100:0;o.avg=o.us?o.bet/o.us:0;return o}
+const per=()=>S.g.day==='today'?['T0','Y0','B0']:['F21','F20','F19'];
+const inF=i=>(!S.g.cat.length||S.g.cat.includes(GM[i][1]))&&(!S.g.ven.length||S.g.ven.includes(GM[i][0]));
+const pick=()=>GM.map((_,i)=>i).filter(inF);
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),dur=m=>(m>=60?Math.floor(m/60)+' 小时 ':'')+(m%60||m<60?m%60+' 分':'').trim();
+/* 对比：基数 ≤0 只显示差额；百分比类指标显示百分点 */
+function dl(a,b,k){const d=a-b;if(k==='kill')return trendTag(r2(d),Math.abs(d).toFixed(2)+' 个百分点');if(b<=0)return b===0&&!d?'持平':trendTag(d,k==='ggr'?f(Math.abs(d)):Math.abs(d).toLocaleString('en-US'));return trendTag(d,Math.abs(d/b*100).toFixed(2)+'%')}
+/* 剔除今日维护时段后，与对比日同样时段相比 */
+function exM(i,p,b){const mg=mAll(i,p).mg;if(!mg.length)return null;const base=slots(i,b).reduce((s,v,j)=>s+v*Math.max(0,freeOf(mg,j)),0),cur=slots(i,p).reduce((s,v,j)=>s+v*(freeOf(mg,j)>0?1:0),0);return{cur,base}}
+function alerts(i){const [p,y]=per(),c=pdata(p)[i],b=pdata(y)[i],m=mAll(i,p),e=exM(i,p,y)||{cur:c.bet,base:b.bet},r=[];
+  if(m.live)r.push(['w','维护中']);if(p==='T0'&&!m.live&&NOW-c.last>60)r.push(['r',`${NOW-c.last} 分钟无注单`]);
+  const q=(e.cur/e.base-1)*100;if(q<-50)r.push(['r',`投注下降 ${Math.abs(q).toFixed(0)}%`]);if(c.ggr<-3000)r.push(['r','GGR 大额为负']);return r}
+const chip=(k,v,on,dis,l=v)=>`<button class="chip ${on?'on':''}" data-gx="${k}:${v}" aria-pressed="${on}" ${dis?'disabled title="所选条件下没有游戏"':''}>${l}</button>`;
+function filters(){const g=S.g,ok=(c,v)=>GM.some(x=>(c==null||x[1]===c)&&(v==null||x[0]===v));
+  return `<div class="flt"><div><b>游戏品类</b><span class="chips">${chip('cat','',!g.cat.length,0,'全部')}${CATS.map(c=>chip('cat',c,g.cat.includes(c),!ok(c)||(g.ven.length&&!g.ven.some(v=>ok(c,v))))).join('')}</span></div>
+  <div><b>游戏厂商</b><span class="chips">${chip('ven','',!g.ven.length,0,'全部')}${VEND.map(v=>chip('ven',v,g.ven.includes(v),g.cat.length&&!g.cat.some(c=>ok(c,v)))).join('')}</span></div></div>`}
+const LB=()=>S.g.day==='today'?['今日','昨日同一时刻','前日同一时刻']:['12-21','12-20','12-19'];
+function chart3(ix,shade){
+  const ps=per(),n=PD[ps[0]].n,L=ps.map(p=>{const a=Array(n).fill(0);ix.forEach(i=>slots(i,p).forEach((v,j)=>a[j]+=v));return a}),hi=Math.max(1,...L.flat()),X=j=>52+j*620/(n-1),Y=v=>200-v/hi*180,pt=a=>a.map((v,j)=>(j?'L':'M')+X(j).toFixed(1)+' '+Y(v).toFixed(1)).join(''),C=['#1f7fd6','#8a9199','#d9952b'],lb=LB();
+  const T=n===29?[0,8,16,24,28]:[0,12,24,36,47];
+  return `<div class="lg">${lb.map((l,i)=>`<span><i style="background:${C[i]}"></i>${l}</span>`).join('')}${shade&&shade.length?'<span><i style="background:#f3c9a0;height:10px"></i>维护时段</span>':''}</div><div class="scroll"><svg viewBox="0 0 680 228" style="width:100%;min-width:520px;display:block" role="img" aria-label="分时投注金额，对比昨日和前日">${(shade||[]).map(m=>{const a=52+m.s/30*620/(n-1),b=Math.min(672,52+m.e/30*620/(n-1));return `<rect x="${a}" y="20" width="${Math.max(2,b-a)}" height="180" fill="#f7dcc0"/>`}).join('')}${[0,.5,1].map(q=>`<path d="M52 ${Y(hi*q)}H672" stroke="#e4e9e9"/><text x="46" y="${Y(hi*q)+4}" text-anchor="end" font-size="12" fill="#5c6b6a">${hi*q>=1000?(hi*q/1000).toFixed(1)+'k':Math.round(hi*q)}</text>`).join('')}${[2,1,0].map(i=>`<path d="${pt(L[i])}" fill="none" stroke="${C[i]}" stroke-width="${i?1.8:2.8}" ${i===2?'stroke-dasharray="5 4"':''}/>`).join('')}${T.map((j,q)=>`<text x="${X(j)}" y="220" text-anchor="${q===T.length-1?'end':q?'middle':'start'}" font-size="12" fill="#5c6b6a">${n===29&&j===28?'14:30':j===47?'24:00':hm(j*30)}</text>`).join('')}</svg></div>`}
+const K={bet:['投注金额',f],us:['游戏人数（去重）',v=>v.toLocaleString('en-US')],rd:['游戏次数',v=>v.toLocaleString('en-US')],ggr:['GGR',f],kill:['杀率',v=>v.toFixed(2)+'%']};
+function gameSec(){
+  const keep=S.g.day;S.g.day='today';
+  const ix=pick(),[T,Y,B]=['T0','Y0','B0'].map(p=>agg(ix,p)),g=S.g,ml=ix.filter(i=>mAll(i,'T0').min>0),lv=ix.filter(i=>mAll(i,'T0').live),al=ix.filter(i=>alerts(i).some(a=>a[0]==='r'));
+  const cards=Object.entries(K).map(([k,[n,F]])=>`<div class="kpi"><div class="h"><span title="${n}">${n}</span></div><strong>${k==='ggr'?num(T[k]):F(T[k])}</strong><div class="cp"><span>较昨日</span><span>${dl(T[k],Y[k],k)}</span><span>昨日</span><span>${F(Y[k])}</span><span>较前日</span><span>${dl(T[k],B[k],k)}</span><span>前日</span><span>${F(B[k])}</span></div></div>`).join('')+
+   `<button class="kpi lk" data-gx="onlymt:1"><span class="h"><span>今日维护过的游戏</span></span><strong>${ml.length}</strong><span class="cp"><span>维护中</span><span>${lv.length}</span><span>需关注</span><span class="${al.length?'neg':''}">${al.length}</span></span><span style="color:var(--pri)">查看游戏 ›</span></button>`;
+  const vals=(g.dim==='cat'?CATS:VEND).map(v=>[v,ix.filter(i=>GM[i][g.dim==='cat'?1:0]===v)]).filter(x=>x[1].length),mx=Math.max(...vals.map(([,x])=>agg(x,'T0').bet));
+  const rows=vals.map(([v,x])=>{const [t,y,b]=['T0','Y0','B0'].map(p=>agg(x,p)),m=x.filter(i=>mAll(i,'T0').min>0).length;return `<tr><td><b>${v}</b></td><td class="n">${f(t.bet)}<div class="br"><i style="width:${t.bet/mx*100}%"></i></div></td><td class="n">${f(y.bet)}<div>${dl(t.bet,y.bet)}</div></td><td class="n">${f(b.bet)}<div>${dl(t.bet,b.bet)}</div></td><td class="n">${(t.bet/T.bet*100).toFixed(1)}%</td><td class="n">${num(t.ggr)}<div>昨日 ${f(y.ggr)}</div></td><td class="n">${t.kill.toFixed(2)}%</td><td class="n">${t.us}</td><td class="n">${t.rd.toLocaleString('en-US')}</td><td>${m?`<span class="tag w">${m} 款维护过</span>`:'—'}</td><td><button class="btn" data-gx="see:${v}">看游戏</button></td></tr>`}).join('');
+  const h=`<div class="grp g4" id="gsec">游戏投注监控 <span class="bd">新增</span></div>${filters()}<div class="cards c4">${cards}</div>
+  <div class="two"><div class="sq"><h3>分时投注金额</h3>${chart3(ix)}</div></div>
+  <div class="sq"><div class="sqh"><h3>${g.dim==='cat'?'按品类':'按厂商'}对比</h3><span class="seg">${chip('dim','cat',g.dim==='cat',0,'按品类')}${chip('dim','ven',g.dim==='ven',0,'按厂商')}</span></div><div class="scroll"><table class="tb"><thead><tr><th>${g.dim==='cat'?'品类':'厂商'}</th><th class="n">今日投注</th><th class="n">昨日同一时刻</th><th class="n">前日同一时刻</th><th class="n">投注占比</th><th class="n">GGR</th><th class="n">杀率</th><th class="n">人数（去重）</th><th class="n">次数</th><th>维护</th><th>操作</th></tr></thead><tbody>${rows}<tr class="tot"><td>合计</td><td class="n">${f(T.bet)}</td><td class="n">${f(Y.bet)}</td><td class="n">${f(B.bet)}</td><td class="n">100%</td><td class="n">${num(T.ggr)}</td><td class="n">${T.kill.toFixed(2)}%</td><td class="n">${T.us}</td><td class="n">${T.rd.toLocaleString('en-US')}</td><td></td><td></td></tr></tbody></table></div><p class="sub">同一会员会玩多个品类或厂商，合计人数单独去重，不等于各行相加。</p></div>`;
+  S.g.day=keep;return h;
+}
+/* 单游戏数据表字段：键, 名称, 格式, 是否默认显示, 口径, 来源（need 你的需求 / add 建议补充） */
+const I=v=>v.toLocaleString('en-US');
+const COL=[['us','游戏人数（去重）',I,1,'当日在该游戏有投注的会员，按会员去重','need'],['rd','游戏次数',I,1,'按注单数统计','need'],['bet','投注金额',f,1,'下注金额合计','need'],['ggr','GGR',f,1,'投注金额 − 派彩金额','need'],['mt','当日维护',0,1,'厂商级与单游戏级维护合并计时，重叠部分只算一次','need'],['al','异常提醒',0,1,'无注单、投注骤降、GGR 大额为负，阈值待定','add'],['vb','有效投注额',f,1,'沿用对局查询的有效投注额','add'],['pay','派彩金额',f,1,'含奖池派彩与否需与后端确认','add'],['kill','杀率',v=>v.toFixed(2)+'%',1,'GGR ÷ 投注金额，与大盘「杀率」一致','add'],['avg','人均投注',f,1,'投注金额 ÷ 游戏人数','add'],['neu','首次玩人数',I,0,'第一次投注该游戏的会员','add'],['share','投注占比',v=>v.toFixed(2)+'%',0,'占当前筛选结果投注金额的比例','add'],['uns','未结算金额',f,0,'仅今日','add'],['max','最大单笔派彩',f,0,'用于识别大奖拉低 GGR','add'],['last','最后注单时间',hm,0,'用于发现无维护但停止出单','add']];
+const cols=()=>S.g.cols||COL.filter(c=>c[3]).map(c=>c[0]);
+let colOpen=false;
+function rowsOf(){const g=S.g,[p,y,b]=per(),q=g.q.trim().toLowerCase(),bp=g.base==='y'?y:b;let ix=pick();
+  if(q)ix=ix.filter(i=>GM[i][2].toLowerCase().includes(q));if(g.mt)ix=ix.filter(i=>mAll(i,p).min>0);if(g.al)ix=ix.filter(i=>alerts(i).length);
+  const all=agg(ix,p),al=agg(ix,bp),R=ix.map(i=>{const t=agg([i],p),o=agg([i],bp);t.share=all.bet?t.bet/all.bet*100:0;o.share=al.bet?o.bet/al.bet*100:0;t.m=mAll(i,p);t.mt=t.m.min;t.a=alerts(i);t.al=t.a.length;return{i,t,o}});
+  R.sort((x,y)=>g.sort==='name'?g.dir*GM[y.i][2].localeCompare(GM[x.i][2]):g.dir*(x.t[g.sort]-y.t[g.sort]));return{R,all,al,ix}}
+function gtable(){const g=S.g,{R,all,al}=rowsOf(),cs=COL.filter(c=>cols().includes(c[0])),bn=LB()[g.base==='y'?1:2],nm=c=>c[0]==='rd'?'游戏次数（注单数）':c[1];
+  if(!R.length)return `<div class="emp"><b>没有符合条件的游戏</b><br>请放宽品类、厂商或其他筛选条件。<br><button class="btn" data-gx="reset:1" style="margin-top:10px">清空筛选</button></div>`;
+  const th=(k,l,t,n)=>`<th class="${n?'n':''}" aria-sort="${g.sort===k?(g.dir<0?'descending':'ascending'):'none'}"><button class="so" data-gx="sort:${k}" title="${t||''}">${l}${g.sort===k?(g.dir<0?' ↓':' ↑'):''}</button></th>`;
+  const td=(c,t,o)=>{const [k,,F]=c;if(k==='mt')return `<td>${t.mt?`<span class="tag w">${t.m.live?'维护中':'有维护'}</span><div class="sm">${dur(t.mt)}，${t.m.mg.length} 次</div><div class="sm">${t.m.mg.map(m=>hm(m.s)+'–'+(m.live?'至今':hm(m.e))).join('、')}</div>`:'<span class="sub">无</span>'}</td>`;
+    if(k==='al')return `<td>${t.a.map(a=>`<span class="tag ${a[0]}">${a[1]}</span>`).join('<br>')||'<span class="sub">正常</span>'}</td>`;
+    if(k==='last'||k==='uns'||k==='max')return `<td class="n">${F(t[k])}</td>`;
+    return `<td class="n"><b>${k==='ggr'?num(t[k]):F(t[k])}</b><div class="sm">${dl(t[k],o[k],k==='share'?'kill':k)}</div><div class="sm">${F(o[k])}</div></td>`};
+  all.share=100;al.share=100;
+  return `<p class="sub">共 ${R.length} 款游戏。每格从上到下：当前值、较${bn}的变化、${bn}的数值。点游戏名看分时曲线和维护记录。</p><div class="scroll"><table class="tb gt"><thead><tr>${th('name','游戏')}${cs.map(c=>th(c[0],nm(c)+(c[0]==='rd'?'':''),c[4],!['mt','al'].includes(c[0]))).join('')}</tr></thead><tbody>${R.map(({i,t,o})=>`<tr><td><button class="gn" data-gx="game:${i}">${GM[i][2]}</button><div class="sm">${GM[i][0]}，${GM[i][1]}</div></td>${cs.map(c=>td(c,t,o)).join('')}</tr>`).join('')}<tr class="tot"><td>合计</td>${cs.map(c=>['mt','al'].includes(c[0])?`<td class="sm">${R.filter(r=>r.t[c[0]]).length} 款</td>`:['last','uns','max'].includes(c[0])?`<td class="n">${c[2](all[c[0]])}</td>`:td(c,all,al)).join('')}</tr></tbody></table></div>`}
+function gameP(){const g=S.g;
+  return `<div class="crumb">位置 › 平台概况 › 监控大盘</div><section class="box"><div class="ptabs"><button data-pg="mon">监控大盘</button><button class="on">单游戏数据表 <span class="bd">新增</span></button><button disabled>预警配置</button><button disabled>预警记录</button></div><div class="in">
+  ${filters()}<div class="ctl"><label>日期 <select id="g-day"><option value="today" ${g.day==='today'?'selected':''}>2026-12-22（今日，截至 14:30）</option><option value="hist" ${g.day==='hist'?'selected':''}>2026-12-21（全天）</option></select></label>
+  <span class="seg">${chip('base','y',g.base==='y',0,'对比昨日')}${chip('base','b',g.base==='b',0,'对比前日')}</span><input id="g-q" type="search" placeholder="搜索游戏名称" aria-label="搜索游戏名称" value="${esc(g.q)}">
+  <label><input type="checkbox" id="g-mt" ${g.mt?'checked':''}> 只看当日维护过</label><label><input type="checkbox" id="g-al" ${g.al?'checked':''}> 只看有提醒</label><button class="btn" data-gx="cols:1" aria-expanded="${colOpen}">显示字段（${cols().length}/${COL.length}）</button><button class="btn" data-gx="reset:1">重置</button></div>
+  ${colOpen?`<div class="cb"><div><b>需求字段</b>${COL.filter(c=>c[5]==='need').map(cbx).join('')}</div><div><b>建议补充</b>${COL.filter(c=>c[5]==='add').map(cbx).join('')}</div></div>`:''}
+  <div id="gtab">${gtable()}</div></div></section>`}
+const cbx=c=>`<label title="${c[4]}"><input type="checkbox" id="g-c-${c[0]}" data-col="${c[0]}" ${cols().includes(c[0])?'checked':''}> <span>${c[1]}<small>${c[4]}</small></span></label>`;
+function gdlg(i){const ps=per(),[t,y,b]=ps.map(p=>agg([i],p)),lb=LB(),m=mAll(i,ps[0]),e=exM(i,ps[0],ps[1]),e2=exM(i,ps[0],ps[2]),a=alerts(i);
+  const line=(n,k,F)=>`<tr><td>${n}</td><td class="n"><b>${F(t[k])}</b></td><td class="n">${F(y[k])}</td><td class="n">${dl(t[k],y[k],k)}</td><td class="n">${F(b[k])}</td><td class="n">${dl(t[k],b[k],k)}</td></tr>`;
+  return `<div class="dlgh"><h2>${GM[i][2]} <span class="sub">${GM[i][0]}，${GM[i][1]}</span></h2><button class="btn" data-act="close">关闭</button></div>${a.length?`<p style="margin-bottom:10px">${a.map(x=>`<span class="tag ${x[0]}">${x[1]}</span>`).join(' ')}</p>`:''}<h3>分时投注金额</h3>${chart3([i],m.mg)}
+  ${e?`<p class="miss">剔除维护时段后，投注金额较${lb[1]} ${dl(e.cur,e.base)}，较${lb[2]} ${dl(e2.cur,e2.base)}。不剔除为 ${dl(t.bet,y.bet)}、${dl(t.bet,b.bet)}。</p>`:''}
+  <h3 style="margin-top:14px">当日维护记录</h3>${m.raw.length?`<div class="scroll"><table class="tb"><thead><tr><th>级别</th><th>开始</th><th>结束</th><th class="n">时长</th><th>来源</th></tr></thead><tbody>${m.raw.map(r=>`<tr><td>${r.v?'厂商 '+r.v:'单游戏'}</td><td>${hm(r.s)}</td><td>${r.live?'维护中':hm(r.e)}</td><td class="n">${dur(r.e-r.s)}</td><td>${r.src}</td></tr>`).join('')}<tr class="tot"><td colspan="3">合计（重叠只算一次）</td><td class="n">${dur(m.min)}</td><td></td></tr></tbody></table></div>`:'<p class="sub">当日没有维护记录。</p>'}
+  <h3 style="margin-top:14px">指标对比</h3><div class="scroll"><table class="tb"><thead><tr><th>指标</th><th class="n">${lb[0]}</th><th class="n">${lb[1]}</th><th class="n">变化</th><th class="n">${lb[2]}</th><th class="n">变化</th></tr></thead><tbody>${line('游戏人数（去重）','us',I)}${line('游戏次数','rd',I)}${line('投注金额','bet',f)}${line('有效投注额','vb',f)}${line('派彩金额','pay',f)}${line('GGR','ggr',f)}${line('杀率','kill',v=>v.toFixed(2)+'%')}${line('人均投注','avg',f)}</tbody></table></div>`}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-gx]');if(!b)return;const at=b.dataset.gx.indexOf(':'),k=b.dataset.gx.slice(0,at),v=b.dataset.gx.slice(at+1),g=S.g;
+  if(k==='game'){$('#dlg').innerHTML=gdlg(+v);$('#dlg').showModal();$('#dlg').scrollTop=0;return}
+  if(k==='cat'||k==='ven'){g[k]=!v?[]:g[k].includes(v)?g[k].filter(x=>x!==v):g[k].concat(v)}
+  else if(k==='dim'||k==='base')g[k]=v;
+  else if(k==='sort'){if(g.sort===v)g.dir=-g.dir;else{g.sort=v;g.dir=-1}}
+  else if(k==='cols')colOpen=!colOpen;
+  else if(k==='reset')Object.assign(g,{cat:[],ven:[],q:'',mt:false,al:false});
+  else if(k==='see'||k==='onlymt'){if(k==='see')g[g.dim]=[v];Object.assign(g,{day:'today',q:'',al:false,mt:k==='onlymt'});save();go('game');scrollTo(0,0);return}
+  const y=scrollY;save();draw();scrollTo(0,y);const n=[...document.querySelectorAll('[data-gx]')].find(x=>x.dataset.gx===b.dataset.gx);if(n)n.focus({preventScroll:true})});
+document.addEventListener('change',ev=>{const t=ev.target,g=S.g;if(!t.id||!t.id.startsWith('g-')||t.id==='g-q')return;
+  if(t.id==='g-day')g.day=t.value;else if(t.id==='g-mt')g.mt=t.checked;else if(t.id==='g-al')g.al=t.checked;else if(t.dataset.col){const c=cols();g.cols=t.checked?c.concat(t.dataset.col):c.filter(x=>x!==t.dataset.col)}
+  const y=scrollY,id=t.id;save();draw();scrollTo(0,y);const n=document.getElementById(id);if(n)n.focus({preventScroll:true})});
+document.addEventListener('input',ev=>{if(ev.target.id==='g-q'){S.g.q=ev.target.value;save();$('#gtab').innerHTML=gtable()}});
+const start=d=>{load(d);S.g.cat=S.g.cat.filter(c=>CATS.includes(c));S.g.ven=S.g.ven.filter(v=>VEND.includes(v));go(location.hash.slice(1)||'mon',false)};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>S);
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}
+</script>
+</body>
+</html>

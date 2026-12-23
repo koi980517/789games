@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>789bingo 次日返水与投注奖励活动（1.5%+2%）原型 v2.17</title>
+<title>789bingo 次日返水与投注奖励活动（1.5%+2%）原型 v2.18</title>
 <meta name="claude:search" content="Interactive product prototype for a daily cashback and bet bonus promotion: player-facing H5/APP screens, the operations back office configuration pages, phase-two changes and a change log. Click the top tabs to switch views; demo controls beside each phone mock-up change the preview. Looks like a dark top bar with Chinese admin forms and mobile phone frames.">
 <style>
 *{box-sizing:border-box}
@@ -345,7 +345,7 @@ td.ops{min-width:190px;max-width:220px}td.ops a.lk{display:inline-block;white-sp
 @media (prefers-reduced-motion:reduce){.pgf-float{animation:none}}
 </style>
 
-<div class="top"><b>789bingo · 次日返水与投注奖励活动（1.5%+2%）原型</b><span class="ver">v2.17</span><span class="note" style="color:#aab">示例数据，非线上配置 · 时间均为 GMT+8</span>
+<div class="top"><b>789bingo · 次日返水与投注奖励活动（1.5%+2%）原型</b><span class="ver">v2.18</span><span class="note" style="color:#aab">示例数据，非线上配置 · 时间均为 GMT+8</span>
 <div class="tabs"><button class="on" data-v="front">前台 H5 / APP</button><button data-v="admin">运营后台</button><button data-v="pig">小金猪（游戏内）</button><button data-v="p2">二期需求</button><button data-v="d1221">三期需求</button><button data-v="log">更新日志</button></div></div>
 
 <div id="front">
@@ -718,6 +718,11 @@ seg('pg_segOn',v=>{st.on=v==='1';pgSync()});
     <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
       <div id="d1Pop" style="flex:1;min-width:460px;background:#EEF0F4;border:1px solid #E3E6EA;border-radius:8px;padding:12px"></div>
       <div style="width:200px;font-size:13px;flex-shrink:0"><div class="note" style="margin-bottom:6px">演示用</div><div class="ptabs2" style="flex-direction:column;align-items:stretch"><button onclick="d1PopPub()">提交发布</button><button onclick="D1S.popImg='';D1S.popErr=false;D1S.popMsg='';d1PopPaint()">清空图片</button></div><div class="note" style="margin:8px 0">切换「活动弹窗」开关：关闭时虚线框内的「活动弹窗图片」整行隐藏，提交发布不校验；开启后恢复显示，已上传的图片保留。</div><div id="d1PopMsg" class="note"></div></div>
+    </div></div>
+  <div class="sec"><div class="sec-h"><span class="no">6</span>短信推送：发送时间固定<span class="note" style="color:#B26A00;font-weight:400;font-size:12.5px;margin-left:8px"><b style="color:#E5484D">红色虚线框为本次删除</b>，其余为现有内容</span><span class="sec-r note">后台 › 活动配置 › ⑨ 短信推送</span></div>
+    <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+      <div id="d1Sms" style="flex:1;min-width:460px;background:#EEF0F4;border:1px solid #E3E6EA;border-radius:8px;padding:12px"></div>
+      <div style="width:300px;font-size:13px;flex-shrink:0" id="d1SmsCtl"></div>
     </div></div>
 </div></div>
 
@@ -1444,7 +1449,7 @@ function d1render(){const v=document.getElementById('d1v');if(!v||v.style.displa
     `<div class="note" style="margin:12px 0 6px">演示用：角标配置</div><div class="ptabs2" style="flex-direction:column;align-items:stretch">${Object.keys(D1P).map(k=>`<button onclick="d1Preset('${k}')">${D1P[k][0]}</button>`).join('')}</div>`+
     seg('登录状态','login',[[true,'已登录'],[false,'未登录（照常显示）']])+
     `<div class="note" style="margin-top:12px;line-height:1.7">示例：Selected Games：${(S.featured[0]||{games:[]}).games.join('、')||'—'}<br>其他 Category 游戏显示返水等级角标（Pinata Wins、Sugar Bang Bang 不在 Category 中）<br>Bet Bonus ${UBBG.map(g=>`「${g.name||'—'}」：${g.games.join('、')}`).join('<br>Bet Bonus ')}</div>`;
-  document.getElementById('d1Ph').innerHTML=d1Phone();p3anPaint();if(!document.querySelector('#pgfPh .pgf-game'))pgfPaint();d1PopPaint()}
+  document.getElementById('d1Ph').innerHTML=d1Phone();p3anPaint();if(!document.querySelector('#pgfPh .pgf-game'))pgfPaint();d1PopPaint();d1SmsPaint()}
 
 const PGF={cum:4500,bet:5,mod:'both',last:null,busy:false,g:'Mahjong Ways'};
 function pgfSel(){const f=S.featured[0];return !!(S.sel.on&&f&&f.games.includes(PGF.g))}
@@ -1482,7 +1487,26 @@ function d1PopPaint(){const el=document.getElementById('d1Pop');if(!el)return;co
   el.innerHTML=`<div class="cfgmain"><div class="sec" style="margin:0"><div class="sec-h"><span class="no">5</span>页面素材</div><div class="form"><label>活动弹窗</label><div>${tg(D1S.popOn,'d1PopOn')}</div>${img}<label>活动挂件</label><div>${tg(a.wid.on,'setWidOn')}</div><label>小金猪（游戏内）</label><div>${tg(a.piggy.on,'setPiggyOn')}</div></div></div></div>`;
   document.getElementById('d1PopMsg').textContent=D1S.popMsg}
 
+
+const D1SMS={sc:'pers'};
+const D1SC={pers:['个性化发放（D 日 06:00 首投，D+1 05:30 发放）',[['05:30','Cashback、Bet Bonus 发放']],'10:00',96,5],
+  uni:['统一发放（Cashback 10:00、Bet Bonus 11:00）',[['10:00','Cashback 发放'],['11:00','Bet Bonus 发放']],'10:00',96,5],
+  bbonly:['只有 Bet Bonus（11:00 发放）',[['11:00','Bet Bonus 发放']],'11:00',0,5],
+  delay:['发放延迟（Cashback 10:12 才完成发放）',[['10:12','Cashback 发放'],['11:00','Bet Bonus 发放']],'10:12',96,5]};
+function d1SmsIns(){const e=document.getElementById('d1SmsTpl');const a=e.selectionStart,b=e.selectionEnd;SMS.tpl=e.value.slice(0,a)+'{amount}'+e.value.slice(b);d1SmsPaint()}
+function d1SmsPaint(){const el=document.getElementById('d1Sms');if(!el)return;if(!D1SMS.init){D1SMS.init=1;if(!SMS.tpl)SMS.tpl='Your daily rewards {amount} are ready! Log in to claim now.'}const del='outline:2px dashed #E5484D;outline-offset:3px;border-radius:6px;background:#FFF5F5';
+  el.innerHTML=`<div class="cfgmain"><div class="sec" style="margin:0"><div class="sec-h"><span class="no">9</span>短信推送</div><div class="form">
+   <label>短信内容</label><div><div style="margin-bottom:6px;color:#4A5262">插入变量：<button class="ab" onclick="d1SmsIns()">金额</button></div><textarea id="d1SmsTpl" maxlength="1000" style="width:100%;height:90px;border:1px solid #D5D9E0;border-radius:6px;padding:8px;font:inherit" onchange="SMS.tpl=this.value;d1SmsPaint()">${SMS.tpl.replace(/</g,'&lt;')}</textarea><div style="text-align:right;color:#909399;font-size:12px">${SMS.tpl.length} / 1000</div></div>
+   <div style="grid-column:1/-1;${del};display:grid;grid-template-columns:150px 1fr;gap:10px 14px;align-items:center;padding:6px 0;position:relative;opacity:.8;pointer-events:none"><label><s>发送时间</s></label><div><select disabled style="border:1px solid #D5D9E0;border-radius:6px;padding:6px 8px"><option>11</option></select> : <select disabled style="border:1px solid #D5D9E0;border-radius:6px;padding:6px 8px"><option>00</option></select></div><span style="position:absolute;right:10px;top:8px;color:#E5484D;font-size:12px;font-weight:700">本次删除</span></div>
+  </div></div></div>`;
+  const c=D1SC[D1SMS.sc],amt=c[3]+c[4],txt=SMS.tpl.trim()?SMS.tpl.replace(/\{amount\}/g,'₱'+amt):'';
+  document.getElementById('d1SmsCtl').innerHTML=`<div class="note" style="margin-bottom:6px">演示用：玩家情况</div><div class="ptabs2" style="flex-direction:column;align-items:stretch">${Object.keys(D1SC).map(k=>`<button class="${D1SMS.sc===k?'on':''}" onclick="D1SMS.sc='${k}';d1SmsPaint()">${D1SC[k][0]}</button>`).join('')}</div>
+   <table class="at" style="font-size:12px;margin-top:10px"><tr><th>D+1 时间</th><th>事件</th></tr>${[...c[1].map(([t,e])=>[t,e,0]),[c[2],txt?'发送短信':'不发送（未填写短信内容）',1]].sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:x[2]-y[2]).map(([t,e,h])=>`<tr${h?' style="font-weight:700;color:#2A6FDB"':''}><td>${t}</td><td>${e}</td></tr>`).join('')}</table>
+   ${txt?`<div style="margin-top:10px;background:#F2F3F5;border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.5"><div class="note" style="margin-bottom:4px">短信 · ${c[2]}</div>${txt.replace(/</g,'&lt;')}</div><div class="note" style="margin-top:6px">金额 = Cashback ₱${c[3]} + Bet Bonus ₱${c[4]}（02:00 结算已确定）</div>`:''}`}
+
 const CLOG=[
+  {v:'v2.18',d:'2026-12-23',sum:'三期：短信发送时间固定为 10:00，删除后台「发送时间」配置',
+   sec:[['三期需求',['删除【⑨ 短信推送 › 发送时间】：后台不再配置发送时间。','新增【短信发送时间】：固定 10:00 发送；10:00 时该玩家当日奖励尚未发放（如发放延迟、只有 Bet Bonus），在第一项奖励发放后立即发送；金额仍为 Cashback 与 Bet Bonus 合计。']]]},
   {v:'v2.17',d:'2026-12-23',sum:'三期：删除角标字号配置和预览，文字较长时前台自适应',
    sec:[['三期需求',['删除【角标 › 大字字号、小字字号】【角标 › 预览】：Selected Games、返水等级、Bet Bonus 各组的角标只配置大字、小字。','修改【前台 › 角标字号】：文字较长时字号自适应缩小，具体以设计稿为准。']]]},
   {v:'v2.16.1',d:'2026-12-22',sum:'活动弹窗图片大小限制按现网改为 ≤ 300KB',

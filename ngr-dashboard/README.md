@@ -1,11 +1,12 @@
 # 监控大盘新增 NGR 统计 · 原型
 
 - 需求：GAM-1596（789games）/ BB789BINGO-8518（789bingo）
-- 当前版本：v0.1（2026-12-22）
-- 在线地址：https://koi980517.github.io/789games/ngr-dashboard/ngr-dashboard-prototype-v0.1.html
+- 当前版本：v0.5（2026-12-26，口径已全部确认）
+- 在线地址：https://koi980517.github.io/789games/ngr-dashboard/ngr-dashboard-prototype-v0.5.html
 
 | 版本 | 日期 | 内容 |
 |---|---|---|
-| v0.1 | 2026-12-22 | NGR 卡片、构成与趋势、厂商费用配置、PAGCOR 税费配置；含 7 个待确认问题 |
+| v0.5 | 2026-12-26 | 布局按现网监控大盘还原，NGR 紧跟 GGR；厂商与游戏两级费率，手动配置优先；手续费读取与备用配置；12 点口径全部确认 |
+| v0.1 | 2026-12-22 | NGR 卡片、构成与趋势、厂商费用配置、PAGCOR 税费配置；含 7 个待确认问题（已过期，仅留作历史） |
 
 金额和费率均为示例，不是线上数据。

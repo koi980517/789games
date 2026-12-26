@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>监控大盘 NGR 原型 v0.5</title>
+<meta name="claude:search" content="监控大盘新增 NGR（净游戏收入）的后台交互原型，含 NGR 指标卡片、构成明细、厂商与游戏两级费率配置、手续费与 PAGCOR 税费配置。并列出全部已确认的口径。布局按现网监控大盘还原，数据和费率均为示例。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--top:#17504c;--pri:#0b766c;--soft:#e4f2f0;--bg:#f1f4f4;--card:#fff;--line:#dde4e4;--ink:#22302f;--sub:#5c6b6a;--pin:#c2255c;--pins:#fdeaf1;--warn:#8a5200;--warns:#fff2dc;--red:#c62f2f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pin);outline-offset:2px}
+h1,h2,h3,p{margin:0}.scroll{overflow-x:auto}.sub{color:var(--sub);font-size:13px}[hidden]{display:none!important}
+.btn{border:1px solid #c3cfce;background:#fff;border-radius:4px;padding:5px 14px;min-height:34px}.btn:hover{border-color:var(--pri);color:var(--pri)}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}
+.pin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:0;background:var(--pin);color:#fff;font-size:13px;font-weight:700;line-height:1;padding:0;vertical-align:middle;flex:none}
+.pin.ok{background:#2b8a3e}
+.tag{display:inline-block;border-radius:3px;padding:0 7px;font-size:13px;background:#e9eeee;color:var(--sub);white-space:nowrap}.tag.w{background:var(--warns);color:var(--warn)}.tag.g{background:var(--soft);color:var(--pri)}.tag.r{background:#fdeaea;color:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wb{background:#fff;border-bottom:1px solid var(--line);padding:12px 20px 0}
+.wb h1{font-size:20px;line-height:1.3}.wb .hd{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.tabs{display:flex;gap:4px;margin-top:8px;overflow-x:auto}.tabs button{border:0;background:none;padding:9px 14px;border-bottom:3px solid transparent;white-space:nowrap;color:var(--sub)}
+.tabs button[aria-selected=true]{color:var(--pri);border-color:var(--pri);font-weight:600}.tabs b{color:var(--pin)}
+.sim{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:#fafbfb;border-bottom:1px solid var(--line);padding:9px 20px;font-size:13px}
+.sim label{display:flex;gap:6px;align-items:center}.sim select{border:1px solid #c3cfce;border-radius:4px;background:#fff;padding:4px 6px}
+</style>
+<header class="wb">
+  <div class="hd"><h1>监控大盘新增 NGR 统计</h1><span class="tag g">原型 v0.5</span><span class="sub">GAM-1596 / BB789BINGO-8518，两站同一套。布局按现网还原，数据与费率均为示例。</span></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</header>
+<div class="sim" id="sim">
+  <b>模拟条件</b>
+  <label>NGR 位置 <select id="s-pos"><option value="ggr">紧跟 GGR（推荐）</option><option value="end">资金与经营末尾</option></select></label>
+  <label>手续费数据 <select id="s-fee"><option value="ok">读取正常</option><option value="cfg">读不到，走配置</option><option value="none">读不到，也未配置</option></select></label>
+  <label><input type="checkbox" id="s-fc"> FCFISH 费率缺失</label>
+  <label><input type="checkbox" id="s-tax"> PAGCOR 税费缺失</label>
+  <label>当前角色 <select id="s-role"><option>超级管理员</option><option>运营主管</option><option>财务</option></select></label>
+</div>
+
+<style>
+.shell{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:stretch}
+.bar{background:#155a6b;color:#fff;padding:7px 14px;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;font-weight:600}.bar+.bar{background:#134e5e;border-top:1px solid #2f7485}.bar i{font-style:normal;color:#7fe6d0}.bar u{text-decoration:none;background:#e6a23c;border-radius:3px;padding:0 8px;font-size:13px}.bar .y{color:#ffd166}.bar .rd{color:#ff8f8f}
+.side{background:#f8fcfb;border-right:1px solid #dcebe8}.side span{display:grid;place-items:center;height:44px;border-bottom:1px solid #e3efec}.side span::before{content:"";width:15px;height:13px;border:1.5px solid #4a9db5;border-radius:2px;background:linear-gradient(#4a9db5,#4a9db5) 3px 3px/6px 1.5px no-repeat,linear-gradient(#4a9db5,#4a9db5) 3px 7px/6px 1.5px no-repeat}
+.ptabs{display:flex;overflow-x:auto;border-bottom:1px solid #e4e7ed;background:#f5f7fa}.ptabs button{border:0;background:none;padding:10px 18px;color:#7b8288;font-weight:600;white-space:nowrap}.ptabs button.on{background:#fff;color:var(--pri)}.ptabs button:disabled{cursor:default}
+.box{background:#fff;border:1px solid #ddd;border-radius:4px;margin-bottom:18px}.in{padding:14px}
+.info{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;border:1px solid #e4e7ed;border-radius:4px;padding:9px 12px;margin-bottom:12px;font-size:13px;color:#606266}.info b{color:#e0656f;font-size:15px}
+.grp{border-left:4px solid;font-size:16px;font-weight:700;padding:7px 12px;margin:0 0 10px;line-height:22px}
+.g1{color:#2f8ae0;background:linear-gradient(90deg,#ecf5ff,#fff0)}.g2{color:#c77a1c;background:linear-gradient(90deg,#fdf3e6,#fff0)}.g3{color:#0b8f86;background:linear-gradient(90deg,#e3f5f3,#fff0)}
+main{padding:12px 14px 48px;background:#f7fafc}.crumb{color:var(--sub);font-size:13px;margin-bottom:10px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:16px}
+.panel>h2{font-size:16px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{position:relative;background:#fff;border:1px solid #ebeef5;border-top:2px solid #409eff;border-radius:4px;padding:12px 14px;min-height:131px;text-align:left;font-size:13px;color:#909399;display:block;width:100%;cursor:default;line-height:1.5}
+.c2 .kpi{border-top-color:#e6a23c}.c3 .kpi{border-top-color:#11a59b}
+.kpi .h{display:flex;gap:5px;align-items:center;color:#606266;min-height:20px}.kpi .h::after{content:"";width:8px;height:8px;border-radius:50%;background:#67c23a;margin-left:auto;flex:none}.kpi .h>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi strong{display:block;font-size:24px;line-height:34px;color:#303133;margin:4px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:#4a9b27}.dn{color:#d9484f}.bd{background:#ecf5ff;color:#2f7fd0;border-radius:3px;padding:0 5px;font-size:12px;white-space:nowrap}.bd.w{background:var(--warns);color:var(--warn)}
+.kpi.ngr{cursor:pointer;box-shadow:0 0 0 3px #f7b7cf}.kpi.ngr .h::after{background:var(--dot,#67c23a)}.kpi.mis{background:#fff8ec}
+.wrapn{position:relative}.pins{position:absolute;right:8px;bottom:-9px;display:flex;gap:4px}.pins .pin{border:2px solid #fff;width:26px;height:26px}
+.dlgh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:-20px -20px 14px;padding:10px 20px;background:#f5f7fa;border-radius:8px 8px 0 0}.dlgh h2{margin:0;font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 0}.ctl select{border:1px solid #dcdfe6;border-radius:4px;padding:6px 10px;background:#fff}
+.neg{color:var(--red)}
+.miss{background:var(--warns);color:var(--warn);border-radius:4px;padding:6px 10px;margin:6px 0;font-size:13px}
+table{border-collapse:collapse;width:100%}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{color:var(--sub);font-weight:600;font-size:13px;white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}tr.in td:first-child{padding-left:28px;color:var(--sub)}
+dialog{border:0;border-radius:8px;padding:20px;width:min(760px,calc(100vw - 32px));max-height:88vh;color:var(--ink);box-shadow:0 12px 40px #0005}dialog::backdrop{background:#0b1c1a80}
+dialog h2{font-size:18px;margin-bottom:10px}.form{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;margin:14px 0}.form input,.form select{border:1px solid #c3cfce;border-radius:4px;padding:7px 9px;width:100%;background:#fff;font-size:16px}
+.foot{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+@media(max-width:1180px){.cards{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}}
+@media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}.side{display:none}.wb,.sim{padding-left:16px;padding-right:16px}}
+@media(max-width:460px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{padding:10px}.kpi strong{font-size:18px}}
+</style>
+<div class="bar"><span>当前时间：<i>2026-12-22 14:30:00</i> <u>原型</u></span></div>
+<div class="bar"><span>在线人数：<span class="rd">25</span></span><span>当日注册：<span class="y">65</span></span><span>实名认证-待处理：<i>0</i></span><span>当日充值成功：<span class="y">128</span></span></div>
+<div class="shell">
+  <div class="side" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <main id="main"></main>
+</div>
+<dialog id="dlg"></dialog>
+
+<style>
+.qs{display:grid;gap:12px}
+.q{background:#fff;border:1px solid #efc6d6;border-radius:6px;padding:14px 16px;scroll-margin-top:16px}
+.q h3{font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.q p{margin-top:6px;max-width:76ch}.q p b{color:var(--sub)}
+.q .find{background:var(--warns);color:#5f3a00;border-radius:4px;padding:8px 10px;margin-top:8px;max-width:none}
+.q fieldset{border:0;padding:0;margin:12px 0 0}.q legend{padding:0;font-weight:600;margin-bottom:6px}
+.op{display:flex;flex-wrap:wrap;gap:8px}.op label{border:1px solid #c3cfce;border-radius:4px;padding:6px 12px;display:flex;gap:7px;align-items:center;cursor:pointer}.op label:has(input:checked){border-color:var(--pin);background:var(--pins);font-weight:600}
+.q textarea{width:100%;margin-top:10px;border:1px solid #c3cfce;border-radius:4px;padding:7px 10px;min-height:40px;font-size:16px;resize:vertical}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:4px 0 12px}.top h2{font-size:17px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:20px}.notes section{border-radius:6px;padding:14px 16px;background:#e6f0fa}.notes section+section{background:#fff0df}.notes ul{margin:6px 0 0;padding-left:18px}
+</style>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const f=(v)=>v==null?'—':(v<0?'-':'')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const BASE={ggr:'GGR',bet:'投注额',vb:'有效投注额'};
+/* 示例注单（按结算时间归日）：厂商编码, 游戏ID, 游戏名, 今日[投注,GGR], 昨日同期, 12-21 全天, 12-20 全天 */
+const D=[
+['JILI','1001','Super Ace',[620000,27900],[598000,25100],[1190000,53600],[1105000,48900]],
+['JILI','1002','Jackpot Fishing',[84000,3360],[79000,3900],[160000,7200],[151000,6400]],
+['EvoLive','2001','Speed Baccarat',[210000,-9000],[190000,6000],[380000,9800],[361000,-6800]],
+['EvoLive','2002','Crazy Time',[100000,2800],[98000,3400],[186000,6000],[179000,2500]],
+['PG','3001','Mahjong Ways',[142000,8520],[150000,7100],[295000,14900],[281000,13100]],
+['PP','4001','Gates of Olympus',[96000,4800],[91000,4100],[180000,8300],[176000,8800]],
+['101','5001','Mega Roulette',[22300,800],[19800,1200],[40100,1900],[38800,1500]],
+['FCFISH','6001','Fierce Fishing',[40000,1600],[37000,1450],[74000,2900],[70000,2700]]];
+/* 活动成本、存款手续费(全部状态/仅成功)、取款手续费(成功)、提现异常补单手续费 */
+const DEPAMT=[86400,81250,164300,158900],WDN=[36,33,69,64];
+const C=[{act:11919.6,dAll:1296,dOk:1180,wd:126,fix:14},{act:10840,dAll:1210,dOk:1108,wd:119,fix:7},{act:21300.4,dAll:2480,dOk:2265,wd:241,fix:21},{act:20110,dAll:2360,dOk:2150,wd:228,fix:10.5}];
+const VEND=[...new Set(D.map(r=>r[0]))];
+const TODAY='2026-12-22';
+/* 现网「第三方收费设置（抽点比例）」能读到的厂商；QA 当前显示均为 0.02 */
+const READ={JILI:2,EvoLive:2,PG:2};
+/* 手动配置：厂商或 厂商|游戏ID */
+const R0=[{key:'JILI',rate:10,from:'2026-12-01'},{key:'PP',rate:3,from:'2026-12-01'},{key:'101',rate:3,from:'2026-12-01'},{key:'FCFISH',rate:8,from:'2026-12-01'},{key:'JILI|1002',rate:3,from:'2026-12-01'}];
+const INFO={JILI:['JILI','JILI'],EvoLive:['Evolution LIVE CASINO','EVO'],PG:['PGSLOT','PG'],PP:['PRAGMATIC PLAY SLOT','PP'],101:['PRAGMATIC PLAY LIVE','PP'],FCFISH:['FC Gaming Fishing','FC']};
+
+const DONE=[
+['活动成本','按活动费用报表取数，不用大盘「活动金额」。'],
+['存取款手续费','能从财务报表读到就读取，读不到就用后台配置。'],
+['厂商费用','基数只用 GGR。厂商为一级，下面可按游戏 ID 配置二级费率。GGR 为负时按负值计算，冲减费用。'],
+['PAGCOR 税费','基数为全平台 GGR。GGR 为负时按负值计，当日可能为负，每月结算累计时冲正。'],
+['统计归日','按注单结算时间，不按投注时间。例如 23:50 投注、00:10 结算，计入次日。'],
+['配置缺失','手续费先读财务报表，读不到走配置；厂商费率先用手动配置，没有才读取。两者都没有时提示缺失。'],
+['配置权限','运营主管、超级管理员可配置，财务不可配置。'],
+['昨日同期的活动成本','后端补充活动费用报表截至同一时刻的数据，不用昨日全天。'],
+['「预估」标识','不显示。未结算注单不计入当天，验收标准第 4 条同步修改。'],
+['费率优先级','手动配置优先，没有配置时才用读取到的抽点比例。'],
+['未单独配置的游戏','沿用厂商费率。'],
+['异常补单手续费','保留，与财务报表口径一致。']];
+const Q=[];
+const PART=Object.fromEntries(Q.flatMap(q=>q.ps.map(p=>[p.k,p])));
+
+const fresh=()=>({a:{},note:{},rules:R0.slice(),fee:{dep:1.5,wd:3.5},tax:[{base:'ggr',rate:10,from:'2026-12-01'}],sim:{day:'today',pos:'ggr',fee:'ok',fc:false,tax:false,role:'超级管理员'}});
+const KEY='ngr-proto-v0.5';
+let S=fresh();
+const load=d=>{if(d&&d.a&&d.sim)S={...fresh(),...d,sim:{...fresh().sim,...d.sim}}};
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const has=k=>{const v=S.a[k];return Array.isArray(v)?v.length>0:!!v};
+const FIX={r2:'y',r3:'cfg',r4:'y'},A=k=>FIX[k];
+const done=q=>q.ps.every(p=>has(p.k));
+const pin=n=>`<button class="pin ${done(Q[n-1])?'ok':''}" data-q="${n}" title="待确认 ${n}：${Q[n-1].t}" aria-label="查看待确认 ${n}：${Q[n-1].t}">${n}</button>`;
+let page='mon';
+
+const live=(list,day)=>list.filter(r=>r.from<=day).pop();
+const hist=k=>S.rules.filter(r=>r.key===k&&!(S.sim.fc&&k==='FCFISH')).sort((x,y)=>x.from<y.from?-1:x.from>y.from?1:0);
+const taxList=()=>S.sim.tax?[]:S.tax;
+/* 厂商费率来源 */
+function vrate(v,day){const c=live(hist(v),day),rd=READ[v]!=null?{rate:READ[v],src:'read'}:null,cf=c?{rate:c.rate,src:'cfg',from:c.from}:null;return A('r3')==='read'?rd||cf:cf||rd}
+function calc(ix,day){
+  const c=C[ix],col=ix+3,miss=[],ven=[];
+  const ggr=D.reduce((s,r)=>s+r[col][1],0);
+  for(const v of VEND){
+    const vr=vrate(v,day);let fee=0,own=0,bad=false;const gs=D.filter(r=>r[0]===v&&r[col][0]);if(!gs.length)continue;
+    for(const g of gs){const gr=live(hist(v+'|'+g[1]),day);if(gr)own++;const q=gr||(A('r4')==='y'?vr:null);if(!q){bad=true;miss.push(vr?v+' '+g[2]:v)}else fee+=g[col][1]*q.rate/100}
+    ven.push({nm:v,fee:bad?null:fee,vr,own,ggr:gs.reduce((s,g)=>s+g[col][1],0)});
+  }
+  const act=c.act,m=S.sim.fee;
+  const dep=m==='ok'?c.dAll:m==='cfg'?DEPAMT[ix]*S.fee.dep/100:null,wd=m==='ok'?c.wd+(A('r2')==='y'?c.fix:0):m==='cfg'?WDN[ix]*S.fee.wd:null;
+  if(dep==null)miss.push('存款手续费','取款手续费');
+  const vf=ven.some(x=>x.fee==null)?null:ven.reduce((s,x)=>s+x.fee,0),tr=live(taxList(),day),tax=tr?ggr*tr.rate/100:null;
+  if(!tr)miss.push('PAGCOR 税费');
+  const parts=[act,dep,wd,vf,tax];
+  return{ggr,act,dep,wd,ven,vf,tax,tr,miss:[...new Set(miss)],ngr:parts.includes(null)?null:parts.reduce((s,x)=>s-x,ggr)};
+}
+const pair=(d=S.sim.day)=>d==='today'?[calc(0,TODAY),calc(1,'2026-12-21')]:[calc(2,'2026-12-21'),calc(3,'2026-12-20')];
+const cmpName=()=>S.sim.day==='today'?'昨日同一时刻':'前一日';
+
+const num=v=>`<span class="${v<0?'neg':''}">${f(v)}</span>`;
+const may=()=>S.sim.role!=='财务';
+
+/* ---------- 界面 ---------- */
+/* 现网卡片顺序，数值为示例。[名称, 今日, 昨日同期, 类型, 附注] 类型 i 整数 m 金额 p 百分比 */
+const G1=[['访问人次',1331,1226,'i'],['新用户注册数',65,72,'i'],['总活跃人数',823,790,'i'],['当前在线人数',25,null,'i'],['充值人数',96,90,'i'],['今日注册且充值',31,28,'i'],['首充率',47.69,38.89,'p'],['每日新增裂变人数',12,9,'i'],['每日新增裂变人数占比',18.46,12.5,'p'],['总裂变人数当日充值人数',22,25,'i'],['总裂变人数当日充值占比',22.92,27.78,'p'],['今日首充人数',34,30,'i'],['今日裂变首存人数',8,6,'i'],['今日裂变首存占比',23.53,20,'p']];
+const G3=[['OTP登录成功率',98.58,98.29,'p'],['充值成功率',88.78,87.45,'p','（发起订单口径）'],['提款成功率',95.18,96.2,'p'],['三方建单成功率',98.46,null,'p'],['三方充值错误率',3.48,null,'p'],['Auto KYC认证成功率',81.2,79.6,'p'],['KYC认证成功率',96.4,null,'p'],['客服咨询次数',42,51,'i'],['客服咨询人数',30,37,'i']];
+const show=(v,t)=>t==='i'?v.toLocaleString('en-US'):t==='p'?v.toFixed(2)+'%':f(v);
+const trendTag=(d,x)=>d===0?x:`<span class="${d>0?'up':'dn'}">${d>0?'↑ +':'↓ -'}${x}</span>`;
+function kpi([n,t,y,k,note,abs]){
+  const d=y==null?null:t-y,cmp=y==null?(n==='当前在线人数'?'实时指标':'—'):`较昨日同期 ${trendTag(d,abs?f(Math.abs(d)):(y?Math.abs(d/y*100).toFixed(2):'0.00')+'%')}<br>昨日：${show(y,k)}`;
+  return `<div class="kpi"><div class="h"><span title="${n}${note||''}">${n}${note||''}</span></div><strong>${show(t,k)}</strong>${cmp}</div>`;
+}
+function ngrCard(){
+  const [t,y]=pair('today'),bad=t.ngr==null,d=bad||y.ngr==null?null:t.ngr-y.ngr;
+  const body=t.miss.length?`<span style="color:var(--warn)"><b>数据不完整</b><br>缺少：${esc(t.miss.join('、'))}</span>`:`较昨日同期 ${trendTag(d,f(Math.abs(d)))}<br>昨日：${f(y.ngr)}`;
+  return `<div class="wrapn" id="ngrbox"><button class="kpi ngr ${bad?'mis':''}" data-act="detail" ${bad?'style="--dot:#e6a23c"':''} title="NGR = GGR − 活动成本 − 存款手续费 − 取款手续费 − 厂商费用 − PAGCOR 税费"><span class="h"><span>NGR</span><span class="bd">新增</span></span><strong id="ngrv">${num(t.ngr)}</strong>${body}</button></div>`;
+}
+function mon(){
+  const [t,y]=pair('today'),b=i=>D.reduce((s,r)=>s+r[i+1][0],0),kill=(g,x)=>+(g/x*100).toFixed(2);
+  const m=[['充值成功笔数',128,119,'i'],['充值成功金额',86400,81250,'m'],['投注金额',b(2),b(3),'m'],['投注人数',412,398,'i'],['GGR',t.ggr,y.ggr,'m'],['杀率',kill(t.ggr,b(2)),kill(y.ggr,b(3)),'p','（前端计算）'],['提款成功笔数',36,33,'i'],['提款成功金额',51200,47900,'m'],['活动金额',C[0].act,C[1].act,'m'],['红包发送总金额',300,280,'m'],['红包领取总金额',260,255,'m'],['充提差',35200,33350,'m','（前端计算）',1]].map(kpi);
+  m.splice(S.sim.pos==='end'?12:5,0,ngrCard());
+  return `<div class="crumb">位置 › 平台概况 › 监控大盘</div><section class="box"><div class="ptabs"><button class="on">监控大盘</button><button disabled>预警配置</button><button disabled>预警记录</button><button data-pg="fee">NGR 费用配置 <span class="bd">新增</span></button></div><div class="in">
+  <div class="info"><span>以下数据为今日的实时数据，统计的起始时间为：00:00:00 ~ 23:59:59。（本页自动刷新倒计时：5:00）</span><b>点击卡片 可查看曲线图</b></div>
+  <div class="grp g1">用户与转化</div><div class="cards">${G1.map(kpi).join('')}</div>
+  <div class="grp g2" id="biz">资金与经营</div><div class="cards c2">${m.join('')}</div>
+  <div class="grp g3">系统与服务</div><div class="cards c3">${G3.map(kpi).join('')}</div></div></section>`;
+}
+let dtab='trend';
+function detail(){
+  const [t,y]=pair(),h=S.sim.day!=='today',c1=h?'2026-12-21':'2026-12-22',c2=h?'2026-12-20':'2026-12-21 同期';
+  const row=(a,v,w,c='',s='-')=>`<tr class="${c}"><td>${a}</td><td class="n">${v==null?'—':(s&&v>0?s+' ':'')+(s&&v<0?'+ '+f(-v):f(v))}</td><td class="n">${w==null?'—':(s&&w>0?s+' ':'')+(s&&w<0?'+ '+f(-w):f(w))}</td></tr>`;
+  const vr=t.ven.map(x=>row(esc(x.nm)+(x.vr?` <span class="sub">GGR ${f(x.ggr)} × ${x.vr.rate}%${x.own?`，${x.own} 款游戏单独计费`:''}</span>`:'')+(x.fee==null?' <span class="tag r">费率缺失</span>':''),x.fee,(y.ven.find(z=>z.nm===x.nm)||{}).fee,'in')).join('');
+  const table=`<p class="sub">NGR = GGR − 活动成本 − 存款手续费 − 取款手续费 − 厂商费用 − PAGCOR 税费。注单按结算时间归日；减号后的负费用显示为加。</p><div class="scroll"><table><thead><tr><th>项目</th><th class="n">${c1}</th><th class="n">${c2}</th></tr></thead><tbody>
+  ${row('GGR',t.ggr,y.ggr,'','')}${row('活动成本'+' <span class="sub">活动费用报表</span>',t.act,y.act)}${row('存款手续费 '+' <span class="sub">'+({ok:'读取财务报表',cfg:'按配置计算',none:'缺失'})[S.sim.fee]+'</span>',t.dep,y.dep)}${row('取款手续费 '+' <span class="sub">'+({ok:'读取财务报表',cfg:'按配置计算',none:'缺失'})[S.sim.fee]+'</span>',t.wd,y.wd)}${row('厂商费用 ',t.vf,y.vf)}${vr}${row('PAGCOR 税费'+(t.tr?` <span class="sub">全平台 GGR × ${t.tr.rate}%</span>`:' <span class="tag r">未配置</span>'),t.tax,y.tax)}${row('NGR',t.ngr,y.ngr,'tot','')}</tbody></table></div>`;
+  return `<div class="dlgh"><h2>业务指标实时监控</h2><button class="btn" data-act="close">关闭</button></div>
+  <div style="display:flex;gap:0"><button class="btn ${dtab==='trend'?'p':''}" data-dt="trend">趋势图</button><button class="btn ${dtab==='tbl'?'p':''}" data-dt="tbl">构成明细</button></div>
+  <div class="ctl"><span>监控指标：<b>NGR</b> </span><label>日期 <select id="s-day"><option value="today" ${h?'':'selected'}>2026-12-22（今日）</option><option value="hist" ${h?'selected':''}>2026-12-21（历史）</option></select></label></div>${dtab==='trend'?trend(t.ngr,y.ngr,c1,h?'2026-12-20':'2026-12-21'):table}`;
+}
+function trend(a,b,l1,l2){
+  if(a==null||b==null)return '<p class="miss">NGR 无法计算，趋势暂无数据</p>';
+  const w1=[0,0,1,0,2,1,3,-2,6,4,-3,9,5,7,-1,8,6,3,-4,10,5,8,4,7,3,6,2,5,3],w2=[1,0,0,2,1,0,4,3,-2,7,5,2,8,-3,6,4,9,5,3,7,-2,6,8,5,4,3,7,2,4],nz=(w,v)=>{const s=w.reduce((x,y)=>x+y,0);return w.map(x=>x/s*v)};
+  const A1=nz(w1,a),B1=nz(w2,b),hi=Math.max(0,...A1,...B1),lo=Math.min(0,...A1,...B1),X=i=>8+i*664/28,Y=v=>12+(hi-v)/((hi-lo)||1)*196,p=l=>l.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+  return `<div class="sub" style="display:flex;gap:18px;justify-content:center"><span><b style="color:#1f7fd6">●</b> ${l1}</span><span><b style="color:#8a9199">●</b> ${l2}</span></div><svg viewBox="0 0 680 240" width="100%" role="img" aria-label="NGR 分时曲线"><path d="M8 ${Y(0)}H672" stroke="#c3cfce"/><path d="${p(B1)}" fill="none" stroke="#a9b0b5" stroke-width="2"/><path d="${p(A1)}" fill="none" stroke="#1f7fd6" stroke-width="2.5"/><text x="8" y="234" font-size="13" fill="#5c6b6a">00:00</text><text x="672" y="234" text-anchor="end" font-size="13" fill="#5c6b6a">${S.sim.day==='today'?'14:30':'24:00'}</text></svg><p class="sub">与现网曲线图一致，展示各时段金额，不是累计值。</p>`;
+}
+const perm=()=>may()?'':`<div class="miss">当前角色「${esc(S.sim.role)}」没有费用配置权限，只能查看</div>`;
+const SRC={read:'<span class="tag g">自动读取</span>',cfg:'<span class="tag w">手动配置</span>'};
+const eb=(k,l)=>`<button class="btn" data-edit="${k}" ${may()?'':'disabled'}>${l}</button>`;
+function ven(){
+  const body=VEND.map(v=>{const q=vrate(v,TODAY),c=live(hist(v),TODAY),both=c&&READ[v]!=null;
+   return `<tr style="background:#f7fafa"><td><b>${v}</b> <span class="sub">${INFO[v][0]}</span></td><td>${INFO[v][1]}</td><td class="n"><b>${q?q.rate+'%':'—'}</b></td><td>${q?SRC[q.src]:'<span class="tag r">缺失</span>'}${both?`<div class="sub">未生效：${q.src==='read'?'手动配置 '+c.rate:'抽点比例 '+READ[v]}%</div>`:''}</td><td>${q&&q.from||'—'}</td><td>${eb(v,c?'调整':'配置')}</td></tr>`+D.filter(r=>r[0]===v).map(g=>{const k=v+'|'+g[1],gr=live(hist(k),TODAY);return `<tr class="in"><td>${g[1]}　${g[2]}</td><td></td><td class="n">${gr?gr.rate+'%':q&&A('r4')==='y'?q.rate+'%':'—'}</td><td>${gr?SRC.cfg:A('r4')==='y'&&q?'<span class="tag">沿用厂商</span>':'<span class="tag r">缺失</span>'}</td><td>${gr?gr.from:'—'}</td><td>${eb(k,gr?'调整':'单独配置')}</td></tr>`}).join('')}).join('');
+  return `<div class="crumb">位置 › 游戏管理 › 厂商设置</div><section class="box"><div class="ptabs"><button disabled>第三方厂商设置</button><button disabled>游戏黑名单列表</button><button class="on">厂商费用配置 <span class="bd">新增</span></button></div></section><section class="panel"><h2>厂商费用配置 <span class="sub">费用 = GGR × 费率，GGR 为负时冲减费用。取用顺序：游戏单独配置，厂商手动配置，读取的抽点比例。</span></h2>${perm()}
+  <div class="scroll"><table><thead><tr><th>厂商编码 / 游戏 ID</th><th>所属公司</th><th class="n">费率</th><th>来源</th><th>生效日期</th><th>操作</th></tr></thead><tbody>${body}</tbody></table></div></section>`;
+}
+function fee(){
+  const l=taxList(),r=live(l,TODAY),m=S.sim.fee,st=m==='ok'?SRC.read:m==='cfg'?SRC.cfg:'<span class="tag r">缺失</span>',cv=(x,u)=>m==='none'?'未配置':x+u;
+  return `<div class="crumb">位置 › 平台概况 › 监控大盘</div><section class="box"><div class="ptabs"><button data-pg="mon">监控大盘</button><button disabled>预警配置</button><button disabled>预警记录</button><button class="on">NGR 费用配置 <span class="bd">新增</span></button></div></section>${perm()}
+  <section class="panel"><h2>存取款手续费 <span class="sub">优先读取财务报表，读不到时使用备用配置</span></h2><div class="scroll"><table><thead><tr><th>费用</th><th>读取来源</th><th>当前使用</th><th>备用配置</th><th>操作</th></tr></thead><tbody>
+  <tr><td><b>存款手续费</b></td><td>财务报表 · 存款手续费</td><td>${st}</td><td>${cv(S.fee.dep,'% × 充值成功金额')}</td><td>${eb('dep','调整')}</td></tr><tr><td><b>取款手续费</b></td><td>财务报表 · 取款手续费</td><td>${st}</td><td>${cv(S.fee.wd,' PHP / 笔出款成功')}</td><td>${eb('wd','调整')}</td></tr></tbody></table></div></section>
+  <section class="panel"><h2>PAGCOR 税费 <span class="sub">税费 = 全平台 GGR × 税率。GGR 为负时按负值计，每月结算累计时冲正。</span></h2>${r?'':'<div class="miss">没有生效中的税费配置，NGR 卡片会提示「数据不完整」</div>'}
+  <div class="scroll"><table><thead><tr><th>计算基数</th><th class="n">税率</th><th>生效日期</th><th>状态</th></tr></thead><tbody>${l.slice().reverse().map(x=>`<tr><td>全平台 GGR</td><td class="n">${x.rate}%</td><td>${x.from}</td><td>${x===r?'<span class="tag g">生效中</span>':x.from>TODAY?'<span class="tag w">待生效</span>':'<span class="tag">已失效</span>'}</td></tr>`).join('')||'<tr><td colspan="4">暂无配置</td></tr>'}</tbody></table></div><div style="margin-top:12px">${eb('tax','新增税费配置')}</div></section>`;
+}
+function editor(k){
+  const F=k==='dep'||k==='wd',T=k==='tax',r=F||T?null:live(hist(k),TODAY),[v,g]=k.split('|'),nm=g?g+' '+D.find(x=>x[1]===g)[2]:v;
+  const h=T?'PAGCOR 税费配置':F?(k==='dep'?'存款手续费备用配置':'取款手续费备用配置'):(g?'游戏费率：':'厂商费率：')+nm;
+  const warn=!F&&!T&&!g&&READ[v]!=null&&A('r3')==='read'?`<p class="miss">该厂商已能读到抽点比例 ${READ[v]}%，按当前规则，手动配置不会生效。</p>`:'';
+  return `<form id="ef"><h2>${h}</h2>${F?'<p class="sub">只在财务报表读不到时使用。</p>':'<p class="sub">从生效日期 00:00（GMT+8）起使用，此前日期不变。</p>'}${warn}<div class="form">
+  <span>计算方式</span><div>${T?'全平台 GGR × 税率':k==='dep'?'充值成功金额 × 费率':k==='wd'?'每笔出款成功固定金额':'GGR × 费率'}</div>
+  <label for="e-rate">${k==='wd'?'金额（PHP）':T?'税率（%）':'费率（%）'}</label><input id="e-rate" type="number" min="0" ${k==='wd'?'':'max="100"'} step="0.01" required value="${F?S.fee[k]:r?r.rate:''}">
+  ${F?'':`<label for="e-from">生效日期</label><input id="e-from" type="date" required min="${TODAY}" value="${TODAY}">`}</div>
+  <div class="foot"><button type="button" class="btn" data-act="close">取消</button><button class="btn p">保存</button></div></form>`;
+}
+function qCard(q){
+  return `<article class="q" id="q${q.n}"><h3><span class="pin ${done(q)?'ok':''}">${q.n}</span>${q.t} <span class="tag ${done(q)?'g':'w'}">${done(q)?'已选择':'待确认'}</span></h3>${q.txt.map(([a,b])=>`<p><b>${a}：</b>${b}</p>`).join('')}${q.find?`<p class="find">${q.find}</p>`:''}
+  ${q.ps.map(p=>`<fieldset><legend>${p.ask}</legend><div class="op">${p.o.map(([v,l])=>`<label><input type="${p.m?'checkbox':'radio'}" name="${p.k}" value="${v}" id="${p.k}-${v}" ${has(p.k)&&(p.m?S.a[p.k].includes(v):S.a[p.k]===v)?'checked':''}>${l}</label>`).join('')}</div>${has(p.k)?'':`<div class="sub" style="margin-top:5px">未确认，原型暂按「${p.m?p.o.filter(o=>p.d.includes(o[0])).map(o=>o[1]).join('、'):p.o.find(o=>o[0]===p.d)[1]}」演示</div>`}</fieldset>`).join('')}
+  <textarea id="note${q.n}" data-note="${q.n}" rows="1" aria-label="问题 ${q.n} 备注" placeholder="备注">${esc(S.note[q.n])}</textarea></article>`;
+}
+const PG={mon:['监控大盘',mon],ven:['厂商费用配置',ven],fee:['NGR 费用配置',fee],ask:['确认结果',null]};
+function draw(){
+  const left=Q.filter(q=>!done(q)).length,m=S.sim;
+  $('#tabs').innerHTML=Object.entries(PG).map(([k,v])=>`<button role="tab" aria-selected="${k===page}" data-pg="${k}">${v[0]}${k==='ask'?` <b></b>`:''}</button>`).join('');
+  $('#s-pos').value=m.pos;$('#s-fee').value=m.fee;$('#s-fc').checked=m.fc;$('#s-tax').checked=m.tax;$('#s-role').value=m.role;
+  const list=page==='ask'?Q:Q.filter(q=>q.pg.includes(page));
+  $('#main').innerHTML=(PG[page][1]?PG[page][1]():done7)+(list.length?`<div class="top"><h2>${page==='ask'?'仍需确认的 3 个问题':'本页待确认'}</h2><button class="btn p" data-act="copy">复制确认结果</button></div><p class="sub" style="margin:-6px 0 12px">选择答案后，界面和 NGR 金额会按该口径重算。选择只保存在你自己的浏览器里，确认完请复制结果发回。</p><div class="qs">${list.map(qCard).join('')}</div>`:'')+(page==='ask'?notes:'');
+}
+const done7=`<section class="panel"><h2>已确认的口径 <span class="sub">2026-12-26</span></h2><div class="scroll"><table><tbody>${DONE.map(([a,b],i)=>`<tr><td style="white-space:nowrap"><b>${i+1}. ${a}</b></td><td>${b}</td></tr>`).join('')}</tbody></table></div></section>`;
+const notes=`<div class="notes"><section><h3>v0.5 改动</h3><ul><li>厂商费率改为手动配置优先，没有配置才用读取的抽点比例。</li><li>游戏未单独配置时沿用厂商费率。</li><li>取款手续费保留提现异常补单。</li><li>待确认问题已全部定案，标记和选项已移除。</li></ul></section><section><h3>原型中的假设</h3><ul><li>备用配置的计费方式（存款按金额比例、取款按每笔固定金额）为示例，需财务给出实际算法。</li><li>费率缺失时 NGR 金额显示「—」，不把未知费用当 0。</li><li>游戏 ID、金额和费率均为示例。</li><li>NGR 紧跟 GGR，较昨日同期显示差额，做法同「充提差」。</li></ul></section></div>`;
+const shut=()=>{if($('#dlg').open)$('#dlg').close()};
+function go(p,push=true){page=PG[p]?p:'mon';if(push)history.replaceState(null,'','#'+page);draw()}
+function goQ(n){shut();if(page!=='ask'&&!Q[n-1].pg.includes(page))go('ask');$('#q'+n).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+const result=()=>'监控大盘 NGR（GAM-1596 / BB789BINGO-8518）补充确认\n'+Q.map(q=>`${q.n}. ${q.t}\n`+q.ps.map(p=>`  ${p.ask}\n  → ${has(p.k)?p.o.filter(o=>p.m?S.a[p.k].includes(o[0]):S.a[p.k]===o[0]).map(o=>o[1]).join('、'):'待确认'}`).join('\n')+(S.note[q.n]?`\n  备注：${S.note[q.n]}`:'')).join('\n');
+let editKey=null;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.pg)go(d.pg);else if(d.q){e.preventDefault();goQ(+d.q)}
+  else if(d.edit){editKey=d.edit;$('#dlg').innerHTML=editor(editKey);$('#dlg').showModal()}
+  else if(d.dt){dtab=d.dt;$('#dlg').innerHTML=detail()}
+  else if(d.act==='detail'){S.sim.day='today';dtab='trend';$('#dlg').innerHTML=detail();$('#dlg').showModal()}
+  else if(d.act==='close')shut();
+  else if(d.act==='copy'){const t=result(),ok=()=>{b.textContent='已复制'};const no=()=>{$('#dlg').innerHTML=`<h2>确认结果</h2><p class="sub">浏览器不允许自动复制，请手动选中复制。</p><textarea id="res" readonly rows="16" style="width:100%">${esc(t)}</textarea><div class="foot"><button class="btn p" data-act="close">关闭</button></div>`;$('#dlg').showModal();$('#res').select()};try{navigator.clipboard.writeText(t).then(ok,no)}catch(x){no()}}
+});
+document.addEventListener('submit',e=>{e.preventDefault();const rate=+$('#e-rate').value,from=($('#e-from')||{}).value;
+  if(editKey==='dep'||editKey==='wd')S.fee[editKey]=rate;
+  else if(editKey==='tax')S.tax=S.tax.filter((x,i)=>!i||x.from!==from).concat({rate,from});
+  else S.rules=S.rules.filter(x=>x.key!==editKey||x.from!==from).concat({key:editKey,rate,from});
+  save();shut();draw()});
+document.addEventListener('change',e=>{const t=e.target,p=PART[t.name];
+  if(p){S.a[p.k]=p.m?[...document.querySelectorAll(`input[name=${p.k}]:checked`)].map(x=>x.value):t.value}
+  else if(t.id.startsWith('s-')){const k=t.id.slice(2);S.sim[k]=t.type==='checkbox'?t.checked:t.value}else return;
+  if(t.id==='s-day'){save();$('#dlg').innerHTML=detail();return}
+  const id=t.id,y=scrollY,top=t.getBoundingClientRect().top;save();draw();const n=document.getElementById(id);if(n){n.focus({preventScroll:true});scrollTo(0,y);scrollBy(0,n.getBoundingClientRect().top-top)}});
+document.addEventListener('input',e=>{const n=e.target.dataset&&e.target.dataset.note;if(n){S.note[n]=e.target.value;save()}});
+addEventListener('hashchange',()=>go(location.hash.slice(1),false));
+const start=d=>{load(d);go(location.hash.slice(1)||'mon',false)};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>S);
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}
+</script>
+</body>
+</html>
